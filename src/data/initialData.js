@@ -1,4 +1,4 @@
-import { AUTHOR_ROLES, REVIEW_ROLES } from '../lib/roles.js';
+import { AUTHOR_ROLES, REVIEW_ROLES, TEMPLATE_ROLES } from '../lib/roles.js';
 
 export const BRAND = { blue: '#0b2d8f', navy: '#071d57', gold: '#d89a2b', peach: '#e7bd98' };
 
@@ -16,6 +16,7 @@ export const navItems = [
   ['reports', 'downloadSimple', 'Reports', AUTHOR_ROLES],
   ['users', 'usersThree', 'Users & Roles', 'admin'],
   ['audit-log', 'clockBack', 'Audit Log', 'admin'],
+  ['template', 'layout', 'Syllabus Template', TEMPLATE_ROLES],
   ['settings', 'gearSix', 'Settings', null],
   ['student-dashboard', 'squaresFour', 'Dashboard', 'student'], // a student's own pages (views/StudentViews.jsx): read-only
   ['student-syllabi', 'archive', 'Syllabi', 'student'],

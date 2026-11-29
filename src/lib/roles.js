@@ -28,6 +28,8 @@ export const byRoleOrder = (a, b) => roleRank(a && a.role) - roleRank(b && b.rol
   || String((a && a.lastName) || '').localeCompare(String((b && b.lastName) || '')) || String((a && a.firstName) || '').localeCompare(String((b && b.firstName) || ''));
 // Who writes syllabi (Syllabus Builder, My Syllabi): faculty and the administrator. The Asst. VPAA, the LIC Director and the VPAA only review.
 export const AUTHOR_ROLES = Object.freeze(['faculty', 'admin']);
+// Who may edit the institutional LCUP syllabus template (VPAA and Academics Administrator).
+export const TEMPLATE_ROLES = Object.freeze(['vpaa', 'admin']);
 
 // May look at submitted syllabi, comment on them and run the AI check.
 export const isReviewer = (role) => REVIEW_ROLES.includes(role);
@@ -35,6 +37,8 @@ export const isReviewer = (role) => REVIEW_ROLES.includes(role);
 export const isApprover = (role) => role === 'vpaa';
 // May write a syllabus of their own (the builder and My Syllabi are theirs only).
 export const canAuthor = (role) => AUTHOR_ROLES.includes(role);
+// May configure the institutional syllabus template.
+export const canManageTemplate = (role) => TEMPLATE_ROLES.includes(role);
 // The stage a role clears ('dean' | 'asst_vpaa' | 'lic_director'), or null.
 export const stageOf = (role) => STAGE_OF[role] || null;
 // A navigation item (src/data/initialData.js) is open to everyone (null), to one role (a string) or to several (a list).

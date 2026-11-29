@@ -78,3 +78,25 @@ test('a week whose number is printed below a page break keeps the part above the
   assert.deepEqual(result.planRows[1].sourcePages, [1, 2]);
   assert.deepEqual(result.warnings, []);
 });
+test('restarted numerals (I. COURSE REQUIREMENTS, II. REFERENCES) stop the learning plan without tripping on Week 1 Orientation', () => {
+  const first = { number: 1, width: 760, height: 600, boxes: [...band(20, 55), ...band(55, 220), ...band(220, 340)], items: [
+    ...header.map((text, i) => item(text, xs[i] + 5, 25)),
+    item('WEEK 1', 25, 80), item('ILO1: Demonstrate awareness. [CLO4]', 85, 80),
+    item('I. Orientation', 215, 80), item('• Course Requirements and Activities', 215, 95), item('• Grading System and Policies', 215, 110),
+    item('• Review of Grading System', 345, 80), item('• Statement of Expectation', 475, 80), item('Interiority: Goal setting.', 605, 80),
+    item('WEEK 18', 25, 250), item('ILO1: Demonstrate mastery. [CLO1]', 85, 250),
+    item('FINAL EXAMINATION', 215, 250), item('• Written exam', 345, 250), item('• Foundational: Final exam.', 475, 250), item('•• Interiority: Self-discipline.', 605, 250),
+  ] };
+  const second = { number: 2, width: 760, height: 600, boxes: [...band(20, 140, [20, 730]), ...band(140, 260, [20, 730])], items: [
+    item('I. COURSE REQUIREMENTS:', 25, 35), item('1. Class attendance', 25, 55), item('2. Recitations', 25, 70),
+    item('II. REFERENCES :', 25, 160), item('A. BOOKS', 25, 180), item('Duckett, J. (2022). PHP & MySQL.', 25, 200),
+  ] };
+  const result = recoverTables([first, second]);
+  assert.equal(result.planRows.length, 2);
+  assert.equal(result.planRows[0].week, '1');
+  assert.equal(result.planRows[1].week, '18');
+  assert.equal(result.planRows[1].contents, 'FINAL EXAMINATION');
+  assert.equal(result.planRows[1].contents.includes('Class attendance'), false);
+  assert.equal(result.planRows[1].ilo.includes('COURSE REQUIREMENTS'), false);
+  assert.equal(result.planRows[1].values, '• Interiority: Self-discipline.');
+});

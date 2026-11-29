@@ -27,10 +27,20 @@ function textLines(items, positions = false) {
     return positions ? { text, y: line.y } : text;
   }).filter(line => positions ? line.text : line);
 }
+const BULLET_OR_LABEL_START = /^(?:[•●▪◦·➢\u2022\uF0B7-]\s|(?:CLO|ILO|EGA|PO)\s*\d+\s*[.:]|\d+[.)]\s|[A-Z][.)]\s|[IVX]{1,4}\.\s+(?=[A-Z])|(?:Foundational|Application|Diverse|Interiority|Community-orientedness|Courage|Humility|Compassion|Missionary\s+Spirit|Honesty|Integrity|Respect|Obedience|Patience)\s*:)/i;
+const EMPTY_BULLET = /^[•●▪◦·➢\u2022\uF0B7-]+$/;
 function paragraphs(items) {
-  return textLines(items).reduce((result, line) => {
-    const starts = /^(?:[•●▪\u2022-]\s|(?:CLO|ILO|EGA|PO)\s*\d+\s*[.:]|\d+[.)]\s|[A-Z][.)]\s)/i.test(line);
-    return result + (result ? starts ? '\n' : ' ' : '') + line;
+  return textLines(items).reduce((result, rawLine) => {
+    const line = rawLine
+      .replace(/(\p{L})\uFFFD(\p{L})/gu, '$1-$2')
+      .replace(/^[•●▪◦·➢\u2022\uF0B7]{2,}\s*/, '• ')
+      .trim();
+    if (!line || EMPTY_BULLET.test(line)) return result;
+    const starts = BULLET_OR_LABEL_START.test(line);
+    if (!result) return line;
+    if (starts) return result + '\n' + line;
+    if (/[A-Za-z]-$/.test(result) && /^[a-z]/.test(line)) return result + line;
+    return result + ' ' + line;
   }, '');
 }
 const cellItems = (page, band, xs, index) => page.items.filter(item => {
@@ -123,12 +133,13 @@ function joinPlanBands(bands, warnings) {
   }
   return planRows;
 }
+const STOP_SECTION = /^(?:(?:[IVXIl1|]{1,4}\s*[.)]\s*|VIII\s*[.):]?\s*|IX\s*[.):]?\s*|X\s*[.):]?\s*)(?:COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)\b|(?:COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)\s*:\s*$|(?:Prepared|Checked(?:\s+and\s+Reviewed)?|Reviewed|Approved|Noted)\s+by\s*:|Revision\s+Date\s*:)/i;
 function recoverTables(pages) {
   const fields = {}, warnings = [], planBands = [];
   let table = null;
   for (const page of pages) {
     let planBandsOnPage = 0;
-    const stops = textLines(page.items, true).filter(item => /^(?:VIII|IX|X)\s*[.):]?\s*(?:COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)/i.test(item.text.trim()));
+    const stops = textLines(page.items, true).filter(item => STOP_SECTION.test(item.text.trim()));
     for (const band of tableBands(page)) {
       if (stops.some(item => item.y < band.top)) table = null;
       if (band.xs.length === 2 && band.bottom - band.top < page.height * .9 && stops.some(item => item.y >= band.top && item.y < band.bottom)) { table = null; continue; }

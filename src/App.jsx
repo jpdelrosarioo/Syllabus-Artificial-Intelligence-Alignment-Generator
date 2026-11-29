@@ -2,7 +2,7 @@ import { installLocalizedValidation } from './i18n/validation';
 import { tr } from "./i18n/index.js";
 import { t as translateUI } from "./i18n/index.js";
 import { getLanguage, setLanguage, subscribeLanguage } from './i18n';
-import { canAuthor, isReviewer, roleAllows } from './lib/roles';
+import { canAuthor, canManageTemplate, isReviewer, roleAllows } from './lib/roles';
 import { createLanguagePreference } from './i18n/preference';
 import { useLanguageTransition } from './i18n/useLanguageTransition';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -40,6 +40,7 @@ import Reports from './views/Reports';
 import Repository from './views/Repository';
 import ReviewApproval from './views/ReviewApproval';
 import Settings from './views/Settings';
+import SyllabusTemplateEditor from './views/SyllabusTemplateEditor';
 import { StudentDashboard, StudentSyllabi } from './views/StudentViews';
 import SyllabusBuilder from './views/SyllabusBuilder';
 import UsersRoles from './views/UsersRoles';
@@ -522,7 +523,7 @@ export default function App() {
           syllabi={syllabi} nav={nav} onOpenSyllabus={setViewCode} onGoPage={(p) => { if (NEW_BUILDER && p === 'builder') setEditing(null); setPage(p); }} />
         {narrow && <MobileNav page={studentPage} setPage={(p) => { if (NEW_BUILDER && p === 'builder') setEditing(null); setPage(p); setMobileNavOpen(false); }} nav={nav} open={mobileNavOpen} onToggle={() => setMobileNavOpen(o => !o)} />}
         <div className={`page-wrap ${page === 'dashboard' ? 'page-wrap-dashboard' : ''}`}>
-          <div key={['builder', 'generator', 'courses', 'settings'].includes(studentPage) ? studentPage : `${studentPage}:${currentYearLabel}`} className="page-stage">
+          <div key={['builder', 'generator', 'courses', 'template', 'settings'].includes(studentPage) ? studentPage : `${studentPage}:${currentYearLabel}`} className="page-stage">
           {isStudent && studentPage === 'student-dashboard' && <StudentDashboard user={user} setPage={setPage} />}
           {isStudent && studentPage === 'student-syllabi' && <StudentSyllabi />}
           {!isStudent && (<>
@@ -542,7 +543,8 @@ export default function App() {
           {page === 'users' && user.role === 'admin' && <UsersRoles user={user} notify={notify} onManageSubjects={() => setPage('courses')} />}
           {page === 'audit-log' && user.role === 'admin' && <AuditLog user={user} notify={notify} />}
           {page === 'courses' && user.role === 'admin' && <CourseOutcomes notify={notify} onCatalogChanged={() => { fetchSyllabi(); fetchLogs(); fetchMessages(); fetchNotifications(); }} />}
-          {page === 'settings' && <Settings user={user} notify={notify} onAvatarChange={handleAvatarChange} onProfileChange={handleProfileChange} language={language} languageBusy={languageBusy} onLanguageChange={changeLanguage} />}
+          {page === 'template' && canManageTemplate(user.role) && <SyllabusTemplateEditor user={user} notify={notify} />}
+          {page === 'settings' && <Settings user={user} notify={notify} onAvatarChange={handleAvatarChange} onProfileChange={handleProfileChange} language={language} languageBusy={languageBusy} onLanguageChange={changeLanguage} onOpenTemplate={() => setPage('template')} />}
           </>)}
           </div>
         </div>

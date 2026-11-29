@@ -30,6 +30,8 @@ import {
   GridMasonry,
   GridSquare,
   Key,
+  Layout,
+  ListOrdered,
   ListUnordered,
   Logout,
   MagnifyingGlass,
@@ -37,13 +39,16 @@ import {
   Notebook,
   Notification,
   PaperAirplane,
+  Pen,
   PencilEdit,
+  PreviewDocument,
   RefreshClockwise,
   SettingsGear,
   ShieldCheck,
   SignIn,
   Sparkles,
   StopCircle,
+  TextHeading,
   Trash,
   User,
   Users,
@@ -122,7 +127,7 @@ export function Policy({ title, text }) {
 
 // One icon set (Vercel Geist Iconography) for the whole UI. Only the icons listed here are bundled.
 // Decorative by default (aria-hidden); pass `label` when the icon alone conveys meaning.
-const ICONS = { signOut: Logout, arrowUpRight: ArrowUpRight, arrowUUpLeft: CornerUpLeft, xCircle: CrossCircle, chatText: Message, clockBack: ClockRewind, notebook: Notebook, sealCheck: CheckCircle, hourglassMedium: ClockDashed, notePencil: PencilEdit, shieldCheck: ShieldCheck, graduationCap: BookOpen, paperPlaneTilt: PaperAirplane, uploadSimple: CloudUpload, squaresFour: GridSquare, pencilRuler: PencilEdit, sparkle: Sparkles, gridFour: GridMasonry, archive: Archive, chartBar: BarChart, downloadSimple: Download, usersThree: Users, gearSix: SettingsGear, caretRight: ChevronRight, eye: Eye, eyeSlash: EyeOff, envelope: Envelope, bell: Bell, magnifyingGlass: MagnifyingGlass, checkCircle: CheckCircle, warning: Warning, floppyDisk: FloppyDisk, calendarBlank: Calendar, bellRinging: Notification, program: BookClosed, subject: ListUnordered, underReview: Clock, approved: CheckCircle, revise: RefreshClockwise, bin: Trash, pencilSquare: PencilEdit, denied: StopCircle, signIn: SignIn, key: Key, identificationCard: UserScreen, userCircle: User, translate: Globe, filePlus: FileText, trash: Trash };
+const ICONS = { signOut: Logout, arrowUpRight: ArrowUpRight, arrowUUpLeft: CornerUpLeft, xCircle: CrossCircle, chatText: Message, clockBack: ClockRewind, notebook: Notebook, sealCheck: CheckCircle, hourglassMedium: ClockDashed, notePencil: PencilEdit, shieldCheck: ShieldCheck, graduationCap: BookOpen, paperPlaneTilt: PaperAirplane, uploadSimple: CloudUpload, squaresFour: GridSquare, pencilRuler: PencilEdit, sparkle: Sparkles, gridFour: GridMasonry, layout: Layout, textHeading: TextHeading, listOrdered: ListOrdered, pen: Pen, previewDocument: PreviewDocument, archive: Archive, chartBar: BarChart, downloadSimple: Download, usersThree: Users, gearSix: SettingsGear, caretRight: ChevronRight, eye: Eye, eyeSlash: EyeOff, envelope: Envelope, bell: Bell, magnifyingGlass: MagnifyingGlass, checkCircle: CheckCircle, warning: Warning, floppyDisk: FloppyDisk, calendarBlank: Calendar, bellRinging: Notification, program: BookClosed, subject: ListUnordered, underReview: Clock, approved: CheckCircle, revise: RefreshClockwise, bin: Trash, pencilSquare: PencilEdit, denied: StopCircle, signIn: SignIn, key: Key, identificationCard: UserScreen, userCircle: User, translate: Globe, filePlus: FileText, trash: Trash };
 export function Icon({ name, size = 18, weight, label, className, ...rest }) {
   const Glyph = ICONS[name];
   if (!Glyph) return null;

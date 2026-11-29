@@ -7,6 +7,7 @@ const { randomUUID } = require('node:crypto');
 const { requireAuth, requireAdmin, toSessionUser, endSessionsOf } = require('../middleware/auth');
 const googleProfile = require('../lib/googleProfile');
 const { AVATAR_DIR, avatarRelPath, avatarFile, avatarUrlFor } = require('../lib/avatar');
+const signature = require('../lib/signature');
 const { inTransaction, SERVER_ERROR } = require('../lib/http'); // SERVER_ERROR: what a client is told about an unexpected failure (the reason is logged)
 const { approvedTiedToAccount, accountRefused, CODE: APPROVED_CODE } = require('../lib/approvedRecords');
 const accountStatus = require('../lib/accountStatus');
@@ -333,6 +334,84 @@ router.delete('/me/avatar', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('AVATAR ERROR:', err);
     fail(res, 500, 'Could not remove your photo. Please try again.');
+  }
+});
+
+// Personal e-signature for staff accounts (faculty, dean/admin, Asst. VPAA, LIC Director, VPAA).
+// Automatically placed above the user's name on submitted, reviewed, and approved syllabi.
+const signatureUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fileSize: signature.MAX_SIGNATURE_BYTES },
+}).single('file');
+
+router.get('/me/signature', requireAuth, async (req, res) => {
+  try {
+    if (!ROLES.includes(req.session.user.role)) return fail(res, 403, 'E-signatures are available to staff accounts only.');
+    const signatureUrl = await signature.signatureUrlFor(req.session.user.id);
+    res.json({ signatureUrl });
+  } catch {
+    fail(res, 500, 'Could not load your signature.');
+  }
+});
+
+router.post('/me/signature', requireAuth, (req, res) => {
+  if (!ROLES.includes(req.session.user.role)) return fail(res, 403, 'E-signatures are available to staff accounts only.');
+  signatureUpload(req, res, async (err) => {
+    if (err) {
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return fail(res, status, err.code === 'LIMIT_FILE_SIZE' ? 'Signature image must be 2 MB or smaller.' : 'Draw or upload a valid PNG or JPEG signature image.');
+    }
+    try {
+      const userId = req.session.user.id;
+      const result = await signature.saveSignature(userId, req.file?.buffer);
+      if (!result.ok) return fail(res, result.status || 400, result.error);
+      await accountActivity.record(req.app.locals.db, { userId, action: 'signature_change', notes: 'upload' });
+      res.json({ signatureUrl: result.signatureUrl });
+    } catch (e) {
+      console.error('SIGNATURE ERROR:', e);
+      fail(res, 500, 'Could not save your signature. Please try again.');
+    }
+  });
+});
+
+router.delete('/me/signature', requireAuth, async (req, res) => {
+  try {
+    if (!ROLES.includes(req.session.user.role)) return fail(res, 403, 'E-signatures are available to staff accounts only.');
+    const userId = req.session.user.id;
+    const { existed, signatureUrl } = await signature.removeSignature(userId);
+    if (existed) await accountActivity.record(req.app.locals.db, { userId, action: 'signature_change', notes: 'remove' });
+    res.json({ signatureUrl });
+  } catch (e) {
+    console.error('SIGNATURE ERROR:', e);
+    fail(res, 500, 'Could not remove your signature. Please try again.');
+  }
+});
+
+router.get('/:id/signature', requireAuth, async (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (!Number.isInteger(targetId) || targetId <= 0) return res.sendStatus(404);
+    const viewer = req.session.user;
+    const db = req.app.locals.db;
+
+    if (!isReviewer(viewer) && viewer.id !== targetId) {
+      const [uRows] = await db.query('SELECT role FROM users WHERE user_id = ?', [targetId]);
+      const targetRole = uRows && uRows[0] ? uRows[0].role : null;
+      let allowed = ['admin', 'asst_vpaa', 'lic_director', 'vpaa'].includes(targetRole);
+      if (!allowed) {
+        const [approvedRows] = await db.query("SELECT 1 FROM syllabi WHERE user_id = ? AND status = 'approved' LIMIT 1", [targetId]);
+        allowed = !!(approvedRows && approvedRows.length > 0);
+      }
+      if (!allowed) return res.sendStatus(404);
+    }
+
+    const bytes = await signature.readSignature(targetId);
+    if (!bytes) return res.sendStatus(404);
+    res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+    res.send(bytes);
+  } catch (e) {
+    console.error('SIGNATURE ERROR:', e);
+    fail(res, 500, 'Could not load that signature.');
   }
 });
 

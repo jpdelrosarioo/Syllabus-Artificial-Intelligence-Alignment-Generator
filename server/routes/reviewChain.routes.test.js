@@ -53,8 +53,8 @@ function makeDb({ chain = true, compliance = true } = {}) {
     if (sql.startsWith("UPDATE syllabi SET status = 'under_review'")) { s.syllabi[p[0]].status = 'under_review'; return [{}]; }
     if (sql.startsWith('SELECT user_id FROM users WHERE role IN (?)')) { const by = { vpaa: s.vpaaIds, asst_vpaa: [2], lic_director: [3] }; return [p[0].flatMap((role) => by[role] || []).filter((id) => ![].concat(p[1]).includes(id)).map((user_id) => ({ user_id }))]; }
     if (sql.startsWith('INSERT INTO notifications')) { s.notifications.push({ user_id: p[0], type: p[1], syllabus_id: p[2], title: p[3] }); return [{}]; }
-    if (sql.startsWith('SELECT l.action_date, u.first_name, u.last_name FROM submission_logs')) return [[{ action_date: '2026-03-09T00:00:00Z', first_name: 'Vee', last_name: 'Paa' }]];
-    if (sql.startsWith("SELECT l.action_date FROM submission_logs l WHERE l.syllabus_id = ? AND l.action = 'submit'")) return [p[0] === 3 ? [{ action_date: '2026-03-01T00:00:00Z' }] : []];
+    if (sql.startsWith('SELECT l.action_date,') && sql.includes("l.action = 'approve'")) return [[{ action_date: '2026-03-09T00:00:00Z', first_name: 'Vee', last_name: 'Paa' }]];
+    if (sql.startsWith('SELECT l.action_date') && sql.includes("l.action = 'submit'")) return [p[0] === 3 ? [{ action_date: '2026-03-01T00:00:00Z' }] : []];
     throw new Error('unexpected query: ' + sql);
   };
   const conn = { query: async (q, p) => handle(q, p), beginTransaction: async () => {}, commit: async () => {}, rollback: async () => {}, release: () => {} };

@@ -11,7 +11,7 @@ const MAX_TEXT = 180000;
 const OCR_BELOW = 100;
 // The heading that ends VI. Course Learning Outcomes, read from a whole printed line so a heading split into
 // several text pieces ("VII." + "LEARNING PLAN") or numbered as a later section still counts.
-const OUTCOMES_END = /^\s*(?:[Il1|]\s*[.)]\s+)?(?:V[Il1|]{2,3}|[Il1|]X|X)\s*[.)]?\s*(?:LEARNING\s+PLAN|COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)\b/i;
+const OUTCOMES_END = /^\s*(?:[Il1|]\s*[.)]\s+)?(?:(?:V[Il1|]{2,3}|[Il1|]X|X|[IVXIl1|]{1,3}\s*[.)])\s*(?:LEARNING\s+PLAN|COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)\b|(?:LEARNING\s+PLAN|COURSE\s+REQUIREMENTS|(?:SUGGESTED\s+)?REFERENCES|GRADING\s+SYSTEM)\s*:\s*$)/i;
 const nonSpace = text => text.replace(/\s/g, '').length;
 // Text items as printed lines, top to bottom. Positions are taken on the displayed page (viewport), so a page
 // with /Rotate, or a page whose text is drawn rotated to read upright, still yields lines in reading order.
@@ -20,11 +20,25 @@ function pageRows(items, viewport) {
   for (const item of items) {
     if (!item.str?.trim()) continue;
     const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
-    let line = lines.find(line => Math.abs(line.y - y) < 2);
-    if (!line) { line = { y, items: [] }; lines.push(line); }
+    const height = Math.abs(item.height || item.transform[3] || 10) || 10;
+    let line = lines.find(line => Math.abs(line.y - y) < 3);
+    if (!line) { line = { y, height, items: [] }; lines.push(line); }
+    else if (height > line.height) line.height = height;
     line.items.push({ x, y, width: item.width, text: item.str });
   }
-  return lines.sort((a, b) => a.y - b.y).map(line => ({ y: line.y, text: joinRow(line.items), items: line.items }));
+  return lines.sort((a, b) => a.y - b.y).map(line => ({ y: line.y, height: line.height, text: joinRow(line.items), items: line.items }));
+}
+function joinPageRows(rows) {
+  let out = '';
+  for (let i = 0; i < rows.length; i++) {
+    if (i > 0) {
+      const gap = rows[i].y - rows[i - 1].y;
+      const lineH = Math.max(rows[i - 1].height || 10, 9);
+      out += gap > lineH * 1.9 ? '\n\n' : '\n';
+    }
+    out += rows[i].text;
+  }
+  return out;
 }
 // One printed line: a wide gap (a table column) becomes a tab, a narrow one a space.
 function joinRow(items) {
@@ -61,7 +75,7 @@ function joinRow(items) {
       let positioned = positionedText(items, display);
       let boxes = vectorBoxes(operators, pdfjs, display);
       const rows = pageRows(items, display);
-      let text = rows.map(row => row.text).join('\n');
+      let text = joinPageRows(rows);
       sourceStreams.push(nonSpace(text) >= OCR_BELOW ? items.map(item => (item.str || '') + (item.hasEOL ? '\n' : ' ')).join('') : '');
       // Three-column outcome tables must not mix POs/EGAs into CLO statements.
       // Use an explicitly labelled CLO column when its x position is unambiguous, and only up to the heading that ends
@@ -118,23 +132,31 @@ function joinRow(items) {
       page.cleanup();
     }
     if (total < 80) throw new Error('pdfImport.unreadable');
-    const { splitPdfSections } = await import(pathToFileURL(path.resolve(__dirname, '../../src/lib/pdfImport.js')).href);
+    const { splitPdfSections, cleanExtractedPreview } = await import(pathToFileURL(path.resolve(__dirname, '../../src/lib/pdfImport.js')).href);
     const text = pages.filter(page => page.text).map(page => page.text).join('\n\n');
     const { fields, found } = splitPdfSections(text);
     // Superscripts can sort above a preceding section heading. Use the bounded
-    // source stream for these two prose fields when all delimiters were recovered.
+    // source stream for these two prose fields when all delimiters were recovered,
+    // without losing paragraph breaks already detected from vertical page gaps.
     const stream = splitPdfSections(sourceStreams.join('\n'));
     if (['description', 'prereq', 'credits'].every(key => stream.found.includes(key))) {
-      fields.description = stream.fields.description.replace(/\s+/g, ' ').trim();
+      const sameProse = (a, b) => String(a || '').replace(/\s+/g, '') === String(b || '').replace(/\s+/g, '');
+      const hasParagraphs = /\n\s*\n/.test(fields.description || '');
+      if (!hasParagraphs || !sameProse(fields.description, stream.fields.description)) {
+        fields.description = stream.fields.description.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
+      }
       fields.prereq = stream.fields.prereq.replace(/(\d)\s+(st|nd|rd|th)\b/gi, '$1$2').replace(/\s+/g, ' ').trim();
     }
     if (cloDone && cloColumn.some(text => /CLO\s*\d+[.:]/i.test(text))) fields.clos = cloColumn.join('\n').trim();
     const layout = recoverTables(geometryPages);
     Object.assign(fields, layout.fields);
-    if (layout.planRows.length) fields.plan = layout.planRows.map(row => [row.week, row.ilo, row.contents, row.activities, row.tasks, row.values].map(cell => cell.replace(/\n/g, ' ')).join(' | ')).join('\n');
+    const cleaned = cleanExtractedPreview(fields, layout.planRows);
+    Object.assign(fields, cleaned.fields);
+    const planRows = cleaned.planRows;
+    if (planRows.length) fields.plan = planRows.map(row => [row.week, row.ilo, row.contents, row.activities, row.tasks, row.values].map(cell => cell.replace(/\n/g, ' ')).join(' | ')).join('\n');
     else if (fields.plan?.trim()) layout.warnings.push({ code: 'plan_layout_not_recovered' });
     if (found.length < 2) throw new Error('pdfImport.noSections');
-    parentPort.postMessage({ fields, found, text, layout: { version: 2, planRows: layout.planRows, warnings: layout.warnings }, pages: pages.map(({ page, method, confidence, reason }) => ({ page, method, confidence, ...(reason ? { reason } : {}) })), requiresReview: true, aiCheckTriggered: false });
+    parentPort.postMessage({ fields, found, text, layout: { version: 2, planRows, warnings: layout.warnings }, pages: pages.map(({ page, method, confidence, reason }) => ({ page, method, confidence, ...(reason ? { reason } : {}) })), requiresReview: true, aiCheckTriggered: false });
   } catch (error) {
     if (process.env.PDF_IMPORT_DEBUG === '1') console.error(error.stack);
     const message = encrypted || error.name === 'PasswordException' ? 'pdfImport.encrypted' : error.message?.startsWith('pdfImport.') ? error.message : 'pdfImport.unreadable';

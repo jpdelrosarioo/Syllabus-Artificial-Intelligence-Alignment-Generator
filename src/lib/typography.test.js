@@ -19,9 +19,9 @@ test('forms and controls inherit the app font rather than the browser default', 
 
 test('no other typeface is set by name: only Geist Sans/Mono @font-face, the monospace token and the printed form', () => {
   const named = [...css.matchAll(/font-family:\s*([^;}]+)[;}]/g)].map((m) => m[1].trim());
-  // The printed form's own fonts: Arial for the body and Monotype Corsiva for the letterhead, as on the approved institutional syllabi
+  // The printed form's own fonts: Arial (overridable via --paper-font from the syllabus template) for the body and Monotype Corsiva for the letterhead, as on the approved institutional syllabi
   // (styles.css .paper-letterhead).
-  const allowed = [(x) => x === '"Geist"', (x) => x === '"Geist Mono"', (x) => x === '"Inter"', (x) => x === '"Manrope"', (x) => x === '"Nunito"', (x) => x.startsWith('var(--font-'), (x) => x.startsWith('Arial, Helvetica'),
+  const allowed = [(x) => x === '"Geist"', (x) => x === '"Geist Mono"', (x) => x === '"Inter"', (x) => x === '"Manrope"', (x) => x === '"Nunito"', (x) => x.startsWith('var(--font-'), (x) => x.startsWith('Arial, Helvetica') || x === 'var(--paper-font, Arial, Helvetica, "Liberation Sans", sans-serif)',
     (x) => x.startsWith('"Monotype Corsiva"')];
   const stray = named.filter((x) => !allowed.some((ok) => ok(x)));
   assert.deepStrictEqual(stray, [], 'another typeface set directly: ' + stray.join(' | '));
@@ -29,7 +29,7 @@ test('no other typeface is set by name: only Geist Sans/Mono @font-face, the mon
 });
 
 test('the printed syllabus form keeps its own document font, whatever the app uses', () => {
-  assert.match(css, /\.paper \{[^}]*font-family: Arial, Helvetica, "Liberation Sans", sans-serif;/);
+  assert.match(css, /\.paper \{[^}]*font-family: (?:var\(--paper-font,\s*)?Arial, Helvetica, "Liberation Sans", sans-serif\)?;/);
 });
 
 test('Geist Sans and Geist Mono are installed, valid, small, and wired in @font-face', () => {

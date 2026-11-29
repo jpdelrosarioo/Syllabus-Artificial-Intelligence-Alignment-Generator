@@ -276,7 +276,7 @@ export default function UploadPanel({ draft, hasCourse, busy, disabled, disabled
             <button type="button" className="btn outline" onClick={() => { setPlanRows(current => [...current, { week: '', ilo: '', contents: '', activities: '', tasks: '', values: '', sourcePages: [] }]); setReviewed(false); setApplyError(''); }}>{t('pdfImport.addRow')}</button>
           </> : <label className="field">
             <span>{t(`pdfImport.field.${key}`, { number: index + 1 })}</span>
-            <textarea rows={['clos', 'plan', 'refs'].includes(key) ? 7 : 3} maxLength={180000} value={fields[key] || ''} onChange={e => editField(key, e.target.value)} />
+            <textarea rows={['clos', 'plan', 'refs'].includes(key) ? 7 : ['reqs', 'grading'].includes(key) ? 6 : 3} maxLength={180000} value={fields[key] || ''} onChange={e => editField(key, e.target.value)} />
           </label>}
           {key === 'clos' && PDF_OUTCOME_FIELDS.some(name => fields[name]?.trim()) && <div className="pdf-import-outcomes">
             <h4>{t('pdfImport.sourceOutcomes')}</h4>

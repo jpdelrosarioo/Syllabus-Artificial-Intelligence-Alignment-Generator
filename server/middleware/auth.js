@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const { activeOnly, isDisabled, disabledBody } = require('../lib/accountStatus');
 const { avatarUrlFor } = require('../lib/avatar');
-const { isReviewer, isApprover, canAuthor } = require('../lib/roles');
+const { isReviewer, isApprover, canAuthor, canManageTemplate } = require('../lib/roles');
 const { cookieSettingsOf } = require('../lib/hostConfig');
 const accountActivity = require('../lib/accountActivity'); // a session restored from a remembered device is a sign-in too (Recent Activity, best effort)
 
@@ -212,5 +212,12 @@ function requireApprover(req, res, next) {
     next();
   });
 }
+function requireTemplateManager(req, res, next) {
+  requireAuth(req, res, (err) => {
+    if (err) return next(err);
+    if (!canManageTemplate(req.session.user)) return res.status(403).json({ error: 'Only the VPAA or Academics Administrator can edit the syllabus template.' });
+    next();
+  });
+}
 
-module.exports = { startSession, endSessionsOf, setSharedSessionStore, sessionEnded, toSessionUser, requireAuth, requireSignedIn, requireAdmin, requireReviewer, requireApprover, requireAuthor, AUTHORS_ONLY, restoreSession, issueRememberToken, revokeRememberToken, REMEMBER_MS };
+module.exports = { startSession, endSessionsOf, setSharedSessionStore, sessionEnded, toSessionUser, requireAuth, requireSignedIn, requireAdmin, requireReviewer, requireApprover, requireAuthor, requireTemplateManager, AUTHORS_ONLY, restoreSession, issueRememberToken, revokeRememberToken, REMEMBER_MS };

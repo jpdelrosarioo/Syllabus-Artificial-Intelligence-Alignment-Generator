@@ -131,12 +131,12 @@ router.get('/:id/stages', requireAuth, async (req, res) => {
     if (!syl || !rules.canReadApproved(me, syl)) throw httpError(404, 'Syllabus not found');
     await reviewStages.assertReviewerMayOpen(db, syl, me);
     if (!(await reviewStages.isInstalled(db))) return res.json({ enabled: false });
-    const rawStages = (await reviewStages.stagesOf(db, [id])).get(id);
+    const rawStages = await reviewStages.attachStageSignatures((await reviewStages.stagesOf(db, [id])).get(id));
     const reviewer = roles.isReviewer(me);
     const stages = reviewer ? rawStages : reviewStages.publicStages(rawStages);
     const canSeeDecision = reviewer || rules.isOwner(me, syl);
     const decision = canSeeDecision && ['approved', 'for_revision', 'rejected'].includes(syl.status) ? (await reviewStages.decisionsOf(db, [id])).get(id) || null : null; // who returned, rejected or approved it (the progress)
-    res.json({ enabled: true, stages, status: syl.status, decision, approved: syl.status === 'approved' ? await reviewStages.approvalOf(db, id) : null, submitted: await reviewStages.submittedOf(db, id) });
+    res.json({ enabled: true, stages, status: syl.status, decision, approved: syl.status === 'approved' ? await reviewStages.approvalOf(db, id) : null, submitted: await reviewStages.submittedOf(db, id, syl.user_id) });
   } catch (err) { sendError(res, err); }
 });
 

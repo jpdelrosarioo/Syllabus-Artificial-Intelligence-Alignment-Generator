@@ -32,7 +32,7 @@ test('unpunctuated and inline ILOs, unlabelled prefixes/suffixes and CLO ranges 
   assert.deepEqual(ilos.map(i=>i.tags.length),[0,3,0,1,0]);
   assert.equal(ilos[2].text,'Unlabelled suffix.');
   assert.ok(r.warnings.some(w=>w.key==='pdfImport.iloMappingReview'));
-  assert.equal(ilos[1].text,'ILO 1 First');
+  assert.equal(ilos[1].text,'First');
 });
 test('prerequisite conflicts require a value-bound keep or replace decision in Apply',()=>{
   const d=base(),f={...fields(),prereq:'PDF prerequisite'},before=structuredClone(d);
@@ -104,10 +104,17 @@ test('a subject code spelled with a space matches the curriculum spelling with a
   const other=context(d);other.curricula[0].courses=[{code:'IT-205',title:'COMPUTER PROGRAMMING 2(INTERMEDIATE PROGRAMMING)'}];
   assert.throws(()=>apply(f,d,{identityContext:other}),/selectMatchingSubject/);
 });
-test('course titles match across "&"/"and", roman/arabic numerals and an optional trailing note, but not two different notes', () => {
-  for (const [a, b] of [['Data Structures & Algorithms', 'DATA STRUCTURES AND ALGORITHMS'], ['Physics II', 'Physics 2'], ['Computer Programming 2', 'COMPUTER PROGRAMMING II (INTERMEDIATE PROGRAMMING)'], ['Physics 1 (Lecture)', 'Physics I']])
+test('course titles match across "&"/"and", roman/arabic numerals, singular/plural nouns and an optional trailing note, but not two different notes', () => {
+  for (const [a, b] of [
+    ['Data Structures & Algorithms', 'DATA STRUCTURES AND ALGORITHMS'],
+    ['Physics II', 'Physics 2'],
+    ['Computer Programming 2', 'COMPUTER PROGRAMMING II (INTERMEDIATE PROGRAMMING)'],
+    ['Physics 1 (Lecture)', 'Physics I'],
+    ['Web System and Technologies', 'WEB SYSTEMS AND TECHNOLOGIES'],
+    ['Operation Management', 'OPERATIONS MANAGEMENT'],
+  ])
     assert.equal(titleMatches(a, b), true, `${a} = ${b}`);
-  for (const [a, b] of [['Physics (Lecture)', 'Physics (Laboratory)'], ['Physics 2', 'Physics 3'], ['', '']])
+  for (const [a, b] of [['Physics (Lecture)', 'Physics (Laboratory)'], ['Physics 2', 'Physics 3'], ['Web Systems and Technologies', 'Web Systems and Technologies 2'], ['', '']])
     assert.equal(titleMatches(a, b), false, `${a} != ${b}`);
 });
 

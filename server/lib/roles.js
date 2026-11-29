@@ -14,6 +14,8 @@ const STAFF_ROLES = ['faculty', ...REVIEW_ROLES];
 // Who writes syllabi (the Syllabus Builder, My Syllabi, drafts, saving and submitting): faculty and the administrator. The Asst. VPAA, the LIC Director and
 // the VPAA only review what others wrote.
 const AUTHOR_ROLES = ['faculty', 'admin'];
+// Who may edit the institutional LCUP syllabus template (VPAA and Academics Administrator).
+const TEMPLATE_ROLES = ['vpaa', 'admin'];
 
 const roleOf = (user) => (user && user.role) || '';
 // May look at submitted syllabi, comment on them and run the AI check (never at a draft: that is the author's).
@@ -24,5 +26,7 @@ const stageOf = (user) => STAGE_OF[roleOf(user)] || null;
 const isApprover = (user) => roleOf(user) === 'vpaa';
 // May write a syllabus of their own.
 const canAuthor = (user) => AUTHOR_ROLES.includes(roleOf(user));
+// May configure the institutional syllabus template.
+const canManageTemplate = (user) => TEMPLATE_ROLES.includes(roleOf(user));
 
-module.exports = { STAGES, STAGE_OF, REVIEW_ROLES, STAFF_ROLES, AUTHOR_ROLES, isReviewer, stageOf, isApprover, canAuthor };
+module.exports = { STAGES, STAGE_OF, REVIEW_ROLES, STAFF_ROLES, AUTHOR_ROLES, TEMPLATE_ROLES, isReviewer, stageOf, isApprover, canAuthor, canManageTemplate };

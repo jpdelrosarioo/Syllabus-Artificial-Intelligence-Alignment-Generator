@@ -1,5 +1,6 @@
 import StableButton from '../components/StableButton';
 import AdministrativeSettings from '../components/AdministrativeSettings';
+import SignatureSettings from '../components/SignatureSettings';
 import { tr } from "../i18n/index.js";
 import { t as translateUI } from "../i18n/index.js";
 import { useEffect, useId, useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { users as usersApi, adminSettings } from '../lib/api';
 import { AVATAR_ACCEPT, prepareAvatar } from '../lib/avatar';
 import { getAppearance, setAppearance } from '../lib/appearance';
 import { getNotificationMode, setNotificationMode, testAlert } from '../lib/desktopAlert';
+import { canManageTemplate, STAFF_ROLES } from '../lib/roles';
 
 // What the test found, in words the person can act on.
 const TEST_RESULTS = {
@@ -68,8 +70,10 @@ function NotificationTest({ userId, notify }) {
   );
 }
 
-export default function Settings({ user, notify, onAvatarChange, onProfileChange, language, languageBusy, onLanguageChange }) {
+export default function Settings({ user, notify, onAvatarChange, onProfileChange, language, languageBusy, onLanguageChange, onOpenTemplate }) {
   const isAdmin = user.role === 'admin';
+  const isStaff = STAFF_ROLES.includes(user.role);
+  const canEditTemplate = canManageTemplate(user.role);
   const [administration, setAdministration] = useState(null);
   const [savedAdministration, setSavedAdministration] = useState(null);
   const [adminBusy, setAdminBusy] = useState(false);
@@ -194,6 +198,7 @@ export default function Settings({ user, notify, onAvatarChange, onProfileChange
         </div>
         {error && <div className="form-error" role="alert">{tr(error)}</div>}
       </section>
+      {isStaff && <SignatureSettings user={user} notify={notify} />}
       <section className="settings-card language-settings" aria-busy={languageBusy}>
         <h3>{translateUI("ui.language_89b86a")}</h3>
         <p className="muted">{translateUI("ui.choose_the_language_used_throughout_the_system_your_preference_is_312fa8")}</p>
@@ -224,6 +229,15 @@ export default function Settings({ user, notify, onAvatarChange, onProfileChange
         </div>
         <p className="ap-desc muted" role="status" aria-live="polite">{tr({ system: 'Matches your device, light by day and dark by night.', light: 'A bright canvas for everyday syllabus work.', dark: 'Easier on the eyes in low light.', amoled: 'True black, for OLED screens and late nights.' }[appearance])}</p>
       </section>
+      {canEditTemplate && onOpenTemplate && (
+        <section className="settings-card tpl-settings-callout">
+          <div>
+            <h3>{tr('Institutional Syllabus Template')}</h3>
+            <p className="muted">{tr('Edit the LCUP syllabus letterhead, logos, section headings, table headers, sign-off block, revision box, and Word export orientation without modifying code.')}</p>
+          </div>
+          <StableButton type="button" className="btn primary" onClick={onOpenTemplate}>{tr('Edit Syllabus Template')}</StableButton>
+        </section>
+      )}
       {isAdmin && <form onSubmit={saveAdmin} aria-busy={adminBusy}>
         {adminError && <div className="form-error" role="alert">{tr(adminError)}</div>}
         {!administration && !adminError && <p role="status">{translateUI("ui.loading_administrator_settings_ce3873")}</p>}

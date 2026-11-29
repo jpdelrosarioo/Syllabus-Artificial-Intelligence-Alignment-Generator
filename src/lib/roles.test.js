@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-import { ROLE_LABELS, STAGES, REVIEW_ROLES, STAFF_ROLES, AUTHOR_ROLES, isReviewer, isApprover, stageOf, roleAllows, canAuthor } from './roles.js';
+import { ROLE_LABELS, STAGES, REVIEW_ROLES, STAFF_ROLES, AUTHOR_ROLES, TEMPLATE_ROLES, isReviewer, isApprover, stageOf, roleAllows, canAuthor, canManageTemplate } from './roles.js';
 import { navItems } from '../data/initialData.js';
 const serverRoles = createRequire(import.meta.url)('../../server/lib/roles.js');
 
@@ -81,4 +81,18 @@ test('people are listed by role (VPAA, Asst. VPAA, LIC Director, administrator, 
   ];
   assert.deepStrictEqual([...people].sort(byRoleOrder).map((p) => p.role + ':' + p.lastName),
     ['vpaa:Paa', 'asst_vpaa:Vee', 'lic_director:Lim', 'admin:Evale', 'faculty:Abad', 'faculty:Cruz', 'student:Aa']);
+});
+
+test('the screens and the server agree on who edits the institutional syllabus template: VPAA and admin only', () => {
+  assert.deepStrictEqual([...TEMPLATE_ROLES], ['vpaa', 'admin']);
+  assert.deepStrictEqual([...TEMPLATE_ROLES], serverRoles.TEMPLATE_ROLES);
+  for (const role of everyRole) {
+    assert.strictEqual(canManageTemplate(role), serverRoles.canManageTemplate({ id: 1, role }), String(role));
+  }
+  assert.deepStrictEqual(everyRole.filter(canManageTemplate), ['admin', 'vpaa']);
+  const pages = (role) => navItems.filter(([, , , gate]) => roleAllows(gate, role)).map(([page]) => page);
+  for (const role of ['vpaa', 'admin']) assert.ok(pages(role).includes('template'), role + ' sees Syllabus Template');
+  for (const role of ['faculty', 'asst_vpaa', 'lic_director', 'student']) {
+    assert.ok(!pages(role).includes('template'), role + ': no Syllabus Template');
+  }
 });

@@ -168,3 +168,39 @@ test('a worker that keeps reporting pages is not cut off, but the overall limit 
   assert.deepEqual(await extractPdf(pdfBytes(text), { timeoutMs: 40, WorkerClass: SlowWorker }), { fields: {}, pages: [] });
   await assert.rejects(extractPdf(pdfBytes(text), { timeoutMs: 40, maxMs: 30, WorkerClass: SlowWorker }), /pdfImport.timeout/);
 });
+test('extracted PDF preview cleans requirement numbers and formats nested grading with Term Grade abbreviations', async () => {
+  const rich = [
+    'I. COURSE CODE: IT 305',
+    'II. COURSE TITLE: Web System and Technologies',
+    'III. COURSE DESCRIPTION: Explore web systems and dynamic web applications.',
+    'IV. PRE-REQUISITE: IT 205- Introduction to HCI',
+    'V. CREDIT UNITS: 2 Lecture / 1 Laboratory',
+    'VI. COURSE LEARNING OUTCOMES:',
+    'CLO1: Build web apps with PHP. [EGA 1] [PO 1]',
+    'VII. LEARNING PLAN:',
+    'WEEK 1 | ILO1: Review course expectations. [CLO1] | I. Orientation | • Discuss goals | • Reflection | Interiority: Self-reflection.',
+    'I. COURSE REQUIREMENTS:',
+    '1. Class attendance',
+    '2. Recitations',
+    '3. Quizzes',
+    'II. REFERENCES:',
+    'A. BOOKS',
+    'Duckett, J. (2022). PHP & MySQL. Wiley.',
+    'X. GRADING SYSTEM:',
+    '1. Class Standing 60%',
+    'Attendance 10%',
+    'Recitation 30%',
+    'Activities/Projects 30%',
+    'Quizzes 30%',
+    '2. Examination 40 %',
+    '3. Term Grade CS [60%) + TE [40%)',
+    '4. Final Rating Prelim Grade + Midterm Grade + Final Grade',
+    '3',
+    'Prepared by:',
+    'ALESSANDRO RAPHAEL R. SOLIS',
+  ].join('\n');
+  const result = await extractPdf(pdfBytes(rich));
+  assert.equal(result.fields.code, 'IT 305');
+  assert.equal(result.fields.reqs, 'Class attendance\nRecitations\nQuizzes');
+  assert.equal(result.fields.grading, 'Class Standing (CS): 60%\n  - Attendance (10%)\n  - Recitation (30%)\n  - Activities/Projects (30%)\n  - Quizzes (30%)\nExamination (TE): 40%');
+});

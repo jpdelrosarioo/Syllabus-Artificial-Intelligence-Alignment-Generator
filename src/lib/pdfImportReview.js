@@ -7,10 +7,18 @@ const codeKey = value => text(value).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const ROMAN = { I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6', VII: '7', VIII: '8', IX: '9', X: '10' };
 export const titleKey = value => text(value).normalize('NFKC').toUpperCase().replace(/&/g, ' AND ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   .split(' ').map(word => ROMAN[word] ?? word).join(' ');
+const stemTitleWord = word => {
+  if (word.length < 4 || /^\d+$/.test(word)) return word;
+  if (word.endsWith('IES') && word.length > 4) return word.slice(0, -3) + 'Y';
+  if (word.endsWith('S') && !word.endsWith('SS') && !word.endsWith('US') && !word.endsWith('IS')) return word.slice(0, -1);
+  return word;
+};
+const titleStemKey = value => titleKey(value).split(' ').map(stemTitleWord).join(' ');
 const withoutNote = value => text(value).replace(/\s*\([^()]+\)\s*$/, '');
+const sameTitleKey = (a, b) => !!a && (titleKey(a) === titleKey(b) || titleStemKey(a) === titleStemKey(b));
 export const titleMatches = (a, b) => {
   const A = titleKey(a), B = titleKey(b);
-  return !!A && (A === B || A === titleKey(withoutNote(b)) || titleKey(withoutNote(a)) === B);
+  return !!A && !!B && (sameTitleKey(a, b) || sameTitleKey(a, withoutNote(b)) || sameTitleKey(withoutNote(a), b));
 };
 
 export function importIdentity(fields, meta, context, required = false) {
@@ -80,7 +88,8 @@ export function iloChunks(source) {
 
 export function prerequisiteReview(fields, meta, choice) {
   const existing = String(meta.prereq ?? ''), imported = text(fields.prereq);
-  if (!existing.trim() || !imported || existing === imported) return { value: imported || existing, conflict: null };
+  const norm = s => s.trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!existing.trim() || !imported || norm(existing) === norm(imported)) return { value: existing.trim() ? existing : imported, conflict: null };
   const decision = choice?.existing === existing && choice?.imported === imported && ['keep','replace'].includes(choice.action) ? choice.action : null;
   return { value: decision === 'replace' ? imported : existing, conflict: { existing, imported, decision } };
 }

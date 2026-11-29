@@ -72,7 +72,7 @@
 	--radius-card: 10px;
 	--card-pad: 16px;
 	--topbar-h: 64px;
-	--nav-item-h: 40px;
+	--nav-item-h: 42px;
 
 	/* Sidebar gradient tokens (preserved for seal/contrast compatibility) + Geist neutral sidebar states */
 	--side-top: #2830b0;
@@ -118,7 +118,7 @@ a:focus-visible { outline-color: var(--blue2); }
 .bar i { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
 
 /* ---- 2. Shell: Geist minimalist sidebar and frosted sticky topbar with 1px hairline dividers ---- */
-.app-shell { --sidebar-width-expanded: min(clamp(228px, 18vw, 248px), calc(100vw - 32px)); }
+.app-shell { --sidebar-width-expanded: min(clamp(265px, 21vw, 285px), calc(100vw - 32px)); }
 .sidebar { padding-top: 16px; padding-bottom: 16px; background: var(--card); color: var(--ink); border-right: 1px solid var(--line); }
 .side-brand { height: 44px; padding-bottom: 16px; border-bottom: 0; }
 .side-title, .side-toggle { color: var(--ink); }

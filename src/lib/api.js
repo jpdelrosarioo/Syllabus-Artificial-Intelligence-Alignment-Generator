@@ -341,6 +341,42 @@ export const adminSettings = {
   // the switches that change the app for everyone (strict step order, AI checking, email), readable by any signed-in person
   policy: () => request('/settings/policy'),
   save: (settings) => request('/settings', { method: 'PUT', body: JSON.stringify(settings) }),
+  // Editable institutional LCUP syllabus template (readable by all signed-in users; editable by VPAA & admin).
+  template: () => request('/settings/template'),
+  saveTemplate: (template) => request('/settings/template', { method: 'PUT', body: JSON.stringify(template) }),
+  resetTemplate: () => request('/settings/template/reset', { method: 'POST' }),
+  uploadTemplateLogo: (side, file) => {
+    const body = new FormData();
+    body.append('file', file);
+    return requestForm(`/settings/template/logo/${seg(side)}`, { method: 'POST', body });
+  },
+  removeTemplateLogo: (side) => request(`/settings/template/logo/${seg(side)}`, { method: 'DELETE' }),
+  uploadTemplateDocx: (file) => {
+    const body = new FormData();
+    body.append('file', file);
+    return requestForm('/settings/template/docx', { method: 'POST', body });
+  },
+  removeTemplateDocx: () => request('/settings/template/docx', { method: 'DELETE' }),
+  downloadTemplateStarterDocx: async () => {
+    const res = await fetch(`${API}/settings/template/docx/starter`, { credentials: 'include', headers: authHeaders() });
+    if (!res.ok) throw new Error('Could not generate starter Word template.');
+    return res.blob();
+  },
+  downloadCustomTemplateDocx: async () => {
+    const res = await fetch(`${API}/settings/template/docx`, { credentials: 'include', headers: authHeaders() });
+    if (!res.ok) throw new Error('Could not download custom Word template.');
+    return res.blob();
+  },
+  renderCustomTemplateDocx: async (content, fallback) => {
+    const res = await fetch(`${API}/settings/template/docx/render`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ content, fallback }),
+    });
+    if (!res.ok) return null;
+    return res.blob();
+  },
 };
 
 export const users = {
@@ -367,6 +403,13 @@ export const users = {
     return requestForm('/users/me/avatar', { method: 'POST', body, fallbackLabel: 'Upload failed' });
   },
   removeAvatar: () => request('/users/me/avatar', { method: 'DELETE' }),
+  mySignature: () => request('/users/me/signature'),
+  uploadSignature: (file) => {
+    const body = new FormData();
+    body.append('file', file);
+    return requestForm('/users/me/signature', { method: 'POST', body, fallbackLabel: 'Signature upload failed' });
+  },
+  removeSignature: () => request('/users/me/signature', { method: 'DELETE' }),
 };
 
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitPdfSections, mapPdfFields } from './pdfImport.js';
+import { splitPdfSections, mapPdfFields, parseGradingSection, formatGradingPreview, formatPlanCell, cleanExtractedPreview } from './pdfImport.js';
 const sample = `I. COURSE CODE: MA 7
 II. COURSE TITLE: Differential Calculus
 III. COURSE DESCRIPTION: Study limits and derivatives in engineering.
@@ -231,7 +231,7 @@ test('a plan outcome column that lists CLOs line by line maps each line to its o
   const result = mapPdfFields({ clos }, emptyDraft(), () => `t${++n}`, { planRows: [row] });
   const titleOf = tag => result.content.clos.find(c => `clo:${c.id}` === tag).title;
   const ilos = result.content.plan[0].ilos;
-  assert.deepEqual(ilos.map(i => i.text), ['Demonstrate the use of a Java development kit', 'Understand object-oriented programming concepts', 'Create Java applets that use\nGUI components.']);
+  assert.deepEqual(ilos.map(i => i.text), ['Demonstrate the use of a Java development kit', 'Understand object-oriented programming concepts', 'Create Java applets that use GUI components.']);
   assert.deepEqual(ilos.map(i => i.tags.map(titleOf)), [['CLO 1'], ['CLO 2'], ['CLO 4']]);
   // Only the line worded differently from its CLO in section VI is flagged.
   assert.deepEqual(result.warnings.filter(w => w.key === 'pdfImport.iloMappingReview').map(w => w.values.outcome), [2]);
@@ -273,4 +273,153 @@ test('exact repeated CLO copies from duplicated PDF text layers are deduplicated
 
   const conflicting = 'CLO 1: Explain programming fundamentals.\nCLO 1: Design relational databases.';
   assert.throws(() => mapOnly({ clos: conflicting }), /pdfImport\.duplicateClos/);
+});
+
+test('grading parser nests sub-items (with or without percentages), extracts Term Grade abbreviations, and round-trips preview format', () => {
+  const it305Grading = [
+    'X. GRADING SYSTEM :',
+    '1.\tClass Standing\t60%',
+    'Attendance\t10%',
+    'Recitation\t30%',
+    'Activities/Projects\t30%',
+    'Quizzes\t30%',
+    '2.\tExamination\t40 %',
+    '3.\tTerm Grade\tCS [60%) + TE [40%)',
+    '4.\tFinal Rating\tPrelim Grade + Midterm Grade + Final Grade',
+    '3',
+  ].join('\n');
+  const parsed = parseGradingSection(it305Grading);
+  assert.deepEqual(parsed.rows, [
+    { label: 'Class Standing', abbr: 'CS', pct: '60', items: 'Attendance (10%)\nRecitation (30%)\nActivities/Projects (30%)\nQuizzes (30%)' },
+    { label: 'Examination', abbr: 'TE', pct: '40', items: '' },
+  ]);
+  const preview = formatGradingPreview(parsed);
+  assert.equal(preview, 'Class Standing (CS): 60%\n  - Attendance (10%)\n  - Recitation (30%)\n  - Activities/Projects (30%)\n  - Quizzes (30%)\nExamination (TE): 40%');
+  assert.deepEqual(parseGradingSection(preview).rows, parsed.rows, 'formatted preview round-trips losslessly');
+
+  // Unpercentaged sub-items + Passing Grade
+  const unpercentaged = '1. Class Standing 60%\nQuiz/Recitation\nMachine Problem\nAssignment\n2. Examination 40 %\n3. Term Grade CS (60%) + TE (40%)\n5. Passing Grade: 50%';
+  assert.deepEqual(parseGradingSection(unpercentaged).rows, [
+    { label: 'Class Standing', abbr: 'CS', pct: '60', items: 'Quiz/Recitation\nMachine Problem\nAssignment' },
+    { label: 'Examination', abbr: 'TE', pct: '40', items: '' },
+  ]);
+
+  // Full component names in Term Grade must not capture title-case words as abbreviations
+  const fullFormula = '1. Class Standing 60%\n2. Term Examination 40%\n3. Term Grade = Class Standing (60%) + Term Examination (40%)';
+  assert.deepEqual(parseGradingSection(fullFormula).rows, [
+    { label: 'Class Standing', abbr: '', pct: '60', items: '' },
+    { label: 'Term Examination', abbr: '', pct: '40', items: '' },
+  ]);
+
+  // OCR-flattened unnumbered nested 100% breakdown still folds under its parent
+  const ocrFlat = 'Class Standing 60%\nAttendance 10%\nRecitation 30%\nActivities/Projects 30%\nQuizzes 30%\nExamination 40%';
+  assert.deepEqual(parseGradingSection(ocrFlat).rows, [
+    { label: 'Class Standing', abbr: '', pct: '60', items: 'Attendance (10%)\nRecitation (30%)\nActivities/Projects (30%)\nQuizzes (30%)' },
+    { label: 'Examination', abbr: '', pct: '40', items: '' },
+  ]);
+});
+
+test('imported syllabus values strip keys, headers, and list numbers and apply builder formatting', () => {
+  const rawFields = {
+    code: 'I. COURSE CODE : IT 305',
+    title: ': Web System and Technologies',
+    description: 'First paragraph about web-\ndevelopment and web\uFFFDbased apps.\n\nSecond paragraph about values.',
+    prereq: 'PRE-REQUISITE : IT 205- Introduction to HCI',
+    credits: ': 2 Lecture / 1 Laboratory',
+    clos: 'Vision\tMission\nEXPECTED GRADUATE ATTRIBUTES\tPROGRAM OUTCOMES\tCOURSE LEARNING OUTCOMES\nCLO1: Engage in web\uFFFDbased PHP programming. [EGA 1, EGA 4] [PO1, PO2]\nCLO2: Build database apps. [EGA 1] [PO2]',
+    plan: 'SCHEDULE\tINTENDED LEARNING OUTCOMES\tCOURSE CONTENTS\tSUGGESTED LEARNING ACTIVITIES\tSUGGESTED ASSESSMENT TASKS\tEXPECTED VALUE/S TO BE INTEGRATED',
+    reqs: 'I. COURSE REQUIREMENTS:\n1.\tClass attendance\n2.\tRecitations\n3.\tQuizzes\n4.\tExaminations\n5.\tCompilation of Machine Problem',
+    refs: 'II. REFERENCES :\nA. BOOKS\n1. Duckett, J. (2022). PHP & MySQL. Wiley.\nB. INTERNET REFERENCES\nPHP: Hypertext Preprocessor. https://www.php.net/. Accessed 15 Aug. 2020.\nC. JOURNALS\nSmith, J. A. (2022). Web systems. Journal, 15(2), 1-10.',
+    grading: '1.\tClass Standing\t60%\nAttendance\t10%\nRecitation\t30%\nActivities/Projects\t30%\nQuizzes\t30%\n2.\tExamination\t40 %\n3.\tTerm Grade\tCS [60%) + TE [40%)\n4.\tFinal Rating\tPrelim Grade + Midterm Grade + Final Grade\n3',
+  };
+  const rawPlanRows = [
+    {
+      week: 'WEEK 2',
+      ilo: 'ILO1: Explain PHP fundamentals\nand syntax. [CLO1]\nILO2: Build basic scripts. [CLO1, CLO2]',
+      contents: 'II. PHP Scripting Fundamentals\n• What\'s PHP? • History • Why use PHP?',
+      activities: '• Discussion of PHP\n• Demonstration of simple scripts',
+      tasks: '• Foundational: Identify PHP basics.\n• Application: Create a PHP script.\n• Diverse: Examine scenarios.',
+      values: '•• Interiority: Encourages purposeful learning.\n• Courage: Builds confidence.',
+      kind: 'lesson',
+    },
+    {
+      week: 'WEEK 6',
+      ilo: 'ILO1: Demonstrate mastery of PHP. [CLO1]\nILO2: Solve structured problems. [CLO2]',
+      contents: 'PRELIMINARY\nEXAMINATION',
+      activities: '• Examination orientation',
+      tasks: '• Foundational: Written exam.',
+      values: 'Interiority: Promotes self-discipline.',
+      kind: 'exam',
+    },
+  ];
+  const preview = cleanExtractedPreview(rawFields, rawPlanRows);
+  assert.equal(preview.fields.code, 'IT 305');
+  assert.equal(preview.fields.title, 'Web System and Technologies');
+  assert.equal(preview.fields.prereq, 'IT 205- Introduction to HCI');
+  assert.equal(preview.fields.credits, '2 Lecture / 1 Laboratory');
+  assert.equal(preview.fields.description, 'First paragraph about web-development and web-based apps.\n\nSecond paragraph about values.');
+  assert.equal(preview.fields.clos.includes('EXPECTED GRADUATE'), false);
+  assert.equal(preview.fields.reqs, 'Class attendance\nRecitations\nQuizzes\nExaminations\nCompilation of Machine Problem');
+  assert.equal(preview.fields.grading, 'Class Standing (CS): 60%\n  - Attendance (10%)\n  - Recitation (30%)\n  - Activities/Projects (30%)\n  - Quizzes (30%)\nExamination (TE): 40%');
+  assert.equal(preview.planRows[0].week, '2');
+  assert.equal(preview.planRows[0].contents, 'II. PHP Scripting Fundamentals\n- What\'s PHP?\n- History\n- Why use PHP?');
+  assert.equal(preview.planRows[0].tasks, '- **Foundational:** Identify PHP basics.\n- **Application:** Create a PHP script.\n- **Diverse:** Examine scenarios.');
+  assert.equal(preview.planRows[0].values, '- **Interiority:** Encourages purposeful learning.\n- **Courage:** Builds confidence.');
+
+  let n = 0;
+  const mapped = mapPdfFields(preview.fields, emptyDraft(), () => `c${++n}`, { planRows: preview.planRows });
+  assert.deepEqual(mapped.content.description.map(d => d.t), [
+    'First paragraph about web-development and web-based apps.',
+    'Second paragraph about values.',
+  ]);
+  assert.deepEqual(mapped.content.clos.map(c => c.statement), [
+    'Engage in web-based PHP programming.',
+    'Build database apps.',
+  ]);
+  assert.deepEqual(mapped.content.plan[0].ilos.map(i => i.text), [
+    'Explain PHP fundamentals and syntax.',
+    'Build basic scripts.',
+  ]);
+  assert.equal(mapped.content.plan[1].contents, 'PRELIMINARY EXAMINATION');
+  assert.equal(mapped.content.plan[1].ilos[0].text, 'Demonstrate mastery of PHP.\nSolve structured problems.');
+  assert.deepEqual(mapped.content.reqs.map(r => r.t), [
+    'Class attendance', 'Recitations', 'Quizzes', 'Examinations', 'Compilation of Machine Problem',
+  ]);
+  assert.deepEqual(mapped.content.refs.books.items.map(r => r.t), ['Duckett, J. (2022). PHP & MySQL. Wiley.']);
+  assert.equal(mapped.content.refs.online.items.length, 2);
+  assert.deepEqual(mapped.content.grading.rows.map(({ label, abbr, pct, items }) => ({ label, abbr, pct, items })), [
+    { label: 'Class Standing', abbr: 'CS', pct: '60', items: 'Attendance (10%)\nRecitation (30%)\nActivities/Projects (30%)\nQuizzes (30%)' },
+    { label: 'Examination', abbr: 'TE', pct: '40', items: undefined },
+  ]);
+  assert.equal(mapped.warnings.some(w => w.key === 'pdfImport.gradingReview'), false);
+  assert.equal(formatPlanCell('•\n•• Compassion: Care for users.', 'values'), '- **Compassion:** Care for users.');
+});
+
+test('Title-Case "Grading System" or "Course Requirements" inside Week 1 Orientation never hijacks sections VIII or X', () => {
+  const text = [
+    'I. COURSE CODE: CPE-404',
+    'II. COURSE TITLE: Digital Signal Processing',
+    'III. COURSE DESCRIPTION: DSP principles.',
+    'IV. PRE-REQUISITE: None',
+    'V. CREDIT UNITS: 3',
+    'VI. COURSE LEARNING OUTCOMES:',
+    'CLO1: Apply DSP.',
+    'VII. LEARNING PLAN:',
+    'Week 1',
+    'Course Requirements',
+    'Grading System',
+    'Week 2',
+    'Signals and filters.',
+    'VIII. COURSE REQUIREMENTS:',
+    '1. Attendance',
+    'IX. REFERENCES:',
+    'A. BOOKS',
+    'Proakis, J. (2021). DSP. Pearson.',
+    'X. GRADING SYSTEM:',
+    '1. Class Standing 60%',
+    '2. Examination 40%',
+  ].join('\n');
+  const { fields } = splitPdfSections(text);
+  assert.equal(fields.reqs, '1. Attendance');
+  assert.equal(fields.grading, '1. Class Standing 60%\n2. Examination 40%');
 });

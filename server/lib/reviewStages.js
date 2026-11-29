@@ -4,6 +4,7 @@
 // reviewer; any other new version starts the three checks again. The VPAA can approve once all three count. Rows live in syllabus_review_stages (db/review-stages-ddl.js); until
 // `npm run migrate-review-stages` has been run isInstalled() says so and nothing here is stored or read.
 const { STAGES } = require('./roles');
+const signature = require('./signature');
 
 let installed = false;
 async function isInstalled(db) {
@@ -29,16 +30,35 @@ function summarize(rows, latestVersionId) {
   return { ...out, allCleared: count === STAGES.length, cleared: count, turn: turnOf(out) };
 }
 
-// Public/non-reviewer shape: keeps cleared status, signer name and date for the printed sign-off block,
+// Public/non-reviewer shape: keeps cleared status, signer name, date, and signature URL for the printed sign-off block,
 // while stripping internal reviewer user IDs (`byId`) and internal reviewer `note` text.
 function publicStages(summary) {
   if (!summary) return summary;
   const out = {};
   for (const stage of STAGES) {
     const s = summary[stage] || {};
-    out[stage] = { cleared: !!s.cleared, by: s.by || '', at: s.at || null };
+    out[stage] = {
+      cleared: !!s.cleared,
+      by: s.by || '',
+      at: s.at || null,
+      ...(s.signatureUrl ? { signatureUrl: s.signatureUrl } : {}),
+    };
   }
   return { ...out, allCleared: !!summary.allCleared, cleared: Number(summary.cleared) || 0, turn: summary.turn || turnOf(out) };
+}
+
+// Enrich a single syllabus's stage summary with each cleared reviewer's saved e-signature URL (if they have uploaded one).
+async function attachStageSignatures(summary) {
+  if (!summary) return summary;
+  const out = { ...summary };
+  for (const stage of STAGES) {
+    const s = summary[stage];
+    if (s && s.cleared && s.byId) {
+      const signatureUrl = await signature.signatureUrlFor(s.byId);
+      if (signatureUrl) out[stage] = { ...s, signatureUrl };
+    }
+  }
+  return out;
 }
 
 // ---- the order of the chain ----
@@ -165,19 +185,24 @@ async function clear(conn, { syllabusId, versionId, stage, reviewerId, note = ''
 // Who approved a syllabus and when (the last 'approve' in its log), for the printed form. null before approval.
 async function approvalOf(db, syllabusId) {
   const [rows] = await db.query(
-    "SELECT l.action_date, u.first_name, u.last_name FROM submission_logs l JOIN users u ON u.user_id = l.user_id WHERE l.syllabus_id = ? AND l.action = 'approve' ORDER BY l.log_id DESC LIMIT 1",
+    "SELECT l.action_date, l.user_id, u.first_name, u.last_name FROM submission_logs l JOIN users u ON u.user_id = l.user_id WHERE l.syllabus_id = ? AND l.action = 'approve' ORDER BY l.log_id DESC LIMIT 1",
     [syllabusId]
   );
-  return rows[0] ? { by: nameOf(rows[0]), at: rows[0].action_date || null } : null;
+  if (!rows[0]) return null;
+  const signatureUrl = rows[0].user_id ? await signature.signatureUrlFor(rows[0].user_id) : null;
+  return { by: nameOf(rows[0]), at: rows[0].action_date || null, ...(signatureUrl ? { signatureUrl } : {}) };
 }
 
 // When the syllabus was last submitted for review (the last 'submit' in its log: the first submit, a resubmission after a return, or the dean
 // sending their own syllabus for review), for the "Faculty - Date" line of the printed form. null before the first submit. Best effort: if the log
 // cannot be read the form prints "Date" there instead of failing.
-async function submittedOf(db, syllabusId) {
+async function submittedOf(db, syllabusId, ownerUserId = null) {
   try {
-    const [rows] = await db.query("SELECT l.action_date FROM submission_logs l WHERE l.syllabus_id = ? AND l.action = 'submit' ORDER BY l.log_id DESC LIMIT 1", [syllabusId]);
-    return rows[0] && rows[0].action_date ? { at: rows[0].action_date } : null;
+    const [rows] = await db.query("SELECT l.action_date, l.user_id FROM submission_logs l WHERE l.syllabus_id = ? AND l.action = 'submit' ORDER BY l.log_id DESC LIMIT 1", [syllabusId]);
+    if (!rows[0] || !rows[0].action_date) return null;
+    const signerId = rows[0].user_id || ownerUserId;
+    const signatureUrl = signerId ? await signature.signatureUrlFor(signerId) : null;
+    return { at: rows[0].action_date, ...(signatureUrl ? { signatureUrl } : {}) };
   } catch { return null; }
 }
 
@@ -287,6 +312,6 @@ async function notifyNewReviewer(db, userId, role) {
   } catch { return 0; }
 }
 
-module.exports = { isInstalled, resetInstalledCache, summarize, publicStages, stagesOf, clear, approvalOf, submittedOf,
+module.exports = { isInstalled, resetInstalledCache, summarize, publicStages, attachStageSignatures, stagesOf, clear, approvalOf, submittedOf,
   TURN_ORDER, turnOf, NOT_YOUR_TURN, assertTurn, returnedBy, keptStages, carryForward, lastSentVersion, decisionsOf, turnAfter, notifyTurn, notifyNewReviewer, NOT_READY_FOR_APPROVER, readyForApprover, approverVisible, assertReadyForApprover,
   NOT_SENT, awaitingAuthor, hiddenFromReviewers, assertSentForReview, assertReviewerMayOpen };
