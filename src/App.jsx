@@ -130,14 +130,26 @@ export default function App() {
     if (!user) return;
     if (!canOpenPage(page, user)) setPage(homeOf(user));
   }, [user, page]);
+  const clearUrlHash = () => {
+    if (!window.location.hash) return;
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch { window.location.hash = ''; }
+  };
   useEffect(() => {
+    if (!loading && !user) {
+      clearUrlHash();
+      return;
+    }
     if (!user || pageOfHash(window.location.hash) === page) return; // the builder's own "?id=..." stays
     window.location.hash = page;
-  }, [user, page]);
+  }, [loading, user, page]);
   useEffect(() => {
     const onHash = () => {
       const next = pageFromHash();
       const u = userRef.current;
+      if (!u) {
+        clearUrlHash();
+        return;
+      }
       if (u && !canOpenPage(next, u)) {
         const home = homeOf(u);
         setPage(home);
@@ -352,6 +364,7 @@ export default function App() {
       seenNotifications.current = null; // the next person's existing notifications never chime
       setCommentCounts({});
       setPage('dashboard');
+      clearUrlHash();
       setEditing(null);
       setChatCode(null);
       setHistCode(null);
