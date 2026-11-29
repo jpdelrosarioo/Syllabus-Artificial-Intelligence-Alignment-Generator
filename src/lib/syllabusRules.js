@@ -63,7 +63,8 @@ export function toBuilderShape(s) {
     title: s.title,
     program: s.program || undefined,
     curriculumId: s.curriculumId,
-    fileName: s.filePath ? decodeURIComponent(s.filePath.split('/').pop()) : '',
+    hasFile: !!(s.hasFile || s.filePath),
+    fileName: s.filePath ? decodeURIComponent(s.filePath.split('/').pop()) : (s.hasFile ? 'syllabus.pdf' : ''),
   };
 }
 

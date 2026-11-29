@@ -143,7 +143,7 @@ test('reading the activity keeps the lines of a deleted account, by the name it 
 
 test('the routes name what is about to be deleted on its audit rows, and read audit rows whose account or syllabus is gone', () => {
   const users = fs.readFileSync(path.join(__dirname, '../routes/users.js'), 'utf8');
-  assert.match(users, /keepAuditName\(conn, req\.params\.id, whose\)/);
+  assert.match(users, /keepAuditName\(conn, id, whose\)/);
   const syllabi = fs.readFileSync(path.join(__dirname, '../routes/syllabi.js'), 'utf8');
   assert.match(syllabi, /UPDATE submission_logs SET subject = \? WHERE syllabus_id = \?/);
   const logs = fs.readFileSync(path.join(__dirname, '../routes/logs.js'), 'utf8');

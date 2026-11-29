@@ -142,7 +142,8 @@ router.post('/:syllabusId', requireAuth, async (req, res) => {
     const t = await loadThread(req, res);
     if (!t) return;
 
-    const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
+    const body = req.body || {};
+    const text = typeof body.text === 'string' ? body.text.trim() : '';
     if (!text) return res.status(400).json({ error: 'Message cannot be empty' });
     if (text.length > MAX_TEXT) return res.status(400).json({ error: `Message is too long (max ${MAX_TEXT} characters)` });
 

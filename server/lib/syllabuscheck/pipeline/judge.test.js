@@ -117,17 +117,19 @@ test('code sets the verdict and the status: a root failure, a child waiting on i
   assert.deepEqual(tagged.map(r => r.status).sort(), ['failing', 'review']);
 });
 
-test('texts many questions use (course title, POs, EGAs, CLOs, the weekly topic list) go once into the shared context, never into a request', async () => {
+test('trusted school masters (course title, POs, EGAs, CLO classifications) go once into the shared system context; user-authored CLOs and weekly topics stay in user messages', async () => {
   const log = [];
   await run(T.conforming(), { ask: T.scriptedJudge({ log }) });
   const context = log[0].message.system[1];
-  assert.equal(context.split('Week 2: Topic 2').length - 1, 1);
-  for (const label of ['[Course title]', '[PO 1]', '[EGA 1]', '[CLO 2 (Enabling)]', '[CLO 4 classification]', '[All weekly topics, in order]']) assert.ok(context.includes(label), label);
-  assert.ok(log.every(l => !l.message.user.includes('Week 2: Topic 2')));
+  for (const label of ['[Course title]', '[PO 1]', '[EGA 1]', '[CLO 4 classification]']) assert.ok(context.includes(label), label);
+  assert.ok(!context.includes('[CLO 2 (Enabling)]'), 'user-authored CLO statement never enters system role');
+  assert.ok(!context.includes('[All weekly topics, in order]'), 'user-authored weekly topics never enter system role');
   assert.ok(log.every(l => !l.message.user.includes('Program outcome 1')));
   const week3 = log.find(l => l.questions.some(q => q.id === 'ILO-CLO|ilo:i3|clo:c3'));
   const asked = JSON.parse(week3.message.user).questions.find(q => q.id === 'ILO-CLO|ilo:i3|clo:c3');
-  assert.deepEqual(asked.against, [{ kind: 'clo', label: 'CLO 3 (Demonstrating)', inContext: true }]);
+  assert.equal(asked.against[0].kind, 'clo');
+  assert.equal(asked.against[0].label, 'CLO 3 (Demonstrating)');
+  assert.ok(!asked.against[0].inContext, 'user-authored CLO travels as untrusted data in user message');
 });
 
 test('every checklist is written once in the cached rules block, never with the questions; requests are compact JSON', async () => {

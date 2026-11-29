@@ -130,7 +130,7 @@ test('a syllabus uploaded as a file has no content and points at the file; one w
   assert.strictEqual(up.status, 200);
   assert.strictEqual(up.body.content, null);
   assert.strictEqual(up.body.catalog, null);
-  assert.deepStrictEqual(up.body.file, { path: '/uploads/syllabi/data-analytics.pdf' });
+  assert.deepStrictEqual(up.body.file, { hasFile: true, isPdf: true });
   assert.strictEqual(up.body.version.hasForm, false);
   assert.deepStrictEqual([up.body.syllabus.facultyName, up.body.syllabus.programCode, up.body.syllabus.programName], ['Gus G', 'BS Information Technology', '']); // an upload with only a curriculum falls back to its name
   const none = await call(admin, '/4/review');
@@ -154,7 +154,8 @@ test('the syllabus list carries programCode and courseTitle as NEW fields; nothi
   const one = r.body.find((x) => x.id === 1);
   assert.strictEqual(one.programCode, 'BSIT');
   assert.strictEqual(one.courseTitle, 'Computer Programming 2');
-  ['id', 'userId', 'filePath', 'title', 'courseCode', 'status', 'version', 'faculty', 'program', 'uploadedAt', 'updatedAt'].forEach((k) => assert.ok(k in one, k));
+  ['id', 'userId', 'hasFile', 'title', 'courseCode', 'status', 'version', 'faculty', 'program', 'uploadedAt', 'updatedAt'].forEach((k) => assert.ok(k in one, k));
+  assert.ok(!('filePath' in one), 'raw storage path is not exposed');
   assert.strictEqual(one.faculty, 'Fay F');
   const upload = r.body.find((x) => x.id === 3);
   assert.deepStrictEqual([upload.programCode, upload.courseTitle, upload.program], ['', '', 'BS Information Technology']); // old rows still list, with the old field intact

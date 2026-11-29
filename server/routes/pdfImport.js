@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireAuthor } = require('../middleware/auth');
 const { httpError, sendError, SERVER_ERROR } = require('../lib/http');
 const jobs = require('../lib/pdfImportJobs');
 const rules = require('../lib/syllabusRules');
@@ -94,7 +94,7 @@ async function existingFor(db, me, courseId) {
 }
 // Same preview as /:id/import-pdf, for a person who has not chosen a subject: the PDF names it.
 // Nothing is saved. The one assigned subject the PDF's code matches is returned so the form can select it.
-router.post('/pdf-import/extract', requireAuth, async (req, res) => {
+router.post('/pdf-import/extract', requireAuthor, async (req, res) => {
   let release, job = null, me;
   try {
     if (!enabled()) throw httpError(503, 'pdfImport.disabled');
@@ -107,7 +107,7 @@ router.post('/pdf-import/extract', requireAuth, async (req, res) => {
     if (jobId) job = jobStore(req.app).start(me.id, jobId, { kind: 'extract', file: uploadedFile(req) });
     const preview = await importer.extractPdf(req.file?.buffer);
     const matches = await subjectsForCode(db, me, preview.fields || {});
-    if (!matches.length) throw httpError(409, (await existsUnassigned(db, me, preview.fields || {})) ? 'pdfImport.subjectNotAssigned' : 'pdfImport.subjectNotFound');
+    if (!matches.length) throw httpError(409, (me.role === 'admin' && await existsUnassigned(db, me, preview.fields || {})) ? 'pdfImport.subjectNotAssigned' : 'pdfImport.subjectNotFound');
     if (matches.length > 1) throw httpError(409, 'pdfImport.chooseSubject');
     const [match] = matches;
     await assignments.requireCourseAccess(db, me, match.course_id);
@@ -127,7 +127,7 @@ router.post('/pdf-import/extract', requireAuth, async (req, res) => {
   finally { if (release) release(); }
 });
 // Preview only. No file is published, no draft is written, no AI is invoked.
-router.post('/:id/import-pdf', requireAuth, async (req, res) => {
+router.post('/:id/import-pdf', requireAuthor, async (req, res) => {
   let release, job = null, me;
   try {
     if (!enabled()) throw httpError(503, 'pdfImport.disabled');
@@ -163,7 +163,7 @@ router.post('/:id/import-pdf', requireAuth, async (req, res) => {
 // A scan this person started with ?job=..., read again after a browser refresh: { state: 'running' | 'done' | 'failed', kind, file: { name, size } },
 // plus `result` (the preview the POST answered) when done, or `status` and `error` (what the POST answered) when it failed. Nothing is scanned again.
 // A finished scan is checked again against the syllabus as it is now: a draft created or locked since then changes the answer.
-router.get('/pdf-import/job/:job', requireAuth, async (req, res) => {
+router.get('/pdf-import/job/:job', requireAuthor, async (req, res) => {
   try {
     res.set('Cache-Control', 'private, no-store');
     const db = req.app.locals.db, me = req.session.user;
@@ -188,7 +188,7 @@ router.get('/pdf-import/job/:job', requireAuth, async (req, res) => {
   } catch (error) { sendError(res, error); }
 });
 // The uploaded PDF of that scan, for the preview pane and the "read again" button after a refresh. Only its owner can read it.
-router.get('/pdf-import/job/:job/file', requireAuth, (req, res) => {
+router.get('/pdf-import/job/:job/file', requireAuthor, (req, res) => {
   const job = jobStore(req.app).get(req.session.user.id, req.params.job);
   if (!job || !job.file.buffer) return sendError(res, httpError(404, 'pdfImport.jobGone'));
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });

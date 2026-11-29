@@ -31,7 +31,7 @@ function makeDb() {
   const byId = (id) => s.users.find((u) => u.user_id === Number(id));
   const handle = (sql, p = []) => {
     if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0]).map((u) => ({ user_id: u.user_id }))];
-    if (sql.startsWith('SELECT * FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
+    if (sql.includes('FROM users WHERE LOWER(email) = LOWER(?)') && sql.includes('password_hash')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
     if (sql.startsWith('SELECT user_id FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === p[0]).map((u) => ({ user_id: u.user_id }))];
     if (sql.startsWith('SELECT user_id, email, role, first_name FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0])];
     if (sql.startsWith('SELECT disabled_at FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0]).map((u) => ({ disabled_at: u.disabled_at }))];

@@ -130,7 +130,7 @@ function parseReference(text, ctx = {}) {
 // ---- the whole list ----
 async function crossrefFetch(url, fetchImpl = fetch) {
   if (!/^https:\/\/api\.crossref\.org\/works\//.test(url)) throw new Error('only Crossref work lookups are allowed');
-  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(6000) });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Crossref HTTP ' + response.status);
   return response.json();

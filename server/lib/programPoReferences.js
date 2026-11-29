@@ -21,7 +21,7 @@ const hashOutcomes = rows => crypto.createHash('sha256').update(JSON.stringify(c
 const ADMIN_SOURCE = 'admin-published:';
 const isAdminPublished = row => String(row?.source_file || '').startsWith(ADMIN_SOURCE);
 const missing = error => error && (error.code === 'ER_NO_SUCH_TABLE' || error.code === 'ER_BAD_FIELD_ERROR');
-const MIGRATION_HINT = 'Program Outcome reference versions are not set up on this database. Apply the migration npm run migrate-po-reference-publication first (it needs separate authorization).';
+const MIGRATION_HINT = 'Program Outcome reference versions are not set up on this server yet. Ask an administrator to apply the database update first.';
 
 // A version row as a reference. A version saved by an Admin is verified against its own hash; a source version keeps its recorded provenance.
 function referenceOf(row) {

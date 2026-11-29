@@ -19,24 +19,25 @@ test.after(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 
 const students = require('./students');
 const { sweepCorPhotos } = require('../lib/corCleanup');
+const { aiQuota } = require('../lib/aiQuota');
 
 const COR_TEXT = 'Student No: 24-4233-624\nName: INSULAR, RAYMOND LESTER\nBachelor of Science in Information Technology\nFirst Semester 2026-2027';
 const png = (width, height) => sharp({ create: { width, height, channels: 3, background: '#ffffff' } }).png().toBuffer();
 
 async function withServer(fn, { reader, db } = {}) {
-  students.scanLimiter.reset(); students.sessionScanLimiter.reset();
+  students.scanLimiter.reset(); students.sessionScanLimiter.reset(); students.anonScanLimiter.reset(); aiQuota().reset();
   students.setReader(reader || (async () => parseCor(COR_TEXT)));
   const app = express();
   app.use(session({ secret: 't', resave: false, saveUninitialized: false }));
   app.locals.db = db || { query: async () => [[]] };
   app.use('/api/students', students);
   const server = await new Promise((resolve) => { const sv = app.listen(0, () => resolve(sv)); });
-  const scan = async (buffer, { type = 'image/png', name = 'cor.png', consent = true, terms = TERMS_VERSION } = {}) => {
+  const scan = async (buffer, { type = 'image/png', name = 'cor.png', consent = true, terms = TERMS_VERSION, cookie = '' } = {}) => {
     const form = new FormData();
     if (consent) form.append('consent', 'yes');
     if (terms !== null) form.append('terms', terms);
     form.append('cor', new Blob([buffer], { type }), name);
-    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/students/scan`, { method: 'POST', body: form });
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/students/scan`, { method: 'POST', body: form, headers: cookie ? { cookie } : {} });
     return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
   };
   try { await fn(scan); } finally { students.setReader(null); await new Promise((r) => server.close(r)); }
@@ -101,10 +102,27 @@ test('only a few scans are read at once: one more is answered 503 with Retry-Aft
   }, { reader: async () => { started += 1; await waiting; return parseCor(COR_TEXT); } });
 });
 
-test('scans are limited per address, with a limiter that cleans up after itself', () => withServer(async (scan) => {
+test('scans are limited per address across student sessions, and cookieless loops are capped separately', () => withServer(async (scan) => {
   const image = await png(200, 200);
-  for (let i = 0; i < students.SCANS_PER_HOUR; i++) assert.notStrictEqual((await scan(image)).status, 429, 'scan ' + i);
-  const limited = await scan(image);
+  // First verify cookieless clients cannot bypass the session cap up to SCANS_PER_HOUR
+  for (let i = 0; i < students.ANON_SCANS_PER_HOUR; i++) assert.notStrictEqual((await scan(image)).status, 429, 'anon scan ' + i);
+  const anonLimited = await scan(image);
+  assert.strictEqual(anonLimited.status, 429);
+  assert.ok(Number(anonLimited.headers.get('retry-after')) > 0);
+  // Reset and verify multiple cookie-holding browsers on one campus address still hit SCANS_PER_HOUR
+  students.scanLimiter.reset(); students.sessionScanLimiter.reset(); students.anonScanLimiter.reset(); aiQuota().reset();
+  let total = 0;
+  let cookie = '';
+  for (let i = 0; i < students.SCANS_PER_HOUR; i++) {
+    if (i % students.SCANS_PER_SESSION === 0) cookie = '';
+    const r = await scan(image, { cookie });
+    assert.notStrictEqual(r.status, 429, 'scan ' + i);
+    const set = r.headers.get('set-cookie');
+    if (set) cookie = set.split(';')[0];
+    total += 1;
+  }
+  assert.strictEqual(total, students.SCANS_PER_HOUR);
+  const limited = await scan(image, { cookie });
   assert.strictEqual(limited.status, 429);
   assert.ok(Number(limited.headers.get('retry-after')) > 0);
 }));
@@ -140,7 +158,7 @@ test('server/index.js starts the COR photo sweep', () => {
 // ---- registration: the scan decides, with no administrator review (owner decision 2026-11-23) ----
 // A scan that cannot confirm the program, the name, or the school year and term creates no account and keeps no photo; a clear one makes a verified account.
 async function withRegistration(corText, fn, { years } = {}) {
-  students.scanLimiter.reset(); students.sessionScanLimiter.reset(); students.registerLimiter.reset();
+  students.scanLimiter.reset(); students.sessionScanLimiter.reset(); students.anonScanLimiter.reset(); students.registerLimiter.reset(); aiQuota().reset();
   students.setReader(async () => parseCor(corText));
   const writes = [];
   const conn = {
@@ -230,7 +248,7 @@ test('the administrator review queue for registrations is gone', () => {
 
 // ---- limits and model (2026-11-23): a campus shares one address, so one browser is held to a few scans and registering has its own limit ----
 test('one browser is held to a few scans an hour, and its refusal does not use up the address\'s allowance', async () => {
-  students.scanLimiter.reset(); students.sessionScanLimiter.reset();
+  students.scanLimiter.reset(); students.sessionScanLimiter.reset(); students.anonScanLimiter.reset(); aiQuota().reset();
   students.setReader(async () => parseCor(COR_TEXT));
   const app = express();
   app.use(session({ secret: 't', resave: false, saveUninitialized: false }));

@@ -51,8 +51,9 @@ test('an uploaded file is received in the same absolute UPLOAD_DIR that the read
       const form = new FormData();
       form.append('file', new Blob(['%PDF-1.4 %%EOF'], { type: 'application/pdf' }), 'a.pdf');
       const res = await fetch('http://127.0.0.1:' + server.address().port + '/syllabi', { method: 'POST', body: form });
-      assert.strictEqual(res.status, 403); // a file alone is refused (the builder is the only way to submit), after it was received
-      assert.deepStrictEqual(fs.readdirSync(abs), [], 'received in the configured folder, then discarded');
+      assert.strictEqual(res.status, 403); // a file alone is refused (the builder is the only way to submit) without writing to disk
+      assert.strictEqual(fs.existsSync(abs), false, 'refused upload never touches disk');
+      fs.mkdirSync(abs, { recursive: true });
       fs.writeFileSync(path.join(abs, 'a-1.pdf'), '%PDF-1.4 %%EOF');
       assert.strictEqual(require('./compliance/upload').readFacts('/uploads/a-1.pdf').exists, true, 'the checker looks in the same folder');
       assert.strictEqual(require('./catalogFileCleanup').uploadFile('/uploads/a-1.pdf'), path.join(abs, 'a-1.pdf'), 'and so does the cleanup');

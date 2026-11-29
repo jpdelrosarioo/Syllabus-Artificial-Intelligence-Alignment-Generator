@@ -6,7 +6,12 @@ const { DEFAULTS } = adminSettings; // lib/adminSettings.js: also what each swit
 // The switches that change how the app behaves for everyone (strict step order in the builder, AI checking, email), as booleans. Any signed-in
 // person may read them: the builder needs strictValidation, the AI Checker aiChecking. Nothing else of the administrator's settings is sent.
 router.get('/policy', requireAuth, async (req, res) => {
-  res.json(await adminSettings.policy(req.app.locals.db));
+  try {
+    res.json(await adminSettings.policy(req.app.locals.db));
+  } catch (err) {
+    console.error('SETTINGS POLICY ERROR:', err);
+    res.status(500).json({ message: 'Could not load policy settings. Please try again.', error: 'Could not load policy settings. Please try again.' });
+  }
 });
 router.get('/', requireAdmin, async (req, res) => {
   try {

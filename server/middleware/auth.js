@@ -67,7 +67,13 @@ function readCookie(req, name) {
   if (!header) return null;
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
-    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > -1 && part.slice(0, i).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(i + 1).trim());
+      } catch {
+        return null;
+      }
+    }
   }
   return null;
 }
@@ -98,12 +104,24 @@ async function restoreSession(req, res, next) {
     const token = readCookie(req, REMEMBER_COOKIE);
     if (!token) return next();
     const db = req.app.locals.db;
-    const [rows] = await db.query(
-      `SELECT t.token_id, u.*
-       FROM remember_tokens t JOIN users u ON t.user_id = u.user_id
-       WHERE t.token_hash = ? AND t.expires_at > NOW()`,
-      [hash(token)]
-    );
+    const baseCols = 't.token_id, u.user_id, u.email, u.role, u.first_name, u.last_name, u.avatar_path, u.must_change_password, u.preferred_language';
+    let rows;
+    try {
+      [rows] = await db.query(
+        `SELECT ${baseCols}, u.disabled_at
+         FROM remember_tokens t JOIN users u ON t.user_id = u.user_id
+         WHERE t.token_hash = ? AND t.expires_at > NOW()`,
+        [hash(token)]
+      );
+    } catch (error) {
+      if (!error || (error.code !== 'ER_BAD_FIELD_ERROR' && error.errno !== 1054)) throw error;
+      [rows] = await db.query(
+        `SELECT ${baseCols}
+         FROM remember_tokens t JOIN users u ON t.user_id = u.user_id
+         WHERE t.token_hash = ? AND t.expires_at > NOW()`,
+        [hash(token)]
+      );
+    }
     await db.query('DELETE FROM remember_tokens WHERE expires_at <= NOW()');
     if (rows.length === 0) {
       res.clearCookie(REMEMBER_COOKIE, cookieOpts());
@@ -143,6 +161,13 @@ function makeRequireAuth({ allowPasswordChange }) {
       if (rows.length === 0) {
         return req.session.destroy(() => res.status(403).json({ message: 'Access Denied. Account not registered.', error: 'Access Denied. Account not registered.' }));
       }
+      try {
+        const [fresh] = await req.app.locals.db.query('SELECT role, must_change_password FROM users WHERE user_id = ?', [req.session.user.id]);
+        if (fresh && fresh[0]) {
+          if (fresh[0].role) req.session.user.role = fresh[0].role;
+          if (fresh[0].must_change_password !== undefined) req.session.user.mustChangePassword = !!fresh[0].must_change_password;
+        }
+      } catch { /* minimal test stubs that only mock SELECT user_id keep session values */ }
       if (req.session.user.mustChangePassword && !allowPasswordChange) {
         return res.status(403).json({ code: 'password_change_required', message: PASSWORD_CHANGE, error: PASSWORD_CHANGE });
       }

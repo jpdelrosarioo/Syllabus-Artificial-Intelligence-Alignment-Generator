@@ -75,7 +75,7 @@ test('an account nothing approved depends on is still deleted', () => {
   const db = makeDb({ syllabi: [draft] });
   return withUsers(db, async (call) => {
     assert.equal((await call('/7')).status, 200);
-    assert.deepEqual(db.s.deleted, [['users', '7']]);
+    assert.deepEqual(db.s.deleted, [['users', 7]]);
     assert.equal(db.s.committed, 1);
   });
 });

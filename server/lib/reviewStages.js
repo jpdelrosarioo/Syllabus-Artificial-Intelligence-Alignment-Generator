@@ -29,6 +29,18 @@ function summarize(rows, latestVersionId) {
   return { ...out, allCleared: count === STAGES.length, cleared: count, turn: turnOf(out) };
 }
 
+// Public/non-reviewer shape: keeps cleared status, signer name and date for the printed sign-off block,
+// while stripping internal reviewer user IDs (`byId`) and internal reviewer `note` text.
+function publicStages(summary) {
+  if (!summary) return summary;
+  const out = {};
+  for (const stage of STAGES) {
+    const s = summary[stage] || {};
+    out[stage] = { cleared: !!s.cleared, by: s.by || '', at: s.at || null };
+  }
+  return { ...out, allCleared: !!summary.allCleared, cleared: Number(summary.cleared) || 0, turn: summary.turn || turnOf(out) };
+}
+
 // ---- the order of the chain ----
 // The three stages are cleared one after another: the dean first, then the Asst. VPAA, then the LIC Director, then the VPAA decides. `turn` is who has
 // the syllabus now: the first stage not cleared on the newest version, or 'vpaa' once all three are. Only that reviewer clears their stage or returns it
@@ -275,6 +287,6 @@ async function notifyNewReviewer(db, userId, role) {
   } catch { return 0; }
 }
 
-module.exports = { isInstalled, resetInstalledCache, summarize, stagesOf, clear, approvalOf, submittedOf,
+module.exports = { isInstalled, resetInstalledCache, summarize, publicStages, stagesOf, clear, approvalOf, submittedOf,
   TURN_ORDER, turnOf, NOT_YOUR_TURN, assertTurn, returnedBy, keptStages, carryForward, lastSentVersion, decisionsOf, turnAfter, notifyTurn, notifyNewReviewer, NOT_READY_FOR_APPROVER, readyForApprover, approverVisible, assertReadyForApprover,
   NOT_SENT, awaitingAuthor, hiddenFromReviewers, assertSentForReview, assertReviewerMayOpen };

@@ -132,6 +132,18 @@ async function programYear(db, programId) {
   return { scoped: true, current: current.label, year: rows[0] ? rows[0].year : current.label };
 }
 
+// Single-record catalog reads (GET /courses/:id, GET /programs/:id/outcomes): a non-admin may only read programs/subjects
+// belonging to their visible academic years (current and previous), answering 404 otherwise to prevent enumeration.
+async function assertProgramVisible(db, user, programId, notFoundMessage = 'Program not found') {
+  if (isAdmin(user)) return;
+  const years = await loadYears(db);
+  const current = currentOf(years);
+  if (!current || !(await catalogColumnReady(db))) return;
+  const [rows] = await db.query('SELECT COALESCE(academic_year, ?) AS year FROM programs WHERE program_id = ?', [current.label, programId]);
+  if (!rows[0]) throw httpError(404, notFoundMessage);
+  if (!visibleOf(years, user).some((y) => y.label === rows[0].year)) throw httpError(404, notFoundMessage);
+}
+
 // The program a syllabus belongs to, by id: the program of its subject (syllabi.course_id, else the course in its content). The catalog is per academic year and the same
 // code can exist in several years, so the CODE in a syllabus's content is not enough to find the right program: a 2026–2027 syllabus must keep being checked against its own
 // year's outcomes. Returns the program id, or null when the catalog is not year-scoped or the syllabus has no subject (the caller then falls back to the code).
@@ -172,4 +184,4 @@ async function catalogCounts(db) {
   return counts;
 }
 
-module.exports = { catalogCounts, pastProgramIds, pastCourseIds, programIdOfSyllabus, programYear, catalogYear, programYearClause, assertCatalogEditable, assertSubjectEditable, catalogColumnReady, queryInSameYear, isAdmin, loadYears, currentOf, visibleOf, resolveYear, yearClause, currentLabel };
+module.exports = { catalogCounts, pastProgramIds, pastCourseIds, programIdOfSyllabus, programYear, assertProgramVisible, catalogYear, programYearClause, assertCatalogEditable, assertSubjectEditable, catalogColumnReady, queryInSameYear, isAdmin, loadYears, currentOf, visibleOf, resolveYear, yearClause, currentLabel };

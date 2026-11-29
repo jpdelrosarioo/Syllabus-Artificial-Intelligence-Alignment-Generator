@@ -26,7 +26,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     try { await req.app.locals.db.query('INSERT INTO academic_years (label, start_year) VALUES (?, ?)', [label, startYear]); }
     catch (error) {
       if (error.code === 'ER_DUP_ENTRY') throw httpError(409, `${label} already exists`);
-      if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Run npm run migrate-subject-term before adding academic years.');
+      if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Academic years are not set up on this server yet. Ask an administrator to run the database update.');
       throw error;
     }
     res.json({ label, startYear });
@@ -41,10 +41,10 @@ router.put('/current', requireAuth, requireAdmin, async (req, res) => {
     await inTransaction(db, async (conn) => {
       let rows;
       try { [rows] = await conn.query('SELECT label FROM academic_years WHERE label = ? FOR UPDATE', [label]); }
-      catch (error) { if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Run npm run migrate-academic-year-scope first.'); throw error; }
+      catch (error) { if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Academic year scoping is not set up on this server yet. Ask an administrator to run the database update.'); throw error; }
       if (!rows.length) throw httpError(404, 'That academic year does not exist. Add it first.');
       try { await conn.query('UPDATE academic_years SET is_current = 0'); await conn.query('UPDATE academic_years SET is_current = 1 WHERE label = ?', [label]); }
-      catch (error) { if (error.code === 'ER_BAD_FIELD_ERROR') throw httpError(503, 'Run npm run migrate-academic-year-scope first.'); throw error; }
+      catch (error) { if (error.code === 'ER_BAD_FIELD_ERROR') throw httpError(503, 'Academic year scoping is not set up on this server yet. Ask an administrator to run the database update.'); throw error; }
     });
     res.json(await withCounts(db, await loadYears(db), req.session.user));
   } catch (err) { sendError(res, err); }
@@ -67,7 +67,7 @@ router.delete('/:label', requireAuth, requireAdmin, async (req, res) => {
     await inTransaction(db, async (conn) => {
       let rows;
       try { [rows] = await conn.query('SELECT label, is_current FROM academic_years WHERE label = ? FOR UPDATE', [label]); }
-      catch (error) { if (error.code === 'ER_BAD_FIELD_ERROR') [rows] = await conn.query('SELECT label FROM academic_years WHERE label = ? FOR UPDATE', [label]); else if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Run npm run migrate-subject-term first.'); else throw error; }
+      catch (error) { if (error.code === 'ER_BAD_FIELD_ERROR') [rows] = await conn.query('SELECT label FROM academic_years WHERE label = ? FOR UPDATE', [label]); else if (error.code === 'ER_NO_SUCH_TABLE') throw httpError(503, 'Academic years are not set up on this server yet. Ask an administrator to run the database update.'); else throw error; }
       if (!rows.length) throw httpError(404, 'That academic year does not exist.');
       if (Number(rows[0].is_current)) throw httpError(409, `${label} is the current academic year and cannot be deleted. Make another year current first.`, { code: 'year_is_current' });
       const usage = await usageOf(conn, label);

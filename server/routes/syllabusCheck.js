@@ -14,6 +14,7 @@ const replanPrompt = require('../lib/syllabuscheck/pipeline/prompt');
 const { createVerificationToken, relatedContextHash } = refine;
 const { createLimiter } = require('../lib/rateLimit'); const { aiQuota, MESSAGES: AI_LIMIT } = require('../lib/aiQuota'); // the daily ceilings on AI requests
 const { aiGate } = require('../lib/syllabuscheck/policy');
+const { screenPromptInput } = require('../lib/aiInstructions');
 const activity = require('../lib/activity');
 const { canonical } = require('../lib/compliance/hash');
 const router = express.Router();
@@ -25,8 +26,9 @@ const OLD_CHECKER_RETIRED = 'This check was made by the old AI Checker, which is
 const wrap = fn => async (req, res) => { try { await fn(req, res); } catch (error) { sendError(res, error); } };
 const id = raw => { const value = Number(raw); if (!Number.isSafeInteger(value) || value <= 0) throw httpError(400, 'Invalid id'); return value; };
 router.get('/status', wrap(async (req, res) => {
-  const { provider, model, configured } = providerConfig();
-  res.json({ provider: configured ? provider : null, selectedProvider: provider || null, model, configured, aiGate: aiGate(), mandatory: aiGate() === 'required', generator: (() => { const g = generator.generateLimits(process.env); return g.ok ? { available: true } : { available: false, reason: g.reason }; })() });
+  const { configured } = providerConfig();
+  const g = generator.generateLimits(process.env);
+  res.json({ configured, aiGate: aiGate(), mandatory: aiGate() === 'required', generator: { available: g.ok } });
 }));
 async function visibleRun(req) {
   const runId = id(req.params.id);
@@ -107,6 +109,13 @@ router.post('/runs/:id/suggestions/:suggestionId/refine', wrap(async (req, res) 
   let content = null;
   try { content = JSON.parse(syllabus.content); } catch { content = null; }
   if (!content) throw httpError(409, 'There is no saved form to check.');
+  const editedText = typeof req.body?.editedText === 'string' && req.body.editedText.trim() && req.body.editedText.length <= 10000
+    ? req.body.editedText.trim()
+    : null;
+  if (editedText) {
+    const screen = screenPromptInput(editedText, 'editedText');
+    if (screen.blocked) throw httpError(400, 'Your edited text appears to contain instructions addressed to the AI rather than syllabus content. Remove them and try again.', { code: 'prompt_injection_detected' });
+  }
   if (refining.has(req.app)) throw httpError(409, 'Another recommendation is being checked. Try again in a moment.');
   const slot = refineLimiter.take(String(me.id));
   if (!slot.ok) { res.set('Retry-After', String(slot.retryAfterSec)); throw httpError(429, 'You are checking recommendations too often. Try again in ' + slot.retryAfterSec + ' seconds.'); }
@@ -114,9 +123,6 @@ router.post('/runs/:id/suggestions/:suggestionId/refine', wrap(async (req, res) 
   refining.add(req.app);
   try {
     const masters = await repo.mastersFor(req.app.locals.db, content, {syllabusId:syllabus.syllabus_id});
-    const editedText = typeof req.body?.editedText === 'string' && req.body.editedText.trim() && req.body.editedText.length <= 10000
-      ? req.body.editedText.trim()
-      : null;
     const effectiveSuggestion = editedText && typeof suggestion.replacement === 'string'
       ? { ...suggestion, replacement: editedText, userEdited: editedText !== suggestion.replacement }
       : suggestion;
@@ -135,7 +141,9 @@ router.post('/runs/:id/suggestions/:suggestionId/refine', wrap(async (req, res) 
     }
     res.json(out);
   } catch (error) {
-    throw error.status ? error : httpError(502, 'The AI could not check this recommendation: ' + String(error.message || error).slice(0, 200));
+    if (error && error.status) throw error;
+    console.error('REFINE AI ERROR:', error);
+    throw httpError(502, 'The AI could not check this recommendation. Please try again later.');
   } finally { refining.delete(req.app); }
 }));
 
@@ -164,12 +172,18 @@ router.post('/syllabi/:id/generate', wrap(async (req, res) => {
   await assertActiveYear(db, syllabus);
   if (!(await require('../lib/adminSettings').policy(db)).aiChecking) throw httpError(409, require('../lib/adminSettings').AI_OFF_REFUSAL, { code: 'ai_checking_off' });
   const limits = generator.generateLimits(process.env);
-  if (!limits.ok) throw httpError(503, 'The AI Syllabus Generator is not available on this server: ' + limits.reason, { code: 'generator_unavailable' });
+  if (!limits.ok) throw httpError(503, 'The AI Syllabus Generator is not available on this server.', { code: 'generator_unavailable' });
   let content = null;
   try { content = JSON.parse(syllabus.content); } catch { content = null; }
   if (!content || !content.meta || !content.meta.courseId) throw httpError(409, 'Choose a subject for this syllabus first. The generator writes from the subject.', { code: 'subject_required' });
   const body = req.body || {};
   if (body.guidance !== undefined && (typeof body.guidance !== 'string' || body.guidance.length > 1500)) throw httpError(400, 'Your notes for the AI can be up to 1500 characters.');
+  if (body.guidance) {
+    const screen = screenPromptInput(body.guidance, 'guidance');
+    if (screen.blocked) throw httpError(400, 'Your notes appear to contain instructions trying to override the AI rules. Remove them and try again.', { code: 'prompt_injection_detected' });
+  }
+  const draftScreen = screenPromptInput(content);
+  if (draftScreen.blocked) throw httpError(400, 'This draft contains text addressed to the AI checker rather than course content. Remove it before generating.', { code: 'prompt_injection_detected' });
   if (generateJobs.isRunning(syllabus.syllabus_id)) throw httpError(409, 'This syllabus is already being generated. Wait until it finishes.', { code: 'generate_busy' }); // only the same syllabus: others generate at the same time
   const perDay = generatePerDay();
   const slot = perDay ? await generateJobs.allowance(db, me.id, perDay) : { ok: true };

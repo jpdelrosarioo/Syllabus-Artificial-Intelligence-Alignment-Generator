@@ -67,8 +67,8 @@ test('copying is refused when no earlier year has a catalog, or the chosen year 
   assert.strictEqual((await copyCatalog(empty, { from: '2026–2027' })).programs, 1, 'an explicit source with a catalog works');
 });
 
-test('a database without the catalog migration, or without any academic year, says what to run (503) and a missing specialization table is fine', async () => {
-  await assert.rejects(copyCatalog(fake({ years: Y, programs: [{ ...BSIT }], migrated: false }), {}), (e) => e.status === 503 && /migrate-catalog-year/.test(e.message));
+test('a database without the catalog migration, or without any academic year, returns a safe 503 without CLI commands and a missing specialization table is fine', async () => {
+  await assert.rejects(copyCatalog(fake({ years: Y, programs: [{ ...BSIT }], migrated: false }), {}), (e) => e.status === 503 && !/npm run|migrate-/.test(e.message));
   await assert.rejects(copyCatalog(fake({ years: [], programs: [] }), {}), (e) => e.status === 503);
   const done = await copyCatalog(fake({ years: Y, programs: [{ ...BSIT }], courses: [{ ...SUBJECT }], noSources: true }), {});
   assert.strictEqual(done.programs, 1);

@@ -73,19 +73,19 @@ test('academic years: only an administrator makes a year current; it must exist;
   assert.deepStrictEqual((await call(fay, 'GET')).body.map((y) => y.label), ['2027–2028', '2028–2029']);
 }, { years: structuredClone(THREE) }));
 
-test('academic years: before the migration the list is empty and adding says what to run', () => withServer(async ({ call }) => {
+test('academic years: before the migration the list is empty and adding returns a safe 503 without CLI commands', () => withServer(async ({ call }) => {
   assert.deepStrictEqual((await call(fay, 'GET')).body, []);
   const r = await call(admin, 'POST', { startYear: 2027 });
-  assert.strictEqual(r.status, 503); assert.match(r.body.error, /migrate-subject-term/);
+  assert.strictEqual(r.status, 503); assert.doesNotMatch(r.body.error, /npm run|migrate-/);
   const c = await call(admin, 'PUT', { label: '2026–2027' }, '/current');
-  assert.strictEqual(c.status, 503); assert.match(c.body.error, /migrate-academic-year-scope/);
+  assert.strictEqual(c.status, 503); assert.doesNotMatch(c.body.error, /npm run|migrate-/);
 }, { missingTable: true }));
 
 test('academic years: a database that only has the subject terms lists every year and has no current one', () => withServer(async ({ call }) => {
   const list = (await call(fay, 'GET')).body;
   assert.deepStrictEqual(list.map((y) => [y.label, y.isCurrent]), [['2026–2027', false], ['2027–2028', false]], 'nothing is hidden before a current year exists');
   const c = await call(admin, 'PUT', { label: '2027–2028' }, '/current');
-  assert.strictEqual(c.status, 503); assert.match(c.body.error, /migrate-academic-year-scope/);
+  assert.strictEqual(c.status, 503); assert.doesNotMatch(c.body.error, /npm run|migrate-/);
 }, { legacy: true, years: [{ label: '2026–2027', start_year: 2026 }, { label: '2027–2028', start_year: 2027 }] }));
 
 test('subject term helpers: labels are consecutive years, applyTerm forces only what the administrator set', () => {
@@ -106,7 +106,7 @@ test('copy from last year: needs a sign-in, is for administrators only, and on a
   assert.strictEqual((await call(fay, 'POST', {}, '/copy-catalog')).status, 403);
   assert.strictEqual((await call(vee, 'POST', {}, '/copy-catalog')).status, 403);
   const early = await call(admin, 'POST', {}, '/copy-catalog');
-  assert.strictEqual(early.status, 503); assert.match(early.body.error, /migrate-catalog-year/);
+  assert.strictEqual(early.status, 503); assert.doesNotMatch(early.body.error, /npm run|migrate-/);
 }));
 
 test('deleting an academic year: administrator only, never the current year, never one that syllabi, programs or subjects still belong to', () => withServer(async ({ call, db }) => {

@@ -75,7 +75,9 @@ router.put('/read-all', requireAuth, async (req, res) => {
 // Mine only: someone else's id simply matches nothing.
 router.put('/:id/read', requireAuth, async (req, res) => {
   try {
-    const [result] = await req.app.locals.db.query('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?', [req.params.id, req.session.user.id]);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ error: 'Notification not found' });
+    const [result] = await req.app.locals.db.query('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?', [id, req.session.user.id]);
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Notification not found' });
     res.json({ message: 'Notification marked as read' });
   } catch (err) {

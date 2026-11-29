@@ -27,7 +27,7 @@ const isbnOf = text => {
 
 async function openLibraryFetch(url, fetchImpl = fetch) {
   if (!/^https:\/\/openlibrary\.org\/(isbn\/[0-9Xx]+\.json|search\.json\?)/.test(url)) throw new Error('only Open Library ISBN and search lookups are allowed');
-  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(6000) });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Open Library HTTP ' + response.status);
   return response.json();

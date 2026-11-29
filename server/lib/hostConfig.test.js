@@ -103,6 +103,7 @@ test('the cross-site guard: a state-changing request must come from an allowed o
   assert.equal(run('POST', { origin: 'https://api.staging.invalid' }), 'next', 'this server\'s own origin');
   assert.equal(run('POST', {}), 'next', 'no Origin and no browser hint: a non-browser client');
   assert.deepEqual(run('POST', { 'sec-fetch-site': 'cross-site' }), [403, 'origin_not_allowed'], 'no Origin but the browser says cross-site');
-  for (const site of ['same-origin', 'same-site', 'none']) assert.equal(run('POST', { 'sec-fetch-site': site }), 'next', site);
+  assert.deepEqual(run('POST', { 'sec-fetch-site': 'same-site' }), [403, 'origin_not_allowed'], 'no Origin and sibling subdomain same-site is blocked');
+  for (const site of ['same-origin', 'none']) assert.equal(run('POST', { 'sec-fetch-site': site }), 'next', site);
   assert.deepEqual(run('POST', { origin: 'https://evil.invalid', 'sec-fetch-site': 'same-origin' }), [403, 'origin_not_allowed'], 'a present Origin always decides');
 });

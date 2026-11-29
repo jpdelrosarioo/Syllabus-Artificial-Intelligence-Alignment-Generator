@@ -18,8 +18,9 @@ const { pastCourseIds, resolveYear, yearClause } = require('../lib/academicYear'
 const { activeYear } = require('../lib/activeYearGate');
 const { PRIVATE_ROOT } = require('../lib/avatar');
 const { validatePassword } = require('../lib/passwords');
-const { scanCor } = require('../lib/corClaude');
+const { scanCor, MAX_SUBJECTS } = require('../lib/corClaude');
 const { createLimiter } = require('../lib/rateLimit');
+const { aiQuota, MESSAGES: AI_LIMIT } = require('../lib/aiQuota');
 const accountActivity = require('../lib/accountActivity');
 const { TERMS_VERSION } = require('../../shared/corTerms.cjs'); // the registration Terms and Conditions (src/lib/corTerms.js)
 const router = express.Router();
@@ -49,12 +50,14 @@ const onePhoto = (req, res, next) => upload.single('cor')(req, res, (err) => {
 // person retaking photos cannot use up the address's allowance. SCAN_CONCURRENCY bounds the spend at any moment; each scan is a small Haiku call.
 const SCANS_PER_HOUR = 120; // per address
 const SCANS_PER_SESSION = 10; // per browser session, per hour
+const ANON_SCANS_PER_HOUR = 30; // per address without a session cookie (allows a classroom's first scan on shared Wi-Fi while blocking cookieless loops)
 const REGISTERS_PER_HOUR = 240; // per address; no paid call, and each needs a scan in its own session first
 const SCAN_CONCURRENCY = 2;
 const MAX_PIXELS = 40 * 1000 * 1000; // 40 megapixels: more than any phone photo of a page
 const HOUR = 60 * 60 * 1000;
 const scanLimiter = createLimiter({ max: SCANS_PER_HOUR, windowMs: HOUR }); // each prunes itself (lib/rateLimit.js)
 const sessionScanLimiter = createLimiter({ max: SCANS_PER_SESSION, windowMs: HOUR });
+const anonScanLimiter = createLimiter({ max: ANON_SCANS_PER_HOUR, windowMs: HOUR }); // stops cookieless requests from bypassing SCANS_PER_SESSION
 const registerLimiter = createLimiter({ max: REGISTERS_PER_HOUR, windowMs: HOUR });
 const TOO_MANY = 'Too many attempts. Try again later.';
 const ALREADY_REGISTERED = 'This student ID is already registered. Sign in instead.';
@@ -64,6 +67,17 @@ function scanRate(req, res, next) {
   if (!byAddress.ok) return refuse(res, byAddress);
   const bySession = sessionScanLimiter.take('sid:' + req.sessionID);
   if (!bySession.ok) { scanLimiter.give('ip:' + req.ip); return refuse(res, bySession); } // this browser's own limit: the address keeps its slot
+  // Only a server-verified session established on a prior request (never a raw/forged connect.sid header) skips anonScanLimiter.
+  const hasVerifiedSession = !!(req.session && (req.session.corSeen || req.session.corScan));
+  if (!hasVerifiedSession) {
+    const byAnon = anonScanLimiter.take('anon:' + req.ip);
+    if (!byAnon.ok) {
+      sessionScanLimiter.give('sid:' + req.sessionID);
+      scanLimiter.give('ip:' + req.ip);
+      return refuse(res, byAnon);
+    }
+    if (req.session) req.session.corSeen = true;
+  }
   return next();
 }
 function registerRate(req, res, next) {
@@ -98,28 +112,55 @@ async function assertCurrentYear(db, parsed) {
   if (!parsed.schoolYear) return; // unreadable: unclearParts says so ('term')
   const active = await activeYear(db);
   if (active && yearDigits(active) !== yearDigits(parsed.schoolYear)) throw httpError(422, WRONG_YEAR(parsed.schoolYear, active), { code: 'cor_wrong_year', corYear: parsed.schoolYear, activeYear: active });
+  // When the COR print timestamp is read (VPAA-REG-FO-002), ensure it falls within the active academic year window.
+  const printed = parsed.corVerification?.printedAt || parsed.printedAt;
+  if (active && printed) {
+    const activeYears = String(active).match(/(\d{4})\D+(\d{4})/);
+    const printedYear = Number(String(printed).slice(0, 4));
+    if (activeYears && Number.isInteger(printedYear)) {
+      const start = Number(activeYears[1]), end = Number(activeYears[2]);
+      if (printedYear < start || printedYear > end) {
+        throw httpError(422, WRONG_YEAR(parsed.schoolYear, active), { code: 'cor_wrong_year', corYear: parsed.schoolYear, activeYear: active });
+      }
+    }
+  }
+}
+const NOT_OFFICIAL_COR = 'This image could not be verified as an official LCUP Registration Form (VPAA-REG-FO-002). Upload a clear, full-page photo of your official COR.';
+const STAMP_REQUIRED = 'Your COR must show the blue University Registrar "CERTIFIED TRUE COPY" stamp at the bottom to confirm official enrollment.';
+const COR_INCONSISTENT = 'The subjects, units, or sections on this COR do not match. Upload a clear, unaltered photo of your official COR.';
+function assertOfficialCor(parsed) {
+  const v = parsed && parsed.corVerification;
+  if (!v) return; // local OCR test double (parseCor) has no Vision verification metadata
+  if (v.suspicious || !v.isOfficialLcupCor || !v.hasFormCode) throw httpError(422, NOT_OFFICIAL_COR, { code: 'cor_not_official' });
+  if (!v.hasRegistrarStamp) throw httpError(422, STAMP_REQUIRED, { code: 'cor_stamp_required' });
+  if (v.unitsConsistent === false || v.sectionsConsistent === false) throw httpError(422, COR_INCONSISTENT, { code: 'cor_inconsistent' });
 }
 const publicScan = (p) => ({
   studentId: p.studentId, studentName: p.studentName, program: p.program, programCode: p.programCode || null, programOk: p.programOk, yearLevel: p.yearLevel,
-  section: p.section, schoolYear: p.schoolYear, term: p.term, subjects: p.subjects.map((s) => ({ code: s.code, title: s.title })),
+  section: p.section, schoolYear: p.schoolYear, term: p.term, subjects: (Array.isArray(p.subjects) ? p.subjects : []).slice(0, MAX_SUBJECTS).map((s) => ({ code: s.code, title: s.title })),
   unclear: unclearParts(p),
 });
 
 router.post('/scan', scanRate, onePhoto, async (req, res) => {
   let counted = false;
   try {
+    const body = req.body || {};
     if (!req.file) throw httpError(400, 'Choose a photo of your COR.');
-    if (req.body.consent !== 'yes') throw httpError(400, TERMS_NEEDED, { code: 'terms_required' });
+    if (body.consent !== 'yes') throw httpError(400, TERMS_NEEDED, { code: 'terms_required' });
     // The consent is to one version of the terms: a page loaded before they changed sends an older one (or none) and must show the new text first.
-    if (String(req.body.terms || '') !== TERMS_VERSION) throw httpError(409, TERMS_CHANGED, { code: 'terms_outdated', termsVersion: TERMS_VERSION });
+    if (String(body.terms || '') !== TERMS_VERSION) throw httpError(409, TERMS_CHANGED, { code: 'terms_outdated', termsVersion: TERMS_VERSION });
     if (!imageKind(req.file.buffer)) throw httpError(400, NOT_AN_IMAGE);
     let meta;
     try { meta = await sharp(req.file.buffer, { limitInputPixels: false }).metadata(); } catch { throw httpError(400, NOT_AN_IMAGE); } // the header only: no pixels are decoded
     if (!meta.width || !meta.height) throw httpError(400, NOT_AN_IMAGE);
     if (meta.width * meta.height > MAX_PIXELS) throw httpError(413, 'That photo is too large. Take it again with your phone camera at its normal size.');
     if (scansRunning >= SCAN_CONCURRENCY) { res.set('Retry-After', '10'); throw httpError(503, 'Other photos are being read right now. Try again in a few seconds.', { code: 'scanner_busy' }); }
+    const quota = aiQuota().take('cor_scan', 'ip:' + req.ip);
+    if (!quota.ok) { res.set('Retry-After', String(quota.retryAfterSec)); throw httpError(429, AI_LIMIT.total, { code: 'ai_daily_limit', scope: 'total' }); }
+    if (req.session) req.session.corScanInit = true; // issue a session cookie even if the scan is rejected so repeat attempts stay bound to sessionScanLimiter
     scansRunning += 1; counted = true;
     const parsed = await readCor(req.file.buffer);
+    assertOfficialCor(parsed);
     if (!parsed.studentId) throw httpError(422, 'We could not read the student ID on your COR. Retake the photo: full page, flat, in good light.');
     // Said now, not after "Confirm and register": an ID that already has an account cannot register again (the photo is not kept).
     const [taken] = await req.app.locals.db.query('SELECT user_id FROM users WHERE LOWER(email) = LOWER(?)', [parsed.studentId]);
@@ -149,7 +190,8 @@ async function matchCourses(db, subjects) {
 router.post('/register', registerRate, async (req, res) => {
   const db = req.app.locals.db;
   try {
-    const password = String(req.body.password || '');
+    const body = req.body || {};
+    const password = String(body.password || '');
     const problem = validatePassword(password); // the one rule for a password a person chooses (lib/passwords.js): 8 to 72 characters, a letter and a number
     if (problem) throw httpError(400, problem);
     const scan = req.session.corScan;
@@ -157,6 +199,8 @@ router.post('/register', registerRate, async (req, res) => {
     const p = scan.parsed;
 
     // Verified only when every check passes. Anything doubtful creates nothing: the photo is deleted and the student scans again (no administrator review).
+    try { assertOfficialCor(p); }
+    catch (error) { await removeFile(scan.file); req.session.corScan = null; throw error; }
     const unclear = unclearParts(p);
     if (unclear.length) {
       await removeFile(scan.file);
@@ -170,7 +214,8 @@ router.post('/register', registerRate, async (req, res) => {
     // "INSULAR, RAYMOND LESTER" -> last name before the comma, the given names after it.
     const [last, given] = p.studentName && p.studentName.includes(',') ? p.studentName.split(',').map((x) => x.trim()) : [p.studentId, 'Student'];
     const hash = await bcrypt.hash(password, 10);
-    const courseIds = await matchCourses(db, p.subjects);
+    const subjects = (Array.isArray(p.subjects) ? p.subjects : []).slice(0, MAX_SUBJECTS);
+    const courseIds = await matchCourses(db, subjects);
 
     const userId = await inTransaction(db, async (conn) => {
       const [taken] = await conn.query('SELECT user_id FROM users WHERE LOWER(email) = LOWER(?)', [p.studentId]);
@@ -182,8 +227,8 @@ router.post('/register', registerRate, async (req, res) => {
         [u.insertId, p.studentId, p.studentName || p.studentId, p.program || 'Unknown', p.yearLevel, p.section, p.schoolYear, p.term,
          null, status, null, new Date()]
       );
-      for (let i = 0; i < p.subjects.length; i++) {
-        const s = p.subjects[i];
+      for (let i = 0; i < subjects.length; i++) {
+        const s = subjects[i];
         await conn.query('INSERT INTO student_enrollments (user_id, subject_code, subject_title, section, school_year, term, course_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
           [u.insertId, s.code, s.title, s.section, p.schoolYear, p.term, courseIds[i]]);
       }
@@ -255,9 +300,9 @@ router.get('/syllabi/:id', requireAuth, async (req, res) => {
     try {
       const reviewStages = require('../lib/reviewStages');
       const db = req.app.locals.db;
-      if (await reviewStages.isInstalled(db)) signoffs = { enabled: true, stages: (await reviewStages.stagesOf(db, [id])).get(id), approved: await reviewStages.approvalOf(db, id), submitted: await reviewStages.submittedOf(db, id) };
+      if (await reviewStages.isInstalled(db)) signoffs = { enabled: true, stages: reviewStages.publicStages((await reviewStages.stagesOf(db, [id])).get(id)), approved: await reviewStages.approvalOf(db, id), submitted: await reviewStages.submittedOf(db, id) };
     } catch { signoffs = null; }
-    res.json({ syllabus: summaryOf(r), content, file: r.file_path ? { path: r.file_path } : null, signoffs });
+    res.json({ syllabus: summaryOf(r), content, file: r.file_path ? { hasFile: true, isPdf: /\.pdf$/i.test(r.file_path) } : null, signoffs });
   } catch (err) { sendError(res, err); }
 });
 
@@ -289,8 +334,10 @@ router.get('/syllabi/:id/file', requireAuth, async (req, res) => {
 module.exports = router;
 module.exports.scanLimiter = scanLimiter;
 module.exports.sessionScanLimiter = sessionScanLimiter;
+module.exports.anonScanLimiter = anonScanLimiter;
 module.exports.registerLimiter = registerLimiter;
 module.exports.SCANS_PER_SESSION = SCANS_PER_SESSION;
+module.exports.ANON_SCANS_PER_HOUR = ANON_SCANS_PER_HOUR;
 module.exports.setReader = setReader;
 module.exports.SCAN_CONCURRENCY = SCAN_CONCURRENCY;
 module.exports.SCANS_PER_HOUR = SCANS_PER_HOUR;
