@@ -91,8 +91,8 @@ export default function SyllabusViewModal({ syllabusId, onClose, aside, avatarUr
             : (
               <div className="svm-nofile">
                 <p>{tr(noFormMessage(payload.file))}</p>
-                {payload.file && <p><a className="btn outline" href={syllabusFileUrl(syllabusId, payload.version ? payload.version.id : null)} target="_blank" rel="noreferrer">{translateUI("ui.open_79d37e") + fileName(payload.file.path)}</a></p>}
-                {payload.file && /\.pdf$/i.test(payload.file.path) && <iframe className="svm-pdf" title={translateUI("ui.uploaded_syllabus_73f85b")} src={syllabusFileUrl(syllabusId, payload.version ? payload.version.id : null)} />}
+                {payload.file && <p><a className="btn outline" href={syllabusFileUrl(syllabusId, payload.version ? payload.version.id : null)} target="_blank" rel="noreferrer">{translateUI("ui.open_79d37e") + (payload.file.path ? fileName(payload.file.path) : 'PDF')}</a></p>}
+                {payload.file && (payload.file.isPdf || (payload.file.path && /\.pdf$/i.test(payload.file.path))) && <iframe className="svm-pdf" title={translateUI("ui.uploaded_syllabus_73f85b")} src={syllabusFileUrl(syllabusId, payload.version ? payload.version.id : null)} />}
               </div>
             ))}
         </div>

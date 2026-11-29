@@ -250,7 +250,7 @@ export function StudentSyllabi() {
     .filter((x) => (program === 'All' || x.program === program) && (year === 'All' || x.academicYear === year) && [x.courseCode, x.title, x.faculty].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => Number(b.enrolled) - Number(a.enrolled) || String(a.courseCode).localeCompare(String(b.courseCode))), [list, program, year, q]);
   const open = doc.value;
-  const pdfUrl = open && open.file && open.file.path ? students.fileUrl(openId) : null; // served by the API: /uploads is private
+  const pdfUrl = open && open.file && (open.file.hasFile || open.file.path) ? students.fileUrl(openId) : null; // served by the API: /uploads is private
 
   if (openId !== null) {
     return (

@@ -154,7 +154,7 @@ function coded(content, masters = {}, opts = {}) {
 const NO_AI_REASON = 'The AI alignment is checked by the new AI Checker.';
 // Why this report has no AI part yet: AI turned off (by the administrator in Settings, or on the server), a check run without AI, or the new checker still to answer.
 function noAiReasonOf(env, options) {
-  if (String(env.SYLLABUS_CHECK_AI_PROVIDER || '').trim().toLowerCase() === 'off') return env.SYLLABUS_CHECK_AI_OFF_BY === 'settings' ? require('../adminSettings').AI_OFF_MESSAGE : 'AI checking is turned off on this server (SYLLABUS_CHECK_AI_PROVIDER=off), so no AI request was sent; the coded rules ran.';
+  if (String(env.SYLLABUS_CHECK_AI_PROVIDER || '').trim().toLowerCase() === 'off') return env.SYLLABUS_CHECK_AI_OFF_BY === 'settings' ? require('../adminSettings').AI_OFF_MESSAGE : 'AI checking is turned off on this server, so no AI request was sent; the coded rules ran.';
   if (options.useAi === false) return 'This check was run without AI, so no AI request was sent; the coded rules ran.';
   return NO_AI_REASON;
 }

@@ -47,6 +47,12 @@ function createAiQuota(limits, { now = Date.now } = {}) {
   return {
     take(kind, userId) {
       const retryAfterSec = roll();
+      if (kind === 'cor_scan') {
+        const corMax = Number.isInteger(limits.corScansTotal) && limits.corScansTotal > 0 ? limits.corScansTotal : Math.max(800, limits.checksTotal * 2);
+        if (get('cor_scan:*') >= corMax) return { ok: false, reason: 'total', retryAfterSec };
+        counts.set('cor_scan:*', get('cor_scan:*') + 1);
+        return { ok: true };
+      }
       const userKey = kind + ':' + userId;
       const userMax = kind === 'refine' ? limits.refinesPerUser : limits.checksPerUser;
       if (kind === 'check' && get('check:*') >= limits.checksTotal) return { ok: false, reason: 'total', retryAfterSec };
@@ -58,6 +64,10 @@ function createAiQuota(limits, { now = Date.now } = {}) {
     // A request that was counted but never reached the provider (refused or failed before it) is handed back.
     give(kind, userId) {
       roll();
+      if (kind === 'cor_scan') {
+        if (get('cor_scan:*') > 0) counts.set('cor_scan:*', get('cor_scan:*') - 1);
+        return;
+      }
       const userKey = kind + ':' + userId;
       if (get(userKey) > 0) counts.set(userKey, get(userKey) - 1);
       if (kind === 'check' && get('check:*') > 0) counts.set('check:*', get('check:*') - 1);

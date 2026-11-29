@@ -35,7 +35,7 @@ function makeDb() {
     if (sql.startsWith('SELECT user_id, email, role, first_name, last_name, avatar_path, must_change_password')) return [s.users.filter((u) => u.user_id === p[0]).map(u => ({ ...u }))];
     if (sql.startsWith('UPDATE users SET first_name = ?, last_name = ?')) { Object.assign(byId(p[2]), { first_name: p[0], last_name: p[1] }); return [{ affectedRows: 1 }]; }
     if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0]).map((u) => ({ user_id: u.user_id }))];
-    if (sql.startsWith('SELECT * FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
+    if (sql.includes('FROM users WHERE LOWER(email) = LOWER(?)') && sql.includes('password_hash')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
     if (sql.startsWith('SELECT user_id FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === p[0]).map((u) => ({ user_id: u.user_id }))];
     if (sql.startsWith('SELECT user_id, email, first_name FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === p[0])];
     if (sql.startsWith('SELECT user_id, email, role, first_name FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0])];

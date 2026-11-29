@@ -16,7 +16,8 @@ const { isStale, STALE_MESSAGE } = require('../lib/programEgas');
 const { createProgram, requireOwnOutcomes, inheritStandards, findProgram } = require('../lib/programs');
 const { catalogGaps } = require('../lib/catalogReady');
 const { takenBySubject } = require('../lib/subjectLock');
-const { queryInSameYear, catalogYear, programYearClause, assertSubjectEditable } = require('../lib/academicYear');
+const { queryInSameYear, catalogYear, programYearClause, assertSubjectEditable, assertProgramVisible } = require('../lib/academicYear');
+const assignments = require('../lib/assignments');
 const { TERM_COLUMNS, termOf, withColumnFallbacks, parseTerm, saveTerm } = require('../lib/subjectTerm');
 const { COLUMN: CURRICULUM_YEAR_COLUMN, parseCurriculumYear, curriculumYearOf, saveCurriculumYear } = require('../lib/curriculumYear');
 const { COLUMNS: UNIT_COLUMNS, parseUnits, unitsOf, saveUnits } = require('../lib/subjectUnits');
@@ -95,8 +96,15 @@ router.get('/', requireAuth, async (req, res) => {
 
 router.get('/:id', requireAuth, async (req, res) => {
   try {
-    const course = await loadCourse(req.app.locals.db, parseId(req.params.id));
+    const db = req.app.locals.db;
+    const id = parseId(req.params.id);
+    const course = await loadCourse(db, id);
     if (!course) throw httpError(404, 'Subject not found');
+    await assertProgramVisible(db, req.session.user, course.program.id, 'Subject not found');
+    if (!isReviewer(req.session.user)) {
+      const mine = await assignments.loadAssignments(db, req.session.user.id);
+      if (!mine.courseIds.includes(course.id)) throw httpError(404, 'Subject not found');
+    }
     res.json(course);
   } catch (err) { sendError(res, err); }
 });

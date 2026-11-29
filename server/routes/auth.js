@@ -35,6 +35,7 @@ const INVALID = 'Invalid email or password';
 const TEMP_MINUTES = 30;
 const FORGOT_MESSAGE = 'If that email is registered, a temporary password has been sent.';
 const forgotLimiter = createLimiter({ max: 5, windowMs: 15 * 60 * 1000 });
+const changePasswordLimiter = createLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
 const pendingMail = new Set(); // sends in flight, so tests can wait for them
 const settled = () => Promise.all([...pendingMail]);
 
@@ -55,7 +56,8 @@ const fail = (res, status, message) => res.status(status).json({ message, error:
 // Verify a Google ID token, check the pre-registered allowlist, and sign in with the session cookie.
 router.post('/google', async (req, res) => {
   try {
-    const idToken = req.body.token ?? req.body.idToken;
+    const body = req.body || {};
+    const idToken = body.token ?? body.idToken;
     if (!idToken || typeof idToken !== 'string') return fail(res, 400, 'token is required');
     if (!process.env.GOOGLE_CLIENT_ID) {
       console.error('GOOGLE AUTH ERROR: GOOGLE_CLIENT_ID is not set in server/.env');
@@ -105,7 +107,7 @@ router.post('/google', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, password, remember } = req.body;
+    const { email, password, remember } = req.body || {};
     const db = req.app.locals.db;
     // A student ID may be typed with or without its dashes: 244233624 is the same as 24-4233-624.
     const typed = String(email || '').trim();
@@ -116,7 +118,19 @@ router.post('/login', async (req, res) => {
     if (!ipSlot.ok) return tooMany(res, ipSlot);
     const accountSlot = accountFailures.take(accountKey);
     if (!accountSlot.ok) return tooMany(res, accountSlot);
-    const [rows] = await db.query('SELECT * FROM users WHERE LOWER(email) = LOWER(?)', [login]);
+    const loginBaseCols = 'user_id, email, password_hash, role, first_name, last_name, avatar_path, must_change_password, preferred_language';
+    let rows;
+    try {
+      [rows] = await db.query(`SELECT ${loginBaseCols}, disabled_at, password_expires_at FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
+    } catch (colErr) {
+      if (!colErr || (colErr.code !== 'ER_BAD_FIELD_ERROR' && colErr.errno !== 1054)) throw colErr;
+      try {
+        [rows] = await db.query(`SELECT ${loginBaseCols}, disabled_at FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
+      } catch (colErr2) {
+        if (!colErr2 || (colErr2.code !== 'ER_BAD_FIELD_ERROR' && colErr2.errno !== 1054)) throw colErr2;
+        [rows] = await db.query(`SELECT ${loginBaseCols} FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
+      }
+    }
     const user = rows[0];
     // An unknown email gets the answer of a wrong password, after the same work: the reply does not say which emails are registered.
     if (!user) {
@@ -214,6 +228,9 @@ router.post('/change-password', requireSignedIn, async (req, res) => {
   try {
     const db = req.app.locals.db;
     const me = req.session.user;
+    const cpKey = 'cp:' + me.id;
+    const cpSlot = changePasswordLimiter.take(cpKey);
+    if (!cpSlot.ok) return tooMany(res, cpSlot);
     const { currentPassword, newPassword } = req.body || {};
     const problem = validatePassword(newPassword, { email: me.email });
     if (problem) return fail(res, 400, problem);
@@ -223,6 +240,7 @@ router.post('/change-password', requireSignedIn, async (req, res) => {
       const ok = rows[0].password_hash ? await bcrypt.compare(String(currentPassword || ''), rows[0].password_hash) : false;
       if (!ok) return fail(res, 401, 'Your current password is not correct.');
     }
+    changePasswordLimiter.give(cpKey);
     const hash = await bcrypt.hash(String(newPassword), 10);
     await db.query('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE user_id = ?', [hash, me.id]);
     await db.query('DELETE FROM password_temp WHERE user_id = ?', [me.id]).catch(() => {}); // a database without the table has nothing to clear
@@ -250,6 +268,7 @@ router.get('/me', async (req, res) => {
 
 module.exports = router;
 module.exports.forgotLimiter = forgotLimiter;
+module.exports.changePasswordLimiter = changePasswordLimiter;
 module.exports.signInLimiter = signInLimiter;
 module.exports.setGoogleClient = setGoogleClient;
 module.exports.settled = settled;

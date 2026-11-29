@@ -330,9 +330,11 @@ router.get('/:id/review', requireAuth, async (req, res) => {
     if (!syl || !rules.canReadApproved(me, syl)) throw httpError(404, 'Syllabus not found');
     await reviewStages.assertReviewerMayOpen(db, syl, me); // what the lists hide from this reviewer stays closed here too
 
+    const isParticipant = rules.canView(me, syl);
     const [vrows] = await db.query(
       'SELECT version_id, version_label, status_at_save, note, created_at, file_path, (content IS NOT NULL) AS has_form FROM syllabus_versions WHERE syllabus_id = ? ORDER BY version_id DESC', [id]);
-    const versions = vrows.map((v) => ({ id: v.version_id, label: v.version_label, statusAtSave: v.status_at_save, note: v.note || '', createdAt: v.created_at, filePath: v.file_path || null, hasForm: !!v.has_form }));
+    const filePathByVersion = new Map(vrows.map((v) => [v.version_id, v.file_path || null]));
+    const versions = vrows.map((v) => ({ id: v.version_id, label: v.version_label, statusAtSave: v.status_at_save, note: isParticipant ? (v.note || '') : '', createdAt: v.created_at, hasFile: !!v.file_path, hasForm: !!v.has_form }));
 
     let chosen = versions[0] || null;
     if (req.query.version !== undefined) {
@@ -348,7 +350,7 @@ router.get('/:id/review', requireAuth, async (req, res) => {
     }
     let content = null;
     if (raw) { try { content = JSON.parse(raw); } catch { content = null; } }
-    const filePath = chosen ? chosen.filePath : syl.file_path || null;
+    const filePath = chosen ? filePathByVersion.get(chosen.id) : syl.file_path || null;
     // What the faculty member changed since the version before this one, so a reviewer can tell a real revision from a small edit.
     let changes = null;
     if (chosen && content) {
@@ -365,7 +367,7 @@ router.get('/:id/review', requireAuth, async (req, res) => {
       changes,
       content,
       catalog: content && content.catalog ? content.catalog : null,
-      file: filePath ? { path: filePath } : null,
+      file: filePath ? { hasFile: true, isPdf: /\.pdf$/i.test(filePath) } : null,
       // For reviewers: places in this version that seem addressed to the AI checker (lib/aiInstructions.js). A warning to read with care, nothing more: it
       // changes no score, finding, recommendation or decision, and what the AI is sent is unchanged.
       ...(rules.isReviewer(me) ? { aiInstructions: findAiInstructions(content) } : {}),

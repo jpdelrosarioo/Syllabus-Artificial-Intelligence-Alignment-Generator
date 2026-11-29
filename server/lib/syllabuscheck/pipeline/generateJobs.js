@@ -69,7 +69,11 @@ function createJobs({ now = Date.now } = {}) {
         }))
         .then(result => { job.status = 'done'; job.result = result; job.finishedAt = now(); return write('UPDATE syllabus_generate_jobs SET status = \'done\', result_json = ?, finished_at = NOW() WHERE job_id = ?', [JSON.stringify(result), job.id]); })
         .catch(error => {
-          job.status = 'failed'; job.error = { status: (error && error.status) || 502, message: String((error && error.message) || error).slice(0, 400) }; job.finishedAt = now();
+          const isSafe = !!(error && Number.isInteger(error.status) && error.status >= 400 && error.status < 600);
+          if (!isSafe) console.error('AI SYLLABUS GENERATOR JOB ERROR:', error);
+          job.status = 'failed';
+          job.error = { status: isSafe ? error.status : 502, message: isSafe ? String(error.message || 'Generation failed.').slice(0, 400) : 'Generation failed because of an unexpected error. Nothing was changed. Try again.' };
+          job.finishedAt = now();
           return write('UPDATE syllabus_generate_jobs SET status = \'failed\', error_json = ?, finished_at = NOW() WHERE job_id = ?', [JSON.stringify(job.error), job.id]);
         });
       return view(job);

@@ -108,10 +108,20 @@ async function listFor(db, userId, limit, { includeAuditMeta = false, yearScope 
       params.push(yearScope.current, yearScope.labels);
     }
     const filterSql = where.length ? 'WHERE ' + where.join(' AND ') + ' ' : '';
-    const [rows] = await db.query(
-      `SELECT a.activity_id, a.user_id, a.action, a.syllabus_id, a.subject, a.notes, a.created_at, u.first_name, u.last_name, s.course_code, s.title, a.*
-       FROM account_activity a LEFT JOIN users u ON u.user_id = a.user_id LEFT JOIN syllabi s ON s.syllabus_id = a.syllabus_id
-       ${filterSql}ORDER BY a.created_at DESC, a.activity_id DESC LIMIT ${Number(limit)}`, params);
+    const baseCols = 'a.activity_id, a.user_id, a.action, a.syllabus_id, a.subject, a.notes, a.created_at, u.first_name, u.last_name, s.course_code, s.title';
+    let rows;
+    try {
+      [rows] = await db.query(
+        `SELECT ${baseCols}, a.actor, a.ip_address, a.user_agent
+         FROM account_activity a LEFT JOIN users u ON u.user_id = a.user_id LEFT JOIN syllabi s ON s.syllabus_id = a.syllabus_id
+         ${filterSql}ORDER BY a.created_at DESC, a.activity_id DESC LIMIT ${Number(limit)}`, params);
+    } catch (colErr) {
+      if (!colErr || !OLD_COLUMNS.has(colErr.code)) throw colErr;
+      [rows] = await db.query(
+        `SELECT ${baseCols}
+         FROM account_activity a LEFT JOIN users u ON u.user_id = a.user_id LEFT JOIN syllabi s ON s.syllabus_id = a.syllabus_id
+         ${filterSql}ORDER BY a.created_at DESC, a.activity_id DESC LIMIT ${Number(limit)}`, params);
+    }
     return rows.map((r) => {
       // the syllabus as it is now; a deleted one (or one with no code yet) by the name recorded at the time
       const [code, ...rest] = String(r.subject || '').split(' — ');

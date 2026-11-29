@@ -73,11 +73,11 @@ test('what is sent to the AI, and the coded check with its score, findings and r
   assert.deepEqual(strip(svc.check(b)), strip(svc.check(a)), 'score, areas, findings and recommendations');
 });
 
-test('no part of the checker, the scoring or the recommendations uses it: it is read only by the review route', () => {
+test('only the review route and pre-inference Model Armor route gates use aiInstructions; scoring and coded rules do not', () => {
   const users = [];
   const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); } else if (/\.(js|cjs)$/.test(e.name) && !/\.test\./.test(e.name) && /aiInstructions/.test(fs.readFileSync(p, 'utf8'))) users.push(path.relative(path.join(__dirname, '..'), p).replace(/\\/g, '/')); } };
   walk(path.join(__dirname, '..'));
-  assert.deepEqual(users.filter((p) => p !== 'lib/aiInstructions.js').sort(), ['routes/syllabusContent.js']);
+  assert.deepEqual(users.filter((p) => p !== 'lib/aiInstructions.js').sort(), ['routes/compliance.js', 'routes/syllabusCheck.js', 'routes/syllabusContent.js']);
 });
 
 test('at most MAX_FOUND places are reported, and a very large or odd value does not break it', () => {

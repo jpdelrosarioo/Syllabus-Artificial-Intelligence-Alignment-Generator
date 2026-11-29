@@ -11,7 +11,7 @@ const dean = { id: 1, role: 'admin', firstName: 'D', lastName: 'N' };
 async function withServer(fn) {
   const reached = [];
   const db = {
-    query: async (sql) => { if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [[{ user_id: 1 }]]; reached.push(sql); throw new Error('the route went past the type check: ' + sql); },
+    query: async (sql) => { if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [[{ user_id: 1 }]]; if (sql.startsWith('SELECT role, must_change_password FROM users WHERE user_id')) return [[]]; reached.push(sql); throw new Error('the route went past the type check: ' + sql); },
     getConnection: async () => { reached.push('transaction'); throw new Error('the route opened a transaction'); },
   };
   const app = express();

@@ -31,7 +31,6 @@ const PORT = process.env.PORT || 3001;
 applyHostSecurity(app, hostConfig); // trust proxy, the security headers, CORS for the configured origins only, and the cross-site request guard, before the session and body parsers
 console.log(`HOST: CORS allows ${hostConfig.origins.length} origin(s) (${hostConfig.originSource}); cookies Secure=${hostConfig.cookie.secure} SameSite=${hostConfig.cookie.sameSite}; trust proxy ${hostConfig.trustProxy === undefined ? "off" : JSON.stringify(hostConfig.trustProxy)}.`);
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
-app.use(express.urlencoded({ extended: true }));
 
 const pool = mysql.createPool(dbConfig.pool); // lib/dbConfig.js
 require("./lib/dbConfig").applySessionSettings(pool, dbConfig); // DB_SQL_STRICT=on: a strict sql_mode on every connection

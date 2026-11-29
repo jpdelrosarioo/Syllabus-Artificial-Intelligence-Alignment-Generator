@@ -131,10 +131,12 @@ function assertSafeUrl(raw) {
   return u;
 }
 
-function fetchHtmlSafe(rawUrl, { timeoutMs = TIMEOUT_MS, maxRedirects = MAX_REDIRECTS } = {}) {
+function fetchHtmlSafe(rawUrl, { timeoutMs = TIMEOUT_MS, maxRedirects = MAX_REDIRECTS, deadline = Date.now() + timeoutMs } = {}) {
   return new Promise((resolve, reject) => {
     let url;
     try { url = assertSafeUrl(rawUrl); } catch (e) { return reject(e); }
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) return reject(new Error('Request timed out'));
 
     const req = (url.protocol === 'https:' ? https : http).get(url, {
       lookup: safeLookup,
@@ -148,8 +150,11 @@ function fetchHtmlSafe(rawUrl, { timeoutMs = TIMEOUT_MS, maxRedirects = MAX_REDI
       if (code >= 300 && code < 400 && res.headers.location && maxRedirects > 0) {
         res.destroy();
         try {
-          const next = new URL(res.headers.location, url).toString();
-          return fetchHtmlSafe(next, { timeoutMs, maxRedirects: maxRedirects - 1 }).then(resolve, reject);
+          const nextUrl = new URL(res.headers.location, url);
+          if (url.protocol === 'https:' && nextUrl.protocol !== 'https:') {
+            return reject(new Error('HTTPS to HTTP redirect downgrade refused'));
+          }
+          return fetchHtmlSafe(nextUrl.toString(), { timeoutMs, maxRedirects: maxRedirects - 1, deadline }).then(resolve, reject);
         } catch (e) {
           return reject(e);
         }
@@ -182,7 +187,7 @@ function fetchHtmlSafe(rawUrl, { timeoutMs = TIMEOUT_MS, maxRedirects = MAX_REDI
       res.on('error', (err) => { if (!done) { done = true; reject(err); } });
     });
 
-    const timer = setTimeout(() => req.destroy(new Error('Request timed out')), timeoutMs);
+    const timer = setTimeout(() => req.destroy(new Error('Request timed out')), remainingMs);
     req.on('close', () => clearTimeout(timer));
     req.on('error', reject);
   });

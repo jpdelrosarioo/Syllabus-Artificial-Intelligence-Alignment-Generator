@@ -19,21 +19,10 @@ const { resolveYear, yearClause } = require('../lib/academicYear');
 const { changedSections, describeChanges } = require('../lib/versionChange');
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = require('../lib/storagePaths').uploadRoot();
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, unique + path.extname(file.originalname));
-  }
-});
-// Syllabus files are PDFs only: every reviewer and student can then open them in the browser.
+// Syllabus files are PDFs only: validated in memory (never written to disk before authorization/gate checks).
 const upload = multer({
-  storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     if (path.extname(file.originalname).toLowerCase() === '.pdf' && file.mimetype === 'application/pdf') return cb(null, true);
     const err = new Error('Only PDF files are accepted');
@@ -42,11 +31,18 @@ const upload = multer({
   },
 });
 
-// multer's own errors (wrong file type, over 10MB) become a normal JSON error the app can show.
+// multer's own errors (wrong file type, over 10MB) become a normal JSON error the app can show,
+// and any uploaded file must start with %PDF- magic bytes (never trusting filename/mimetype alone).
+const PDF_MAGIC = Buffer.from('%PDF-');
 const onePdf = (req, res, next) => upload.single('file')(req, res, (err) => {
-  if (!err) return next();
-  const message = err.code === 'LIMIT_FILE_SIZE' ? 'That file is larger than 10MB.' : err.message || 'The upload failed.';
-  res.status(err.status || 400).json({ message, error: message });
+  if (err) {
+    const message = err.code === 'LIMIT_FILE_SIZE' ? 'That file is larger than 10MB.' : err.message || 'The upload failed.';
+    return res.status(err.status || 400).json({ message, error: message });
+  }
+  if (req.file && !(req.file.buffer && req.file.buffer.length >= PDF_MAGIC.length && req.file.buffer.subarray(0, PDF_MAGIC.length).equals(PDF_MAGIC))) {
+    return res.status(400).json({ message: 'Only PDF files are accepted', error: 'Only PDF files are accepted' });
+  }
+  return next();
 });
 
 // A submission goes to the AI Checker first and is decided in Review & Approval only after the administrator has checked it there. These
@@ -119,7 +115,7 @@ router.get('/', requireAuth, async (req, res) => {
       courseId: r.course_id,
       archived: !!r.archived_at,
       academicYear: r.academic_year || null,
-      filePath: r.file_path,
+      hasFile: !!r.file_path,
       title: r.title,
       courseCode: r.course_code,
       status: r.status,
@@ -170,7 +166,7 @@ const httpError = (status, message, body) => Object.assign(new Error(message), {
 
 // Files are never overwritten (names are unique), so the only file we ever remove is one that was
 // uploaded by a request that then failed, so no version can ever point at a missing file.
-const discardUpload = async (file) => { if (file) await fs.promises.unlink(file.path).catch(() => {}); };
+const discardUpload = async (file) => { if (file && file.path) await fs.promises.unlink(file.path).catch(() => {}); };
 
 const sendError = (res, err) => {
   if (err.status) return res.status(err.status).json({ error: err.message, ...(err.body || {}) });
@@ -200,8 +196,9 @@ router.post('/', requireAuth, onePdf, async (req, res) => {
   try {
     const db = req.app.locals.db;
     if (rules.isReviewer(req.session.user)) throw httpError(403, 'Use the syllabus builder and AI Checker to publish your own syllabus.');
-    checkTypes(req.body || {});
-    const { title, courseCode } = req.body;
+    const body = req.body || {};
+    checkTypes(body);
+    const { title, courseCode } = body;
     checkLengths({ title, courseCode });
     await assignments.requireCourseCodeAccess(db, req.session.user, courseCode); // faculty: only an assigned course
     throw httpError(409, 'File-only submissions cannot bypass the required AI alignment check. Complete the structured builder form and run the AI Checker before submitting.', { code: 'alignment_required' });
@@ -221,8 +218,9 @@ router.put('/:id', requireAuth, onePdf, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) throw httpError(404, 'Syllabus not found');
-    checkTypes(req.body || {});
-    const { title, courseCode, curriculumId, note, status, adminComment } = req.body;
+    const body = req.body || {};
+    checkTypes(body);
+    const { title, courseCode, curriculumId, note, status, adminComment } = body;
     checkLengths({ title, courseCode });
     const hasContent = title !== undefined || courseCode !== undefined || curriculumId !== undefined || !!req.file;
 
@@ -405,6 +403,7 @@ router.get('/:id/versions', requireAuth, async (req, res) => {
       "SELECT l.action, l.notes, l.action_date, u.first_name, u.last_name FROM submission_logs l JOIN users u ON u.user_id = l.user_id WHERE l.syllabus_id = ? AND l.action IN ('revision', 'approve', 'reject') ORDER BY l.action_date ASC, l.log_id ASC",
       [id]
     );
+    const isParticipant = rules.canView(req.session.user, syl[0]);
     const decisionOf = (i) => {
       const from = new Date(rows[i].created_at).getTime();
       const to = i + 1 < rows.length ? new Date(rows[i + 1].created_at).getTime() : Infinity;
@@ -412,7 +411,7 @@ router.get('/:id/versions', requireAuth, async (req, res) => {
       const l = mine[mine.length - 1];
       if (!l) return null;
       const m = /^Status changed to [a-z_]+(?:: ([\s\S]*))?$/.exec(l.notes || '');
-      return { action: l.action, at: l.action_date, by: `${l.first_name} ${l.last_name}`, reason: m && m[1] ? m[1] : '' };
+      return { action: l.action, at: l.action_date, by: `${l.first_name} ${l.last_name}`, reason: isParticipant && m && m[1] ? m[1] : '' };
     };
     const parse = (text) => { try { return text ? JSON.parse(text) : null; } catch { return null; } };
     const tracked = [['title', 'title'], ['course_code', 'courseCode'], ['curriculum_id', 'curriculumId'], ['file_path', 'file'], ['content', 'content']];
@@ -422,9 +421,9 @@ router.get('/:id/versions', requireAuth, async (req, res) => {
       title: r.title,
       courseCode: r.course_code,
       curriculumId: r.curriculum_id,
-      filePath: r.file_path,
+      hasFile: !!r.file_path,
       statusAtSave: r.status_at_save,
-      note: r.note,
+      note: isParticipant ? r.note : '',
       createdAt: r.created_at,
       author: `${r.first_name} ${r.last_name}`,
       changed: i === 0 ? [] : tracked.filter(([col]) => (r[col] ?? null) !== (rows[i - 1][col] ?? null)).map(([, name]) => name),

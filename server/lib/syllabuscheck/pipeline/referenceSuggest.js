@@ -27,7 +27,7 @@ const ALLOWED = [/^https:\/\/openlibrary\.org\/search\.json\?/, /^https:\/\/open
 const patient = (impl) => (url, init = {}) => impl(url, { ...init, signal: AbortSignal.timeout(REQUEST_MS) });
 async function getJson(url, fetchImpl) {
   if (!ALLOWED.some(re => re.test(url))) throw new Error('this lookup address is not allowed');
-  const response = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error' });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('catalogue HTTP ' + response.status);
   return response.json();

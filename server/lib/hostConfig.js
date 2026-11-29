@@ -22,6 +22,9 @@ const { SERVER_ERROR } = require('./http');
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DEV_DEFAULT_ORIGINS = Object.freeze(['http://localhost:5173']); // exactly what this server allowed before this module existed
+const ALLOWED_METHODS = Object.freeze(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
+const ALLOWED_METHOD_SET = new Set(ALLOWED_METHODS);
+const ALLOWED_HEADERS = Object.freeze(['Content-Type', 'Authorization']);
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const SAMESITE = new Set(['lax', 'strict', 'none']);
 const SESSION_MS = 24 * 60 * 60 * 1000;
@@ -79,10 +82,28 @@ function resolveHostConfig(env = process.env) {
   return { mode, strict, origins: configured.length ? configured : [...DEV_DEFAULT_ORIGINS], originSource: configured.length ? 'configured' : 'development default', cookie, sessionCookie: { ...cookie, maxAge: SESSION_MS }, trustProxy };
 }
 
-const corsOptions = (config) => { const allowed = new Set(config.origins); return { origin: (origin, cb) => cb(null, !origin || allowed.has(origin)), credentials: true }; };
+const corsOptions = (config) => {
+  const allowed = new Set(config.origins);
+  return {
+    origin: (origin, cb) => cb(null, !origin || allowed.has(origin)),
+    credentials: true,
+    methods: [...ALLOWED_METHODS],
+    allowedHeaders: [...ALLOWED_HEADERS],
+  };
+};
+
+// Reject unsupported HTTP methods (TRACE, TRACK, CONNECT, WebDAV verbs, etc.) before routing.
+function methodGuard() {
+  const allowHeader = ALLOWED_METHODS.join(', ');
+  return function enforceAllowedMethods(req, res, next) {
+    if (ALLOWED_METHOD_SET.has(req.method)) return next();
+    res.set('Allow', allowHeader);
+    return res.status(405).json({ error: 'Method not allowed.', code: 'method_not_allowed' });
+  };
+}
 
 // A state-changing request from a browser must come from an allowed origin (or this server's own). A request with no Origin (a non-browser client, or a
-// same-origin navigation) is allowed unless the browser itself says it is cross-site (Sec-Fetch-Site).
+// same-origin navigation) is allowed unless the browser says it is cross-site or same-site (e.g. a sibling subdomain without an allowed Origin).
 function originGuard(config) {
   const allowed = new Set(config.origins);
   const refuse = (res) => res.status(403).json({ error: 'Request refused: it did not come from an allowed origin.', code: 'origin_not_allowed' });
@@ -90,7 +111,8 @@ function originGuard(config) {
     if (!UNSAFE_METHODS.has(req.method)) return next();
     const origin = req.headers.origin;
     if (origin !== undefined) return allowed.has(origin) || origin === `${req.protocol}://${req.get('host')}` ? next() : refuse(res);
-    if (clean(req.headers['sec-fetch-site']).toLowerCase() === 'cross-site') return refuse(res);
+    const fetchSite = clean(req.headers['sec-fetch-site']).toLowerCase();
+    if (fetchSite === 'cross-site' || fetchSite === 'same-site') return refuse(res);
     return next();
   };
 }
@@ -125,6 +147,7 @@ function applyHostSecurity(app, config) {
   app.disable('x-powered-by');
   if (config.trustProxy !== undefined) app.set('trust proxy', config.trustProxy);
   app.use(securityHeaders(config));
+  app.use(methodGuard());
   app.use(cors(corsOptions(config)));
   app.use(originGuard(config));
   return config;
@@ -148,4 +171,4 @@ function applyErrorHandling(app) {
 }
 const sessionOptions = (secret, config) => ({ secret, resave: false, saveUninitialized: false, cookie: config.sessionCookie });
 
-module.exports = { resolveHostConfig, cookieSettingsOf, parseOrigins, parseTrustProxy, corsOptions, originGuard, securityHeaders, applyHostSecurity, applyErrorHandling, sessionOptions, JSON_BODY_LIMIT, DEV_DEFAULT_ORIGINS, LOOPBACK };
+module.exports = { resolveHostConfig, cookieSettingsOf, parseOrigins, parseTrustProxy, corsOptions, methodGuard, originGuard, securityHeaders, applyHostSecurity, applyErrorHandling, sessionOptions, JSON_BODY_LIMIT, DEV_DEFAULT_ORIGINS, ALLOWED_METHODS, ALLOWED_HEADERS, LOOPBACK };

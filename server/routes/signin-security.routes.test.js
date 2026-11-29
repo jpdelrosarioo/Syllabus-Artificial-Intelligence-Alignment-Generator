@@ -36,7 +36,7 @@ function makeDb() {
   const byId = (id) => s.users.find((u) => u.user_id === id);
   const handle = (sql, p = []) => {
     if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [s.users.filter((u) => u.user_id === p[0] && !u.disabled_at).map((u) => ({ user_id: u.user_id }))];
-    if (sql.startsWith('SELECT * FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
+    if (sql.includes('FROM users WHERE LOWER(email) = LOWER(?)') && sql.includes('password_hash')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase())];
     if (sql.startsWith('SELECT user_id, email, role, first_name, last_name, avatar_path, must_change_password, preferred_language FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === String(p[0]).toLowerCase()).map((u) => ({ ...u }))];
     if (sql.startsWith('SELECT user_id, email, role, first_name, last_name, avatar_path, must_change_password')) return [s.users.filter((u) => u.user_id === p[0] && !u.disabled_at).map((u) => ({ ...u }))];
     if (sql.startsWith('SELECT user_id, email, first_name FROM users WHERE LOWER(email)')) return [s.users.filter((u) => u.email.toLowerCase() === p[0])];
@@ -51,7 +51,7 @@ function makeDb() {
     if (sql.startsWith('UPDATE users SET password_hash = ?, must_change_password = 0')) { Object.assign(byId(p[1]), { password_hash: p[0], must_change_password: 0 }); return [{}]; }
     if (sql.startsWith('UPDATE users SET password_hash = ?, must_change_password = 1')) { Object.assign(byId(p[1]), { password_hash: p[0], must_change_password: 1 }); return [{}]; }
     if (sql.startsWith('INSERT INTO remember_tokens')) { s.remember.push({ token_id: s.nextToken++, user_id: p[0], token_hash: p[1] }); return [{}]; }
-    if (sql.startsWith('SELECT t.token_id, u.*')) return [s.remember.filter((t) => t.token_hash === p[0]).map((t) => ({ token_id: t.token_id, ...byId(t.user_id) }))];
+    if (sql.startsWith('SELECT t.token_id, u.')) return [s.remember.filter((t) => t.token_hash === p[0]).map((t) => ({ token_id: t.token_id, ...byId(t.user_id) }))];
     if (sql.startsWith('DELETE FROM remember_tokens WHERE expires_at')) return [{}];
     if (sql.startsWith('DELETE FROM remember_tokens WHERE token_id')) { s.remember = s.remember.filter((t) => t.token_id !== p[0]); return [{}]; }
     if (sql.startsWith('DELETE FROM remember_tokens WHERE token_hash')) { s.remember = s.remember.filter((t) => t.token_hash !== p[0]); return [{}]; }

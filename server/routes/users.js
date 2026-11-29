@@ -90,10 +90,11 @@ router.get('/', requireAdmin, async (req, res) => {
 // user is still registered: the response says emailSent: false and "Resend credentials" tries again. Users normally sign in with Google too.
 router.post('/', requireAdmin, async (req, res) => {
   try {
-    const firstName = String(req.body.first_name ?? req.body.firstName ?? '').trim();
-    const lastName = String(req.body.last_name ?? req.body.lastName ?? '').trim();
-    const email = String(req.body.email ?? '').trim().toLowerCase();
-    const role = req.body.role ?? 'faculty';
+    const body = req.body || {};
+    const firstName = String(body.first_name ?? body.firstName ?? '').trim();
+    const lastName = String(body.last_name ?? body.lastName ?? '').trim();
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const role = body.role ?? 'faculty';
 
     if (!firstName || !lastName || !email) return fail(res, 400, 'first_name, last_name and email are required');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(res, 400, 'Invalid email address');
@@ -419,18 +420,28 @@ router.post('/:id/enable', requireAdmin, (req, res) => setAccountDisabled(req, r
 // Offboarding: deleting the row removes access (the user can no longer sign in).
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
-    if (Number(req.params.id) === req.session.user.id) return fail(res, 400, 'You cannot remove your own account');
-    const whose = Number.isInteger(Number(req.params.id)) ? await accountActivity.personOf(req.app.locals.db, Number(req.params.id)) : null; // read before the row is gone
-    const result = await inTransaction(req.app.locals.db, async (conn) => {
-      const approved = await approvedTiedToAccount(conn, req.params.id);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return fail(res, 404, 'User not found');
+    if (id === req.session.user.id) return fail(res, 400, 'You cannot remove your own account');
+    const db = req.app.locals.db;
+    const whose = await accountActivity.personOf(db, id); // read before the row is gone
+    let oldAvatar = null;
+    try {
+      const [av] = await db.query('SELECT avatar_path FROM users WHERE user_id = ?', [id]);
+      oldAvatar = av[0]?.avatar_path || null;
+    } catch { /* avatar column/query optional in minimal test mocks */ }
+    const result = await inTransaction(db, async (conn) => {
+      const approved = await approvedTiedToAccount(conn, id);
       if (approved.length) throw accountRefused(approved);
-      await accountActivity.keepAuditName(conn, req.params.id, whose); // its review history and activity stay, under this name (ON DELETE SET NULL)
-      const [deleted] = await conn.query('DELETE FROM users WHERE user_id = ?', [req.params.id]);
+      await accountActivity.keepAuditName(conn, id, whose); // its review history and activity stay, under this name (ON DELETE SET NULL)
+      const [deleted] = await conn.query('DELETE FROM users WHERE user_id = ?', [id]);
       return deleted;
     });
     if (result.affectedRows === 0) return fail(res, 404, 'User not found');
+    await removeFile(avatarFile(oldAvatar));
+    await endSessionsOf(id);
     // On the administrator's record. The removed account's own activity and review history stay too, with no account (db/migrate-audit-retention.js).
-    await accountActivity.record(req.app.locals.db, { userId: req.session.user.id, action: 'user_delete', subject: whose });
+    await accountActivity.record(db, { userId: req.session.user.id, action: 'user_delete', subject: whose });
     res.json({ message: 'User deleted' });
   } catch (err) {
     if (err.body && err.body.code === APPROVED_CODE) return res.status(err.status).json({ message: err.message, error: err.message, ...err.body });

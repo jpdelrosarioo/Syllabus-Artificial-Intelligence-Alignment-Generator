@@ -18,6 +18,7 @@ const activity = require('../lib/activity');
 const { inTransaction, httpError, sendError } = require('../lib/http');
 const { createLimiter } = require('../lib/rateLimit');
 const { aiQuota, MESSAGES: AI_LIMIT } = require('../lib/aiQuota'); // the daily ceilings on AI requests (per person and for everyone)
+const { screenPromptInput } = require('../lib/aiInstructions');
 const { openRecordReviews } = require('../lib/programPoReferences');
 const { assertActiveYear } = require('../lib/activeYearGate');
 const reviewAiChoice = require('../lib/reviewAiChoice');
@@ -171,9 +172,14 @@ router.post('/syllabi/:id/compliance/recheck', requireAuth, async (req, res) => 
       res.set('Retry-After', String(slot.retryAfterSec));
       throw httpError(429, 'You are checking too often. Try again in ' + slot.retryAfterSec + ' seconds.');
     }
-    // A check with AI checking on is a paid provider request: it counts against today's ceilings (lib/aiQuota.js). An uploaded file, or a check with AI checking
-    // turned off in Settings, runs the coded rules only and is not counted.
-    if (!isUpload && (await adminSettings.policy(db)).aiChecking) {
+    // A check with AI checking on is a paid provider request: screen for prompt-injection attempts pre-inference (Model Armor)
+    // and count against today's ceilings (lib/aiQuota.js). An uploaded file, or a check with AI checking off in Settings, runs coded rules only.
+    const aiEnabled = !isUpload && (await adminSettings.policy(db)).aiChecking;
+    if (aiEnabled) {
+      const screen = screenPromptInput(subject.content);
+      if (screen.blocked) {
+        throw httpError(422, 'This syllabus contains text that appears to address or instruct the AI checker directly. Remove those phrases and try again.', { code: 'prompt_injection_detected', paths: screen.findings.map((f) => f.path) });
+      }
       const quota = aiQuota().take('check', me.id);
       if (!quota.ok) { res.set('Retry-After', String(quota.retryAfterSec)); throw httpError(429, AI_LIMIT[quota.reason], { code: 'ai_daily_limit', scope: quota.reason }); }
     }

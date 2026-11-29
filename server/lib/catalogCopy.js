@@ -16,7 +16,7 @@ const TERM_KEYS = ['semester', 'year_level', 'prerequisite', 'curriculum_year', 
 async function copyCatalog(conn, { from, actor = null } = {}) {
   const years = await loadYears(conn);
   const current = currentOf(years);
-  if (!current || !(await catalogColumnReady(conn))) throw httpError(503, 'Run npm run migrate-catalog-year first.');
+  if (!current || !(await catalogColumnReady(conn))) throw httpError(503, 'Catalog copy is not ready yet. Please contact the system administrator.');
   const label = current.label;
 
   const [mine] = await conn.query('SELECT program_id FROM programs WHERE COALESCE(academic_year, ?) = ? FOR UPDATE', [label, label]);

@@ -117,12 +117,13 @@ test('an unknown recommendation, a check from an older checker version and an ol
   assert.equal(calls.length, 0);
 });
 
-test('an AI provider failure is a 502 with the reason, not a verdict', async (t) => {
+test('an AI provider failure is a 502 with a safe generic message (no raw upstream leak), not a verdict', async (t) => {
   const { call } = await harness(t);
   t.mock.method(replanRefine, 'refineDraft', async () => { throw Error('Anthropic API error 429'); });
   const res = await call('faculty');
   assert.equal(res.status, 502);
-  assert.match(res.body.error, /429/);
+  assert.match(res.body.error, /could not check this recommendation/i);
+  assert.doesNotMatch(res.body.error, /Anthropic|429/);
 });
 
 // The administrator turned AI checking off (Settings > AI & Notifications; lib/adminSettings.js): checking a recommendation is only an AI request,

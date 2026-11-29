@@ -17,7 +17,8 @@ const { parseEgas, parsePos } = require('../lib/programOutcomesInput');
 const { syncSubjects } = require('../lib/programMasters');
 const poReferences = require('../lib/programPoReferences');
 const { processCleanup } = require('../lib/catalogFileCleanup');
-const { catalogYear, programYearClause, assertCatalogEditable } = require('../lib/academicYear');
+const { catalogYear, programYearClause, assertCatalogEditable, assertProgramVisible } = require('../lib/academicYear');
+const assignments = require('../lib/assignments');
 const router = express.Router();
 const catalogId = raw => { const id = Number(raw); if (!Number.isInteger(id) || id <= 0) throw httpError(404, 'Program not found'); return id; };
 const managementError = (res, error) => {
@@ -63,6 +64,11 @@ router.get('/:id/outcomes', requireAuth, async (req, res) => {
   try {
     const db = req.app.locals.db;
     const program = await findProgram(db, req.params.id);
+    await assertProgramVisible(db, req.session.user, program.program_id, 'Program not found');
+    if (!isReviewer(req.session.user)) {
+      const mine = await assignments.loadAssignments(db, req.session.user.id);
+      if (!mine.programIds.includes(program.program_id)) throw httpError(404, 'Program not found');
+    }
     res.json(await programView(db, program));
   } catch (err) { sendError(res, err); }
 });
