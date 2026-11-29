@@ -15,6 +15,7 @@ const { createVerificationToken, relatedContextHash } = refine;
 const { createLimiter } = require('../lib/rateLimit'); const { aiQuota, MESSAGES: AI_LIMIT } = require('../lib/aiQuota'); // the daily ceilings on AI requests
 const { aiGate } = require('../lib/syllabuscheck/policy');
 const { screenPromptInput } = require('../lib/aiInstructions');
+const weekScheduleLib = require('../../shared/weekSchedule.cjs');
 const activity = require('../lib/activity');
 const { canonical } = require('../lib/compliance/hash');
 const router = express.Router();
@@ -182,6 +183,23 @@ router.post('/syllabi/:id/generate', wrap(async (req, res) => {
     const screen = screenPromptInput(body.guidance, 'guidance');
     if (screen.blocked) throw httpError(400, 'Your notes appear to contain instructions trying to override the AI rules. Remove them and try again.', { code: 'prompt_injection_detected' });
   }
+  let normalizedSchedule = null;
+  if (body.weekSchedule !== undefined && body.weekSchedule !== null) {
+    const norm = weekScheduleLib.normalizeWeekSchedule(body.weekSchedule);
+    if (!norm.ok) throw httpError(400, norm.errors[0], { code: 'invalid_week_schedule' });
+    for (const slot of norm.slots) {
+      if (slot.topicNote) {
+        const screen = screenPromptInput(slot.topicNote, 'weekSchedule');
+        if (screen.blocked) throw httpError(400, 'Your week schedule notes appear to contain instructions trying to override the AI rules. Remove them and try again.', { code: 'prompt_injection_detected' });
+      }
+    }
+    if (norm.customized) normalizedSchedule = weekScheduleLib.serializeSchedulePayload(norm.slots);
+  } else if (body.guidance) {
+    const parsed = weekScheduleLib.parseWeekNotes(body.guidance);
+    if (parsed.entries.length && !parsed.normalized.ok) {
+      throw httpError(400, parsed.normalized.errors[0], { code: 'invalid_week_schedule' });
+    }
+  }
   const draftScreen = screenPromptInput(content);
   if (draftScreen.blocked) throw httpError(400, 'This draft contains text addressed to the AI checker rather than course content. Remove it before generating.', { code: 'prompt_injection_detected' });
   if (generateJobs.isRunning(syllabus.syllabus_id)) throw httpError(409, 'This syllabus is already being generated. Wait until it finishes.', { code: 'generate_busy' }); // only the same syllabus: others generate at the same time
@@ -191,7 +209,7 @@ router.post('/syllabi/:id/generate', wrap(async (req, res) => {
   const job = await generateJobs.start({ db, syllabusId: syllabus.syllabus_id, userId: me.id, run: async (onProgress) => {
     const masters = await repo.mastersFor(db, content, { syllabusId: syllabus.syllabus_id });
     let out;
-    try { out = await generator.generateSyllabus({ content, masters, env: process.env, store: require('../lib/syllabuscheck/pipeline/shadow').storeFor(db), guidance: body.guidance || '', onProgress }); } catch (error) {
+    try { out = await generator.generateSyllabus({ content, masters, env: process.env, store: require('../lib/syllabuscheck/pipeline/shadow').storeFor(db), guidance: body.guidance || '', ...(normalizedSchedule ? { weekSchedule: normalizedSchedule } : {}), onProgress }); } catch (error) {
       const spent = error && error.usage ? error.usage : {}; // a run that stopped still spent what its requests cost: one line for the cost register
       console.log(`AI Syllabus Generator STOPPED: syllabus ${syllabus.syllabus_id}, user ${me.id}, ${spent.budget ? spent.budget.requests : '?'} requests, estimated $${spent.estimatedUsd}, ${String(error && error.message).slice(0, 120)}`);
       throw error;

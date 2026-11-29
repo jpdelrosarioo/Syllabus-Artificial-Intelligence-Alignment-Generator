@@ -310,7 +310,12 @@ export const syllabusCheck = {
   }),
   decide: (runId, body) => request(`/syllabus-check/runs/${seg(runId)}/decisions`, { method: 'POST', body: JSON.stringify(body) }),
   // AI Syllabus Generator: the sections of a first draft for the saved syllabus (the request saves nothing; the page saves the sections into the syllabus).
-  generate: (syllabusId, guidance) => request(`/syllabus-check/syllabi/${seg(syllabusId)}/generate`, { method: 'POST', body: JSON.stringify(guidance && guidance.trim() ? { guidance: guidance.trim() } : {}) }),
+  generate: (syllabusId, guidance, weekSchedule) => {
+    const payload = {};
+    if (guidance && guidance.trim()) payload.guidance = guidance.trim();
+    if (Array.isArray(weekSchedule) && weekSchedule.length) payload.weekSchedule = weekSchedule;
+    return request(`/syllabus-check/syllabi/${seg(syllabusId)}/generate`, { method: 'POST', body: JSON.stringify(payload) });
+  },
   generateStatus: (syllabusId) => request(`/syllabus-check/syllabi/${seg(syllabusId)}/generate`),
   generateClear: (syllabusId) => request(`/syllabus-check/syllabi/${seg(syllabusId)}/generate`, { method: 'DELETE' }),
 };

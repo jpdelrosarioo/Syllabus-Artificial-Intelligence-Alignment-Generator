@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import StableButton from '../../components/StableButton';
 import GeistProgress from '../../components/GeistProgress';
 import GeistStatusDot from '../../components/GeistStatusDot';
@@ -6,6 +6,16 @@ import GeistSkeleton from '../../components/GeistSkeleton';
 import { GeminiEmblem } from '../../components/GeminiLoader';
 import { t as translateUI, tr } from '../../i18n/index.js';
 import { syllabusCheck } from '../../lib/api';
+import {
+  TERMS,
+  MAX_TOPIC_NOTE_CHARS,
+  defaultSlots,
+  canMergeNext,
+  mergeSlots,
+  splitSlot,
+  parseWeekNotes,
+  serializeSchedulePayload,
+} from '../../lib/weekSchedule';
 
 const filled = (text) => String(text || '').trim() !== '';
 // Has the author already written part of the plan? Generating then replaces it, so the author is asked first (and can undo afterwards).
@@ -29,6 +39,8 @@ export default function GeneratePanel({ draft, editable, syllabusId, beforeRun, 
   const [phase, setPhase] = useState('idle'); // idle | confirm | starting | working | done | undone | error
   const [progress, setProgress] = useState(null);
   const [notes, setNotes] = useState('');
+  const [slots, setSlots] = useState(() => defaultSlots());
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [out, setOut] = useState(null);
   const [away, setAway] = useState(false);
   const [message, setMessage] = useState('');
@@ -70,6 +82,7 @@ export default function GeneratePanel({ draft, editable, syllabusId, beforeRun, 
     lastId.current = id;
     if (before === null || before === undefined) return;
     setPhase('idle'); setOut(null); setMessage(''); setProgress(null); setStartedAt(null); previous.current = null;
+    setSlots(defaultSlots()); setScheduleOpen(false);
   }, [id]);
   // A job that is running, or finished while the author was away, is picked up again.
   useEffect(() => {
@@ -109,16 +122,34 @@ export default function GeneratePanel({ draft, editable, syllabusId, beforeRun, 
 
   const busy = phase === 'starting' || phase === 'working';
   const showForm = !busy && phase !== 'done';
+  const parsedNotes = useMemo(() => parseWeekNotes(notes), [notes]);
+  const schedulePayload = useMemo(() => serializeSchedulePayload(slots), [slots]);
+  const mergedCount = useMemo(() => slots.filter((s) => s.span > 1).length, [slots]);
+  const pinnedCount = useMemo(() => slots.filter((s) => String(s.topicNote || '').trim().length > 0).length, [slots]);
+  const scheduleCustomized = mergedCount > 0 || pinnedCount > 0;
+  const notesConflict = !scheduleCustomized && parsedNotes.entries.length > 0 && !parsedNotes.normalized.ok ? parsedNotes.normalized.errors[0] : '';
 
   if (!available || !editable || !draft || !draft.meta || !draft.meta.courseId) return null;
 
+  const updateSlotNote = (index, value) => {
+    setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, topicNote: value } : s)));
+  };
+  const applyNotesToSchedule = () => {
+    if (!parsedNotes.entries.length || !parsedNotes.normalized.ok) return;
+    setSlots(parsedNotes.normalized.slots);
+    setNotes(parsedNotes.generalNotes);
+    setScheduleOpen(true);
+  };
+  const resetSchedule = () => setSlots(defaultSlots());
+
   const run = async () => {
+    if (notesConflict) { fail(notesConflict); return; }
     setPhase('starting'); setMessage(''); setProgress(null); setStartedAt(Date.now());
     try {
       const made = beforeRun ? await beforeRun() : true; // the server writes from the SAVED draft; a subject with no draft gets one here and the id comes back
       const target = Number.isInteger(made) ? made : id;
       if (made === false || !target) throw new Error(translateUI('generate.notSaved'));
-      const job = await syllabusCheck.generate(target, notes);
+      const job = await syllabusCheck.generate(target, notes, schedulePayload);
       if (Number.isFinite(job.startedAt)) setStartedAt(job.startedAt);
       setProgress({ step: job.step, steps: job.steps, stage: job.stage });
       setPhase('working');
@@ -153,6 +184,93 @@ export default function GeneratePanel({ draft, editable, syllabusId, beforeRun, 
               <textarea className="in" rows={7} maxLength={1500} value={notes} aria-label={translateUI('generate.notesLabel')} onChange={(e) => setNotes(e.target.value)} />
               <span className="hint gen-notes-hint"><span>{translateUI('generate.notesHint')}</span><span className="gen-count" aria-hidden="true">{notes.length} / 1500</span></span>
             </label>
+            {parsedNotes.entries.length > 0 && parsedNotes.normalized.ok && (
+              <div className="info-banner gen-notes-detected" role="status">
+                <span>{translateUI('generate.schedule.detected', { count: parsedNotes.entries.length, sample: parsedNotes.entries.slice(0, 3).map((e) => translateUI('generate.schedule.weekLabel', { week: e.week })).join(', ') })}</span>
+                <button type="button" className="btn outline sm" onClick={applyNotesToSchedule}>{translateUI('generate.schedule.applyNotes')}</button>
+              </div>
+            )}
+            {parsedNotes.entries.length > 0 && !parsedNotes.normalized.ok && (
+              <div className="info-banner warning" role="alert">
+                {translateUI('generate.schedule.conflict', { error: tr(parsedNotes.normalized.errors[0]) })}
+              </div>
+            )}
+            <div className={'gen-sched' + (scheduleOpen ? ' is-open' : '')}>
+              <div className="gen-sched-head">
+                <button type="button" className="gen-sched-toggle" aria-expanded={scheduleOpen} onClick={() => setScheduleOpen((o) => !o)}>
+                  <span className="gen-sched-chevron" aria-hidden="true">{scheduleOpen ? '▾' : '▸'}</span>
+                  <span className="gen-sched-title">{translateUI('generate.schedule.title')}</span>
+                  <span className={'gen-sched-summary' + (scheduleCustomized ? ' is-custom' : '')}>
+                    {scheduleCustomized
+                      ? translateUI('generate.schedule.customSummary', { merged: mergedCount, pinned: pinnedCount })
+                      : translateUI('generate.schedule.defaultSummary')}
+                  </span>
+                </button>
+                {scheduleCustomized && (
+                  <button type="button" className="btn ghost sm" onClick={resetSchedule}>{translateUI('generate.schedule.reset')}</button>
+                )}
+              </div>
+              {scheduleOpen && (
+                <div className="gen-sched-body">
+                  <p className="hint gen-sched-sub">{translateUI('generate.schedule.sub')}</p>
+                  <div className="gen-sched-fixed">{translateUI('generate.schedule.orientation')}</div>
+                  {TERMS.map((term) => {
+                    const termSlots = slots
+                      .map((slot, idx) => ({ slot, idx }))
+                      .filter(({ slot }) => term.weeks.includes(slot.weeks[0]));
+                    return (
+                      <div key={term.key} className="gen-sched-term">
+                        <div className="gen-sched-term-label">{translateUI('generate.schedule.term', { term: tr(term.label) })}</div>
+                        {termSlots.map(({ slot, idx }) => {
+                          const mergeable = canMergeNext(slots, idx);
+                          const nextSlot = mergeable ? slots[idx + 1] : null;
+                          return (
+                            <div key={slot.week} className={'gen-sched-row' + (slot.span > 1 ? ' is-merged' : '')}>
+                              <div className="gen-sched-wk">
+                                <span className="mono">{translateUI('generate.schedule.weekLabel', { week: slot.week })}</span>
+                                {slot.span > 1 && <span className="gen-sched-span">{translateUI('generate.schedule.spanBadge', { span: slot.span })}</span>}
+                              </div>
+                              <input
+                                type="text"
+                                className="in gen-sched-in"
+                                maxLength={MAX_TOPIC_NOTE_CHARS}
+                                value={slot.topicNote}
+                                aria-label={translateUI('generate.schedule.topicPlaceholder', { week: slot.week })}
+                                placeholder={translateUI('generate.schedule.topicPlaceholder', { week: slot.week })}
+                                onChange={(e) => updateSlotNote(idx, e.target.value)}
+                              />
+                              <div className="gen-sched-acts">
+                                {mergeable && nextSlot && (
+                                  <button
+                                    type="button"
+                                    className="btn outline sm"
+                                    title={translateUI('generate.schedule.mergeTitle', { next: nextSlot.week })}
+                                    onClick={() => setSlots((prev) => mergeSlots(prev, idx))}
+                                  >
+                                    {translateUI('generate.schedule.merge', { next: nextSlot.week })}
+                                  </button>
+                                )}
+                                {slot.span > 1 && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost sm"
+                                    title={translateUI('generate.schedule.splitTitle')}
+                                    onClick={() => setSlots((prev) => splitSlot(prev, idx))}
+                                  >
+                                    {translateUI('generate.schedule.split')}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <div className="gen-sched-fixed">{translateUI('generate.schedule.exam', { week: term.examWeek, name: tr(term.examName) })}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </>
         )}
         {phase === 'confirm' && <div className="info-banner warning" role="alert">{translateUI('generate.replaceNote')}</div>}
@@ -201,7 +319,7 @@ export default function GeneratePanel({ draft, editable, syllabusId, beforeRun, 
             <StableButton type="button" className="btn primary" onClick={run}>{translateUI('generate.replace')}</StableButton>
             <StableButton type="button" className="btn outline" onClick={() => setPhase('idle')}>{translateUI('ui.cancel_77dfd2')}</StableButton>
           </>}
-          {showForm && phase !== 'confirm' && <StableButton type="button" className="btn primary" onClick={start}>{translateUI('generate.button')}</StableButton>}
+          {showForm && phase !== 'confirm' && <StableButton type="button" className="btn primary" disabled={!!notesConflict} onClick={start}>{translateUI('generate.button')}</StableButton>}
           {showForm && phase !== 'confirm' && <span className="hint gen-takes">{translateUI('generate.takes')}</span>}
           {phase === 'done' && onOpenBuilder && <StableButton type="button" className="btn primary" onClick={onOpenBuilder}>{translateUI('generate.openBuilder')}</StableButton>}
           {phase === 'done' && previous.current && <StableButton type="button" className="btn outline" onClick={undo}>{translateUI('generate.undo')}</StableButton>}

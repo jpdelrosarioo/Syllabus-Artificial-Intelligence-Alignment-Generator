@@ -4869,6 +4869,26 @@ html { scrollbar-gutter: stable; }
 .gen-notes textarea { height: 156px; resize: none; overflow-y: auto; }
 .gen-notes-hint { display: flex; justify-content: space-between; gap: 12px; }
 .gen-count { flex: none; font-variant-numeric: tabular-nums; }
+.gen-notes-detected { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.gen-sched { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.gen-sched-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.gen-sched-toggle { flex: 1 1 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; border: 0; background: transparent; padding: 0; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.gen-sched-chevron { width: 14px; text-align: center; color: var(--muted); font-size: var(--text-xs); }
+.gen-sched-title { font-size: var(--text-sm); font-weight: var(--fw-semibold); }
+.gen-sched-summary { font-size: var(--text-xs); color: var(--muted); padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.gen-sched-summary.is-custom { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); background: color-mix(in srgb, var(--blue) 8%, var(--card)); font-weight: var(--fw-semibold); }
+.gen-sched-body { padding: 12px 14px 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.gen-sched-sub { margin: 0; }
+.gen-sched-term { display: grid; gap: 6px; }
+.gen-sched-term-label { font-size: var(--text-xs); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-top: 4px; }
+.gen-sched-fixed { font-size: var(--text-xs); color: var(--muted); padding: 6px 10px; border-radius: 8px; background: var(--card); border: 1px dashed var(--line); }
+.gen-sched-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); }
+.gen-sched-row.is-merged { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); background: color-mix(in srgb, var(--blue) 5%, var(--card)); }
+.gen-sched-wk { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--text); }
+.gen-sched-span { display: inline-flex; width: fit-content; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); font-weight: var(--fw-semibold); }
+.gen-sched-in { min-width: 0; padding: 6px 10px; font-size: var(--text-sm); }
+.gen-sched-acts { display: flex; align-items: center; gap: 4px; flex: none; }
+@media (max-width: 680px) { .gen-sched-row { grid-template-columns: 1fr; } .gen-sched-acts { justify-content: flex-end; } }
 .gen-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin-top: 16px; }
 .gen-takes { margin: 0; }
 

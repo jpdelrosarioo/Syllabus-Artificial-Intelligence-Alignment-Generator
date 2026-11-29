@@ -537,3 +537,104 @@ test('a generated CLO always carries the EGAs its POs are linked to, besides the
   assert.deepEqual(out.problems || [], []);
   assert.deepEqual(out.clos.map(c => c.egas), [[1, 4], [1, 2, 3, 4], [2], [2]], 'linked EGAs added, the ones the model chose kept, none twice; a PO without links adds nothing');
 });
+
+test('multi-week schedule (e.g. Week 3-4) produces a combined row with multiple ILOs, passes fixed rules and engine week checks without gaps or duplicates', async () => {
+  const seenOutline = [];
+  const slotModel = {
+    outline: body => {
+      seenOutline.push(body);
+      return {
+        weeks: body.weeks.map((slot, i) => ({
+          week: slot.week,
+          clo: i < 3 ? 1 : i < 6 ? 2 : i < 10 ? 3 : 4,
+          alsoClo: slot.span >= 2 ? 2 : 0,
+          thirdClo: slot.span >= 2 ? 3 : 0,
+          contents: slot.requiredTopics
+            ? `${slot.requiredTopics}; hands-on syntax practice; operator tracing`
+            : TOPICS[i % TOPICS.length] + ' module ' + slot.week,
+        })),
+      };
+    },
+    weeks: body => ({
+      weeks: body.weeks.map((slot, i) => {
+        const idx = G.LESSON_WEEKS.indexOf(Number(slot.week.split('-')[0]));
+        return {
+        week: slot.week,
+        ilo: `Apply ${slot.contents.split(';')[0]} to ${TAILS[idx]}`,
+        ilo2: slot.alsoClo ? `Implement structured PHP operator scripts to process web inputs cleanly` : '',
+        ilo3: slot.thirdClo ? `Develop integrated modular scripts adapting syntax to client specifications` : '',
+        activities: [
+          `Guided lab demonstration on ${slot.contents.split(';')[0]}`,
+          `Pair debugging workshop on ${slot.week} scripts`,
+          ...(i % 2 === 0 ? [`Code walkthrough of ${slot.week} examples`] : []),
+        ],
+        tasks: [
+          `**Foundational:** Identify key constructs from ${slot.contents.split(';')[0]}`,
+          `**Application:** Build working scripts solving ${slot.week} tasks`,
+          `**Diverse:** Present an adapted solution for ${slot.week} requirements`,
+        ],
+        values: 'Interiority: practicing careful attention while debugging code',
+        };
+      }),
+    }),
+  };
+  const out = await run(draft(), {
+    weekSchedule: [
+      { week: '3-4', topicNote: 'Installation; First Steps; PHP Operators' },
+      { week: '5', topicNote: 'Data Types' },
+    ],
+    provider: { ...provider([]), rewrite: model({ bad: slotModel }) },
+  });
+  assert.equal(out.status, 'generated');
+  // 18 weeks minus 1 merged week (3-4 is one row instead of two) = 17 plan rows
+  assert.equal(out.sections.plan.length, 17);
+  const w34 = out.sections.plan.find(r => r.week === '3-4');
+  assert.ok(w34, 'Week 3-4 row exists');
+  assert.equal(w34.ilos.length, 3, 'multi-week row carries 3 distinct ILOs');
+  assert.match(w34.contents, /Installation; First Steps; PHP Operators/);
+  // Required topics reached the outline prompt on the exact slot
+  const sent34 = seenOutline[0].weeks.find(s => s.week === '3-4');
+  assert.equal(sent34.span, 2);
+  assert.equal(sent34.requiredTopics, 'Installation; First Steps; PHP Operators');
+  // Checker fixedRules AND old engine week checks find zero WEEK-GAP or WEEK-DUP errors
+  const mergedDraft = { ...draft(), ...out.sections };
+  const map = extract(mergedDraft, mastersOf(draft()));
+  const findings = fixedRules.check(map, { year: 2026 }).findings.filter(f => f.severity === 'finding').map(f => f.rule);
+  assert.deepEqual([...new Set(findings)], ['REF-NONE']);
+  const engine = require('../engine');
+  const noAi = await engine.run(mergedDraft, mastersOf(draft()), { useAi: false, linkChecker: async () => [] });
+  assert.equal(noAi.findings.some(f => f.ruleId === 'WEEK-GAP' || f.ruleId === 'WEEK-DUP' || f.ruleId === 'WEEK'), false);
+});
+
+test('explicit week lines in guidance notes (e.g. "Week 3-4: ...") automatically configure multi-week slots, and overlapping notes fail fast with 400', async () => {
+  const log = [];
+  await assert.rejects(
+    () => run(draft(), { guidance: 'Week 3-4: PHP Operators\nWeek 4-5: Data Types', log }),
+    e => e.status === 400 && /Week 4 is assigned more than once/.test(e.message),
+  );
+  assert.deepEqual(log, [], 'overlapping notes are rejected before any AI request');
+
+  const resolved = G.resolveSchedule(null, 'Use PHP 8.\nWeek 3-4: Installation & Operators\nWeek 5: Data Types');
+  assert.equal(resolved.customized, true);
+  assert.equal(resolved.hasMerged, true);
+  assert.equal(resolved.slots.find(s => s.week === '3-4').span, 2);
+  assert.equal(resolved.slots.find(s => s.week === '3-4').topicNote, 'Installation & Operators');
+});
+
+test('multi-week slots count span toward MIN_WEEKS_PER_CLO and scale content limits safely below MAX_REWRITE', () => {
+  const norm = G.resolveSchedule([{ week: '3-4', topicNote: 'Operators' }, { week: '16-17', topicNote: 'Ethics & Privacy' }]);
+  const bigContent = 'Installation; Windows setup; PHP Info; Embedding; Hello World; Comments; Logical Operators; Relational Operators; ' + 'operator exercises '.repeat(12);
+  assert.ok(bigContent.length > 320 && bigContent.length <= 640);
+  const reply = JSON.stringify({
+    weeks: norm.slots.map((s, i) => ({
+      week: s.week,
+      // Only the 2-week block "16-17" maps to CLO 4, which covers 2 weeks (>= MIN_WEEKS_PER_CLO)
+      clo: s.week === '16-17' ? 4 : i < 4 ? 1 : i < 8 ? 2 : 3,
+      alsoClo: 0,
+      thirdClo: 0,
+      contents: s.week === '3-4' ? bigContent : TOPICS[i % TOPICS.length] + ' ' + s.week,
+    })),
+  });
+  const out = G.readOutline(reply, false, norm.slots);
+  assert.ok(out.map && !out.problems, '2-week block satisfies CLO 4 coverage and allows >320 chars');
+});
