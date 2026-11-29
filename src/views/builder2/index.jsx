@@ -21,7 +21,7 @@ import UploadPanel from './UploadPanel';
 import { useCatalog } from './useCatalog';
 import { useDraft, newId } from './useDraft';
 import { preparePdfImport } from '../../lib/pdfImport';
-import { builderHash, newImportJobId, pageOfHash } from '../../lib/builderRoute';
+import { builderPath, newImportJobId, pageOfRoute } from '../../lib/builderRoute';
 import { waitForImportJob } from '../../lib/pdfImportResume';
 import { prefersReducedMotion } from './parts';
 import { warningCount } from '../../lib/complianceView';
@@ -144,11 +144,12 @@ export default function SyllabusBuilderV2({ editing, restore = null, user, notif
   }, [save]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the URL on this work (the draft, the open PDF import and its scan) so a refresh comes back to it (lib/builderRoute.js). Only while the
-  // URL is on the builder: App writes "#builder" when the builder opens (a history entry), this then only replaces it, adding no entries.
+  // URL is on the builder: App writes "/builder" when the builder opens (a history entry), this then only replaces it, adding no entries.
   useEffect(() => {
-    if (pageOfHash(window.location.hash) !== 'builder') return;
-    const next = builderHash({ id: syllabusId(), mode, job: importJob });
-    if (window.location.hash !== next) window.history.replaceState(window.history.state, '', next);
+    if (pageOfRoute(window.location) !== 'builder') return;
+    const next = builderPath({ id: syllabusId(), mode, job: importJob });
+    const current = window.location.pathname + window.location.search;
+    if (current !== next || window.location.hash) window.history.replaceState(window.history.state, '', next);
   });
 
   if (load.loading || catalogLoading) return <div className="empty">{translateUI("ui.loading_the_syllabus_builder_e89b32")}</div>;

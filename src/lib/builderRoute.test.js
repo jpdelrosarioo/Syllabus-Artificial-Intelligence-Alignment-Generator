@@ -1,9 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { builderHash, builderState, newImportJobId, pageOfHash, readHash, routeOnLoad } from './builderRoute.js';
+import { builderHash, builderPath, builderState, newImportJobId, pageOfHash, pageOfRoute, pagePath, readHash, routeOnLoad } from './builderRoute.js';
 
-test('the page is the hash before any "?", with or without a leading slash; a malformed hash is no page', () => {
+test('the page is read from clean paths and legacy hashes; a malformed route is no page', () => {
+  assert.equal(pageOfRoute('/dashboard'), 'dashboard');
+  assert.equal(pageOfRoute('/my-syllabi/'), 'my-syllabi');
+  assert.equal(pageOfRoute('/builder?id=3&mode=upload'), 'builder');
+  assert.equal(pageOfRoute({ pathname: '/reports', search: '', hash: '' }), 'reports');
+  assert.equal(pageOfRoute({ pathname: '/', search: '', hash: '#reports' }), 'reports');
+  assert.equal(pageOfRoute({ pathname: '/', search: '', hash: '' }), '');
+  assert.equal(pagePath('dashboard'), '/dashboard');
   assert.equal(pageOfHash('#reports'), 'reports');
   assert.equal(pageOfHash('#/my-syllabi'), 'my-syllabi');
   assert.equal(pageOfHash('#builder?id=3&mode=upload'), 'builder');
@@ -12,7 +19,11 @@ test('the page is the hash before any "?", with or without a leading slash; a ma
   assert.equal(readHash('#builder?id=3').params.get('id'), '3');
 });
 
-test('builder hash round-trips the draft, the open PDF import and its scan', () => {
+test('builder path and hash round-trip the draft, the open PDF import and its scan', () => {
+  const path = builderPath({ id: 12, mode: 'upload', job: 'jabc12345678' });
+  assert.equal(path, '/builder?id=12&mode=upload&job=jabc12345678');
+  assert.deepEqual(builderState(path), { id: 12, mode: 'upload', job: 'jabc12345678' });
+  assert.equal(builderPath({}), '/builder');
   const hash = builderHash({ id: 12, mode: 'upload', job: 'jabc12345678' });
   assert.equal(hash, '#builder?id=12&mode=upload&job=jabc12345678');
   assert.deepEqual(builderState(hash), { id: 12, mode: 'upload', job: 'jabc12345678' });

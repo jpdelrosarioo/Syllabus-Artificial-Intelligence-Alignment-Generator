@@ -1,31 +1,51 @@
-// Where the app is, kept in the URL hash so a browser refresh lands back there.
-//  - every screen is "#<page>" (#reports, #my-syllabi);
-//  - the Syllabus Builder adds what it needs to come back to the same work: "#builder?id=12&mode=upload&job=abc",
+// Where the app is, kept in the URL path so a browser refresh lands back there cleanly (no "#").
+//  - every screen is "/<page>" (/dashboard, /reports, /my-syllabi);
+//  - the Syllabus Builder adds what it needs to come back to the same work: "/builder?id=12&mode=upload&job=abc",
 //    id = the saved draft, mode = 'upload' while a PDF import is open, job = the PDF scan the server keeps for that import
-//    (server/lib/pdfImportJobs.js). A new builder with nothing saved yet is just "#builder".
-// On a page load, "#builder" alone opens My Syllabi (a blank builder would only lose the person's place); with a draft id or an
+//    (server/lib/pdfImportJobs.js). A new builder with nothing saved yet is just "/builder".
+// Legacy hash URLs ("#reports", "#builder?id=7") are still accepted when reading so old bookmarks keep working.
+// On a page load, "/builder" alone opens My Syllabi (a blank builder would only lose the person's place); with a draft id or an
 // open PDF import the builder is opened again on that work.
 
 const JOB_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
-// { page, params } from a hash such as "#builder?id=3" or "#/reports". A malformed hash gives page ''.
-export function readHash(hash) {
-  let raw = String(hash || '').replace(/^#\/?/, '');
+// Extract a raw route string from either a string ("/builder?id=3", "#reports") or a Location-like object ({ pathname, search, hash }).
+function rawRouteOf(input) {
+  if (input && typeof input === 'object') {
+    const pathname = String(input.pathname || '');
+    const search = String(input.search || '');
+    const hash = String(input.hash || '');
+    const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
+    if (cleanPath) return cleanPath + search;
+    if (hash) return hash;
+    return '';
+  }
+  return String(input || '');
+}
+
+// { page, params } from a path ("/builder?id=3", "/reports") or legacy hash ("#builder?id=3", "#/reports"). Malformed input gives page ''.
+export function readRoute(input) {
+  let raw = rawRouteOf(input).trim();
   const q = raw.indexOf('?');
   const query = q >= 0 ? raw.slice(q + 1) : '';
   if (q >= 0) raw = raw.slice(0, q);
+  raw = raw.replace(/^#?\/+/, '').replace(/^#/, '').replace(/\/+$/, '');
   let page = '';
-  try { page = decodeURIComponent(raw); } catch { /* malformed hash */ }
+  try { page = decodeURIComponent(raw); } catch { /* malformed route */ }
   let params;
   try { params = new URLSearchParams(query); } catch { params = new URLSearchParams(); }
   return { page, params };
 }
 
-export const pageOfHash = (hash) => readHash(hash).page;
+export const readHash = readRoute;
+export const pageOfRoute = (input) => readRoute(input).page;
+export const pageOfHash = pageOfRoute;
 
-// The builder's own part of the hash; anything unusable is dropped (null).
-export function builderState(hash) {
-  const { page, params } = readHash(hash);
+export const pagePath = (page) => (page ? '/' + encodeURIComponent(String(page)) : '/');
+
+// The builder's own part of the URL; anything unusable is dropped (null).
+export function builderState(input) {
+  const { page, params } = readRoute(input);
   if (page !== 'builder') return null;
   const n = Number(params.get('id'));
   const id = Number.isSafeInteger(n) && n > 0 ? n : null;
@@ -35,8 +55,8 @@ export function builderState(hash) {
   return { id, mode, job };
 }
 
-// The hash for the builder's current work.
-export function builderHash({ id = null, mode = null, job = null } = {}) {
+// Clean path for the builder's current work (e.g. "/builder?id=12&mode=upload&job=...").
+export function builderPath({ id = null, mode = null, job = null } = {}) {
   const params = new URLSearchParams();
   if (Number.isSafeInteger(id) && id > 0) params.set('id', String(id));
   if (mode === 'upload') {
@@ -44,20 +64,25 @@ export function builderHash({ id = null, mode = null, job = null } = {}) {
     if (job && JOB_ID.test(job)) params.set('job', job);
   }
   const query = params.toString();
-  return '#builder' + (query ? '?' + query : '');
+  return '/builder' + (query ? '?' + query : '');
+}
+
+// Legacy hash helper retained for callers/tests expecting "#builder...".
+export function builderHash(opts = {}) {
+  return '#' + builderPath(opts).replace(/^\//, '');
 }
 
 // What a page load opens: { page, editing, restore }. `editing` is the draft to open in the builder ({ syllabusId }) and
 // `restore` the builder's mode and PDF scan to pick up again; both are null for every other screen.
-export function routeOnLoad(hash) {
-  const page = pageOfHash(hash);
+export function routeOnLoad(input) {
+  const page = pageOfRoute(input);
   if (page !== 'builder') return { page, editing: null, restore: null };
-  const state = builderState(hash);
+  const state = builderState(input);
   if (!state.id && !state.mode) return { page: 'my-syllabi', editing: null, restore: null };
   return { page: 'builder', editing: state.id ? { syllabusId: state.id } : null, restore: { mode: state.mode || 'form', job: state.job } };
 }
 
-// A fresh id for one PDF scan (sent as ?job=..., kept in the builder's hash).
+// A fresh id for one PDF scan (sent as ?job=..., kept in the builder's URL).
 export function newImportJobId(random = () => Math.random()) {
   try {
     if (globalThis.crypto?.randomUUID) return 'j' + globalThis.crypto.randomUUID().replace(/-/g, '');

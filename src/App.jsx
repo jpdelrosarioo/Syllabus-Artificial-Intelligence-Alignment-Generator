@@ -48,7 +48,7 @@ import AuditLog from './views/AuditLog';
 import SyllabusBuilderV2 from './views/builder2';
 import { AcademicYearContext, useAcademicYearScope } from './components/AcademicYearScope';
 import { groupOfPage } from './lib/academicYearScope';
-import { builderState, pageOfHash, routeOnLoad } from './lib/builderRoute';
+import { builderState, pageOfRoute, pagePath, routeOnLoad } from './lib/builderRoute';
 
 // The syllabus builder is the rebuilt one (src/views/builder2), also when the setting is missing: a production build has no .env of a developer's machine.
 // VITE_NEW_BUILDER=false at build time goes back to the previous builder.
@@ -110,13 +110,13 @@ export default function App() {
   // Only a page LOAD does that. Opening the builder sets #builder itself, and that hash change must not close it again: before,
   // every hash change did, so "New syllabus" and "Edit" closed the builder the moment it opened (E2E E02, 2026-11-20).
   const loadRoute = useRef(null);
-  if (!loadRoute.current) loadRoute.current = routeOnLoad(window.location.hash);
-  const pageFromHash = ({ onLoad = false } = {}) => {
-    const key = onLoad ? loadRoute.current.page : pageOfHash(window.location.hash);
+  if (!loadRoute.current) loadRoute.current = routeOnLoad(window.location);
+  const pageFromUrl = ({ onLoad = false } = {}) => {
+    const key = onLoad ? loadRoute.current.page : pageOfRoute(window.location);
     if (key === 'builder') return 'builder';
     return navItems.some(([k]) => k === key) ? key : 'dashboard';
   };
-  const [page, setPage] = useState(() => pageFromHash({ onLoad: true }));
+  const [page, setPage] = useState(() => pageFromUrl({ onLoad: true }));
   const homeOf = (u) => (u?.role === 'student' ? 'student-dashboard' : 'dashboard');
   const canOpenPage = (key, u) => {
     if (!u) return true;
@@ -125,45 +125,59 @@ export default function App() {
   };
   const userRef = useRef(user);
   userRef.current = user;
-  // Checked on every screen change, not only on load: typing #users into the address bar later must not open a screen the role has no access to.
+  // Checked on every screen change, not only on load: typing /users into the address bar later must not open a screen the role has no access to.
   useEffect(() => {
     if (!user) return;
     if (!canOpenPage(page, user)) setPage(homeOf(user));
   }, [user, page]);
-  const clearUrlHash = () => {
-    if (!window.location.hash) return;
-    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch { window.location.hash = ''; }
+  const clearUrlRoute = () => {
+    if (window.location.pathname === '/' && !window.location.hash) return;
+    try { window.history.replaceState(null, '', '/' + (window.location.search || '')); } catch {}
+  };
+  const setUrlPage = (nextPage, { replace = false } = {}) => {
+    const target = pagePath(nextPage);
+    if (window.location.pathname === target && !window.location.hash) return;
+    try {
+      if (replace) window.history.replaceState(null, '', target);
+      else window.history.pushState(null, '', target);
+    } catch {}
   };
   useEffect(() => {
     if (!loading && !user) {
-      clearUrlHash();
+      clearUrlRoute();
       return;
     }
-    if (!user || pageOfHash(window.location.hash) === page) return; // the builder's own "?id=..." stays
-    window.location.hash = page;
+    if (!user) return;
+    if (pageOfRoute(window.location) === page && !window.location.hash) return; // the builder's own "?id=..." stays
+    const replace = window.location.pathname === '/' || Boolean(window.location.hash);
+    setUrlPage(page, { replace });
   }, [loading, user, page]);
   useEffect(() => {
-    const onHash = () => {
-      const next = pageFromHash();
+    const onRoute = () => {
+      const next = pageFromUrl();
       const u = userRef.current;
       if (!u) {
-        clearUrlHash();
+        clearUrlRoute();
         return;
       }
       if (u && !canOpenPage(next, u)) {
         const home = homeOf(u);
         setPage(home);
-        if (pageOfHash(window.location.hash) !== home) window.location.hash = home;
+        setUrlPage(home, { replace: true });
         return;
       }
       if (next === 'builder') {
-        const st = builderState(window.location.hash);
+        const st = builderState(window.location);
         if (st && st.id) setEditing((cur) => (cur && cur.syllabusId === st.id ? cur : { syllabusId: st.id }));
       }
       setPage(next);
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onRoute);
+    window.addEventListener('hashchange', onRoute);
+    return () => {
+      window.removeEventListener('popstate', onRoute);
+      window.removeEventListener('hashchange', onRoute);
+    };
   }, []);
   // The academic year each screen shows (lib/academicYearScope.js): the data screens start on the current year, the work queues on every year the person may see.
   const yearScope = useAcademicYearScope(user);
@@ -364,7 +378,7 @@ export default function App() {
       seenNotifications.current = null; // the next person's existing notifications never chime
       setCommentCounts({});
       setPage('dashboard');
-      clearUrlHash();
+      clearUrlRoute();
       setEditing(null);
       setChatCode(null);
       setHistCode(null);

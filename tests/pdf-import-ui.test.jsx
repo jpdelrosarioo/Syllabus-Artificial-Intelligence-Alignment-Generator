@@ -305,10 +305,11 @@ async function mountBuilder(t, props, fn) {
   try {
     await act(async () => root.render(<SyllabusBuilderV2 editing={{ syllabusId: 101 }} user={{ id: 26, role: 'faculty', firstName: 'JP', lastName: 'Test' }} notify={() => {}} setPage={() => {}} onSubmitted={() => {}} {...props} />));
     await fn({ host, button, content });
-  } finally { await act(async () => root.unmount()); host.remove(); window.history.replaceState(null, '', '#'); }
+  } finally { await act(async () => root.unmount()); host.remove(); window.history.replaceState(null, '', '/'); }
 }
+const currentPath = () => window.location.pathname + window.location.search;
 test('the builder reopened from the URL after a refresh shows the PDF import with the kept scan, without scanning again', async t => {
-  window.history.replaceState(null, '', '#builder?id=101&mode=upload&job=jabc12345678');
+  window.history.replaceState(null, '', '/builder?id=101&mode=upload&job=jabc12345678');
   let uploads = 0;
   const asked = [];
   t.mock.method(syllabi, 'importPdf', async () => { uploads++; });
@@ -321,30 +322,30 @@ test('the builder reopened from the URL after a refresh shows the PDF import wit
     assert.match(host.querySelector('.up-panel').textContent, /kept\.pdf/);
     assert.deepEqual(asked, ['jabc12345678']);
     assert.equal(uploads, 0);
-    assert.equal(window.location.hash, '#builder?id=101&mode=upload&job=jabc12345678', 'the URL stays on this import');
+    assert.equal(currentPath(), '/builder?id=101&mode=upload&job=jabc12345678', 'the URL stays on this import');
   });
 });
 test('the builder keeps its draft, the upload tab and the scan it starts in the URL, and drops the scan once applied', async t => {
-  window.history.replaceState(null, '', '#builder');
+  window.history.replaceState(null, '', '/builder');
   let resolve, job;
   t.mock.method(syllabi, 'importPdf', (id, file, options) => { job = options.job; return new Promise(done => { resolve = done; }); });
   t.mock.method(syllabi, 'saveContent', async () => ({}));
   await mountBuilder(t, {}, async ({ host, button }) => {
-    assert.equal(window.location.hash, '#builder?id=101');
+    assert.equal(currentPath(), '/builder?id=101');
     await act(async () => button('Upload a file instead').click());
-    assert.equal(window.location.hash, '#builder?id=101&mode=upload');
+    assert.equal(currentPath(), '/builder?id=101&mode=upload');
     const input = host.querySelector('input[type=file]');
     Object.defineProperty(input, 'files', { configurable: true, value: [new browser.File(['%PDF'], 'syllabus.pdf', { type: 'application/pdf' })] });
     await act(async () => input.dispatchEvent(new browser.Event('change', { bubbles: true })));
     assert.match(job, /^[A-Za-z0-9_-]{8,64}$/);
-    assert.equal(window.location.hash, '#builder?id=101&mode=upload&job=' + job, 'named before the scan ends, so a refresh during it can pick it up');
+    assert.equal(currentPath(), '/builder?id=101&mode=upload&job=' + job, 'named before the scan ends, so a refresh during it can pick it up');
     await act(async () => resolve({ fields: fullFields(), identityContext: identityContextFor(), text: 'Source', pages: [{ method: 'text' }] }));
     await act(async () => host.querySelector('.pdf-import-confirm input').click());
     await act(async () => button('Apply and submit directly').click());
-    assert.equal(window.location.hash, '#builder?id=101');
+    assert.equal(currentPath(), '/builder?id=101');
   });
 });
 test('a builder on another screen never writes its state into the URL', async t => {
-  window.history.replaceState(null, '', '#my-syllabi');
-  await mountBuilder(t, {}, async () => assert.equal(window.location.hash, '#my-syllabi'));
+  window.history.replaceState(null, '', '/my-syllabi');
+  await mountBuilder(t, {}, async () => assert.equal(currentPath(), '/my-syllabi'));
 });
