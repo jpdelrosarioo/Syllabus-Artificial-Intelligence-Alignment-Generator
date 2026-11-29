@@ -1,0 +1,70 @@
+import StableButton from './StableButton';
+import { tr } from "../i18n/index.js";
+import { t as translateUI } from "../i18n/index.js";
+import ReportDrawer from './ReportDrawer';
+import ComplianceCard from '../views/ComplianceCard';
+import { isLocked, provisionalOf, ringAngle, runState, stamp, tone } from '../lib/complianceView';
+
+// One syllabus's stored compliance check, in a dialog: who and what it is, the score ring, the six areas, then the shared
+// ComplianceCard (recommendations, blockers, findings). It only displays, and only reads: a syllabus is checked once, from the picker,
+// and after that its check is opened from the history. The page loads the run and polls while recommendations are still being written.
+//   syllabus  { courseCode, courseTitle, title, facultyName, programCode, programName }     run   the stored run (or null)
+//   error     a message to show      isLatest  false when the run is an earlier check opened from the history
+export default function ComplianceModal({ syllabus, run, isLatest = true, error = '', onClose, onOpenDraft, onApprove, approvalDisabled = true, approving = false, editing = false }) {
+  const actionBusy = approving || editing;
+  const state = runState(run);
+  const t = state === 'scored' ? tone(run.overall, run.passThreshold) : 'none';
+  const provisional = provisionalOf(run); // an unfinished check shows its score so far, labelled provisional, as the card does
+  const program = syllabus.programCode ? syllabus.programCode + (syllabus.programName ? ' · ' + syllabus.programName : '') : (syllabus.programName || 'No program');
+  const title = syllabus.courseTitle || syllabus.title;
+  const locked = isLocked(syllabus);
+  const when = run ? stamp(run.createdAt) : '';
+  return (
+    <ReportDrawer
+      title={syllabus.courseCode + (title ? ' — ' + title : '')}
+      subtitle={<>
+        <small>{(syllabus.facultyName || tr('Unknown faculty')) + ' · ' + program}</small>
+        {when && <small className="cm-when">{translateUI("ui.checked_aca936") + when + (run && run.versionLabel ? ' · ' + tr('Version') + ' ' + run.versionLabel : '')}</small>}
+      </>}
+      onClose={onClose}
+      closeDisabled={actionBusy}
+      busy={actionBusy}
+      panelClass="cm-modal"
+      footer={(close) => <>
+      {onOpenDraft && <StableButton type="button" className="btn outline" disabled={actionBusy} onClick={onOpenDraft}>{translateUI('publication.editDraft')}</StableButton>}
+      {onApprove && <StableButton type="button" className="btn primary" disabled={approvalDisabled || actionBusy} onClick={onApprove}>{translateUI(approving ? 'publication.approving' : 'publication.approve')}</StableButton>}
+      <StableButton type="button" className="btn outline" disabled={actionBusy} onClick={close}>{translateUI("ui.close_bbfa77")}</StableButton>
+      </>}
+    >
+      <div className="cm-body">
+          {error && <div className="info-banner warning" role="alert">{tr(error)}</div>}
+          {!isLatest && <div className="info-banner cm-earlier">{translateUI("ui.this_is_an_earlier_check_newer_results_are_in_the_history_32d14b")}</div>}
+          {isLatest && locked && <div className="info-banner cm-earlier">{translateUI("ui.this_syllabus_is_approved_so_this_check_is_final_6d57e9")}</div>}
+
+          <div className="cm-score">
+            {state === 'scored'
+              ? <div className={'big-ring cm-ring ' + t} style={{ '--p': ringAngle(run.overall) }} role="img" aria-label={translateUI("ui.compliance_score_7a084d") + run.overall + translateUI("ui.percent_c72154") + tr(run.band)}><div><strong>{run.overall}%</strong><small>{tr(run.band)}</small></div></div>
+              : provisional
+              ? <div className="big-ring cm-ring provisional" style={{ '--p': ringAngle(provisional.score) }} role="img" aria-label={translateUI('hybrid.provisionalAria', { score: provisional.score })}><div><strong>{provisional.score}%</strong><small>{translateUI('hybrid.provisional')}</small></div></div>
+              : <div className="big-ring cm-ring none" role="img" aria-label={translateUI("ui.no_score_yet_3662ab")}><div><strong>—</strong><small>{state === 'incomplete' ? translateUI('hybrid.incomplete') : state === 'insufficient' ? translateUI("ui.not_enough_content_1c0e67") : translateUI("ui.not_checked_22705e")}</small></div></div>}
+            {run && (
+              <div className="cm-areas">
+                {run.areas.map((a) => {
+                  const at = a.score === null ? 'none' : tone(a.score, run.passThreshold);
+                  return (
+                    <div className={'cm-area ' + at} key={a.key}>
+                      <span>{tr(a.name)}</span>
+                      <b>{a.score === null ? '—' : a.score + '%'}</b>
+                      <div className="bar thin" role="img" aria-label={tr(a.name) + ' ' + (a.score === null ? tr('not scored') : a.score + ' ' + tr('percent'))}><i style={{ width: (a.score === null ? 0 : a.score) + '%' }} /></div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <ComplianceCard run={run} showFindings modalSections />
+      </div>
+    </ReportDrawer>
+  );
+}

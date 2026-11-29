@@ -1,0 +1,2216 @@
+{
+  "summary": {
+    "label": "LOCAL E2E (staging-like topology: https frontend, TLS proxy, NODE_ENV=staging server, isolated scratch database, the new AI Checker on an offline stand-in for the Anthropic API). Not a staging E2E; no live Claude request.",
+    "browser": "Microsoft Edge (Chromium) via playwright-core",
+    "node": "v26.12.1",
+    "finishedAt": "2026-11-24T16:58:25.104Z",
+    "scenarios": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0
+    },
+    "checks": {
+      "total": 457,
+      "passed": 457,
+      "knownDefects": 0
+    },
+    "providerRequests": 178,
+    "blockedNetwork": 0
+  },
+  "results": [
+    {
+      "id": "E01",
+      "title": "Authentication in a real browser: failed login, successful login, session cookie flags, logout",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "a wrong password shows the error message and stays on the login form"
+        },
+        {
+          "ok": true,
+          "message": "the failed login was answered 401 by the API"
+        },
+        {
+          "ok": true,
+          "message": "an unregistered account gets the same message as a wrong password (the reply does not say which emails are registered)"
+        },
+        {
+          "ok": true,
+          "message": "the faculty dashboard renders with the signed-in name"
+        },
+        {
+          "ok": true,
+          "message": "connect.sid is HttpOnly, Secure and SameSite=Lax over https (httpOnly=true secure=true sameSite=Lax)"
+        },
+        {
+          "ok": true,
+          "message": "no remember-me cookie unless it was requested"
+        },
+        {
+          "ok": true,
+          "message": "the session authenticates API calls made with credentials from the https frontend origin"
+        },
+        {
+          "ok": true,
+          "message": "CORS answers the configured frontend origin only, with credentials ({\"origin\":\"https://localhost:3658\",\"credentials\":\"true\",\"vary\":\"Origin\"})"
+        },
+        {
+          "ok": true,
+          "message": "after logging out the API refuses the old session (401)"
+        },
+        {
+          "ok": true,
+          "message": "the login form is shown again after logout"
+        },
+        {
+          "ok": true,
+          "message": "E01: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E01: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E01: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E01: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E01-faculty-dashboard-1440.png"
+      ],
+      "failed": false,
+      "ms": 8236
+    },
+    {
+      "id": "E02",
+      "title": "Faculty creates a syllabus: Step 1 through the real form (validation, selects, units), Steps 2–6 supplied through the real API, save and reload",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "a new faculty account starts with no syllabi"
+        },
+        {
+          "ok": true,
+          "message": "a new draft starts with 0 of 7 steps complete"
+        },
+        {
+          "ok": true,
+          "message": "the form lists what is still missing before Step 1 can be completed (form validation)"
+        },
+        {
+          "ok": true,
+          "message": "faculty cannot edit the year level or pre-requisite"
+        },
+        {
+          "ok": true,
+          "message": "the administrator's year level and pre-requisite are filled in"
+        },
+        {
+          "ok": true,
+          "message": "Step 1 shows as complete once the required fields are filled"
+        },
+        {
+          "ok": true,
+          "message": "the missing-field list disappears when Step 1 is complete"
+        },
+        {
+          "ok": true,
+          "message": "the draft exists in the database (id 1)"
+        },
+        {
+          "ok": true,
+          "message": "Steps 2–6 saved through PUT /syllabi/:id/content (HTTP 200 )"
+        },
+        {
+          "ok": true,
+          "message": "after a full page reload the draft is listed in My Syllabi"
+        },
+        {
+          "ok": true,
+          "message": "reopening the draft shows 7 of 7 steps complete (save and reload persistence)"
+        },
+        {
+          "ok": true,
+          "message": "the Step 1 choices were persisted"
+        },
+        {
+          "ok": true,
+          "message": "the review preview renders the outcomes with the four CLO classifications and the learning plan"
+        },
+        {
+          "ok": true,
+          "message": "E02: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E02: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E02: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E02: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "Steps 2–6 were supplied through the real API (not typed into the form) to keep the run bounded; Step 1 and the review step were driven through the UI."
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E02-builder-review-1440.png"
+      ],
+      "failed": false,
+      "ms": 18337
+    },
+    {
+      "id": "E03",
+      "title": "Faculty runs the new AI Checker on the draft: official score with the AI points, all seven VPAA relationships evaluated, the scripted gap and its verified draft",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the official score is shown against the 79% pass line"
+        },
+        {
+          "ok": true,
+          "message": "the official score is the no-AI base score minus the scripted gap's 1 point, and the page shows it (99 = 100 - 1)"
+        },
+        {
+          "ok": true,
+          "message": "the AI part was made by the new AI Checker on the approved provider and model (re-planned · anthropic · claude-sonnet-5-5 · replan-prompt-6)"
+        },
+        {
+          "ok": true,
+          "message": "the report has no old-checker part (no Policy V2, no whole-syllabus or coordinated plan)"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship Content-course is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship Content-ILO is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship ILO-CLO is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship Content-activity is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship ILO-activity is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship Content-assessment is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "VPAA relationship Activity-assessment is evaluated by the new checker"
+        },
+        {
+          "ok": true,
+          "message": "all seven VPAA relationships were evaluated, so the page shows no incomplete-coverage warning"
+        },
+        {
+          "ok": true,
+          "message": "the scripted gap is shown with its relationship, verdict, points and explanation"
+        },
+        {
+          "ok": true,
+          "message": "the repair plan offers a verified draft for the Week 2 activities (VERIFIED plan[1].activities)"
+        },
+        {
+          "ok": true,
+          "message": "the draft offers Accept, Check & improve and Reject; nothing is applied automatically"
+        },
+        {
+          "ok": true,
+          "message": "the provider was reached only through the offline stand-in, and every request was counted by the check's spend cap (23 request(s), cap counted 23 of 80)"
+        },
+        {
+          "ok": true,
+          "message": "no request to any other host was attempted by the server"
+        },
+        {
+          "ok": true,
+          "message": "E03: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E03: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E03: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E03: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E03-faculty-checker-1440.png"
+      ],
+      "failed": false,
+      "ms": 6380
+    },
+    {
+      "id": "E04",
+      "title": "Faculty submits through the UI; the syllabus locks; another faculty member and signed-out callers cannot reach it",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "My Syllabi shows the syllabus as Submitted"
+        },
+        {
+          "ok": true,
+          "message": "the page explains that the submitted syllabus is locked"
+        },
+        {
+          "ok": true,
+          "message": "the submit call was answered 200"
+        },
+        {
+          "ok": true,
+          "message": "a locked syllabus refuses edits from its own owner (HTTP 409)"
+        },
+        {
+          "ok": true,
+          "message": "a faculty account is refused an administrator API (HTTP 403)"
+        },
+        {
+          "ok": true,
+          "message": "another faculty member cannot read the first member's syllabus (HTTP 404)"
+        },
+        {
+          "ok": true,
+          "message": "another faculty member cannot write to it (HTTP 404)"
+        },
+        {
+          "ok": true,
+          "message": "a recommendation action by a non-owner is not accepted (HTTP 404)"
+        },
+        {
+          "ok": true,
+          "message": "the other member's My Syllabi does not list it"
+        },
+        {
+          "ok": true,
+          "message": "signed-out callers get 401 from every protected API (401,401,401,401)"
+        }
+      ],
+      "notes": [],
+      "evidence": [],
+      "failed": false,
+      "ms": 10487
+    },
+    {
+      "id": "E05",
+      "title": "Administrator runs the official check: six weighted areas, the score with the AI points against 79, seven VPAA relationships evaluated, the finding read-only for the administrator and for content",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the administrator sees the administration menus"
+        },
+        {
+          "ok": true,
+          "message": "Review & Approval holds the submission back until the AI Checker has run"
+        },
+        {
+          "ok": true,
+          "message": "the official result meets the standard: the base score minus the scripted gap's point (99%)"
+        },
+        {
+          "ok": true,
+          "message": "area scored: Format Compliance"
+        },
+        {
+          "ok": true,
+          "message": "area scored: Content Completeness"
+        },
+        {
+          "ok": true,
+          "message": "area scored: CO–PO Alignment"
+        },
+        {
+          "ok": true,
+          "message": "area scored: Assessment Alignment"
+        },
+        {
+          "ok": true,
+          "message": "area scored: Contact Hours"
+        },
+        {
+          "ok": true,
+          "message": "area scored: Reference Currency"
+        },
+        {
+          "ok": true,
+          "message": "the saved report has all seven VPAA relationships evaluated"
+        },
+        {
+          "ok": true,
+          "message": "no incomplete-coverage warning when all seven relationships were evaluated"
+        },
+        {
+          "ok": true,
+          "message": "the administrator sees the new checker's finding and its verdict"
+        },
+        {
+          "ok": true,
+          "message": "the administrator can read the recommendation but not accept it (only the author can)"
+        },
+        {
+          "ok": true,
+          "message": "the official check ran through the shared hybrid service (POST ... 200: POST /api/auth/login 200, POST /api/syllabi/1/compliance/recheck 200)"
+        },
+        {
+          "ok": true,
+          "message": "an administrator cannot edit the faculty member's syllabus content (HTTP 403)"
+        },
+        {
+          "ok": true,
+          "message": "E05: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E05: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E05: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E05: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "administrator report text: "
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E05-admin-official-check-1440.png"
+      ],
+      "failed": false,
+      "ms": 8360
+    },
+    {
+      "id": "E06",
+      "title": "Administrator opens the checked submission in Review & Approval and returns it for revision with a note",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the checked submission now appears as pending"
+        },
+        {
+          "ok": true,
+          "message": "the reviewer sees the document with Clear my check and Return for revision"
+        },
+        {
+          "ok": true,
+          "message": "the three clearing stages are shown"
+        },
+        {
+          "ok": true,
+          "message": "the full syllabus is readable in the review document"
+        },
+        {
+          "ok": true,
+          "message": "the return was accepted by the API (POST /api/auth/login 200, PUT /api/syllabi/1 200)"
+        },
+        {
+          "ok": true,
+          "message": "the item leaves the pending list once returned"
+        },
+        {
+          "ok": true,
+          "message": "E06: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E06: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E06: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E06: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E06-review-document-1440.png"
+      ],
+      "failed": false,
+      "ms": 10323
+    },
+    {
+      "id": "E07",
+      "title": "Faculty, after the return: sees For Revision and the note, opens the official report, and reviews the recommendation",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "My Syllabi shows the returned syllabus as For Revision"
+        },
+        {
+          "ok": true,
+          "message": "the official report offers its recommendations section, with the one draft"
+        },
+        {
+          "ok": true,
+          "message": "the scripted gap's verified draft is offered to the author"
+        },
+        {
+          "ok": true,
+          "message": "E07: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E07: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E07: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E07: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "buttons on the faculty checker after the return: Analytics | Reports | Settings | 1 | TF Test Faculty Faculty | Log out | 2026–2027 | IT 204 — Computer Programming 2 | Edit Syllabus | Re-Check again | Accept | Check & improve | Reject | Submit new version to Admin"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E07-faculty-after-return-1440.png"
+      ],
+      "failed": false,
+      "ms": 7618
+    },
+    {
+      "id": "E08",
+      "title": "Recommendation actions in the real UI: Check & improve, Accept (the draft changes), Undo (it changes back), Reject",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "one correctable recommendation offers Check & improve"
+        },
+        {
+          "ok": true,
+          "message": "Check & improve completed without an error message"
+        },
+        {
+          "ok": true,
+          "message": "Check & improve verified the draft with the new checker: it fixes the gap and makes nothing worse"
+        },
+        {
+          "ok": true,
+          "message": "Accept wrote the recommended text into the saved draft"
+        },
+        {
+          "ok": true,
+          "message": "the accepted change was saved through the content API"
+        },
+        {
+          "ok": true,
+          "message": "an Undo control is offered for the applied recommendation"
+        },
+        {
+          "ok": true,
+          "message": "Undo restored the original saved text"
+        },
+        {
+          "ok": true,
+          "message": "Undo reports success on the page"
+        },
+        {
+          "ok": true,
+          "message": "E08: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E08: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E08: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E08: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "provider requests during Check & improve: 0",
+        "after Check & improve: AI Recommendation (1) Suggested alignment revision Step 3: Learning Plan · Learning plan (Row 2) Why this is suggested: fixes 1 Edit proposed text Checked against 4 related items: 1 improve and none get worse. It is safe to accept. Accept Check & improve Reject AI questions: 146 of 146 answered What did you change? (required) Write at least a sentence so the reviewer knows what to look at. Submit new version to Admin",
+        "recommendation card after Check & improve: Suggested alignment revision | Step 3: Learning Plan · Learning plan (Row 2) | Why this is suggested: fixes 1 | Edit proposed text |  | Checked against 4 related items: 1 improve and none get worse. It is safe to accept. |  | Accept | Check & improve | Reject || disabled: Accept=false, Check & improve=false, Reject=false",
+        "after Accept buttons: Settings | 1 | TF\nTest Faculty\nFaculty | Log out | 2026–2027 | IT 204 — Computer Programming 2 | Edit Syllabus | Re-Check again | Undo change | Submit new version to Admin",
+        "syllabus-check calls: POST /api/syllabus-check/runs/1/suggestions/RP%3Aactivities%3Ar2/refine 200 :: {\"status\":\"verified\",\"usedRewrite\":false,\"text\":\"- Scripted revision for faculty review: pairs solve guided problems on the week's topic\\n- Option: self-paced exercise or video walkthrough\",\"stats\":{\"checked\":4,\"improved\":1,\"worse\":0,\"same\":3,\"unverified\":0,\"points\":-1},\"blockers\":[],\"engine\":\"re-planned\",\"verificationToken\":\"<redacted>\"} || POST /api/syllabus-check/runs/1/decisions 201 :: {\"id\":1,\"action\":\"accept\",\"draft\":{\"path\":\"plan[1].activities\",\"replacement\":\"- Scripted revision for faculty review: pairs solve guided problems on the week's topic\\n- Option: self-paced exercise or video walkthrough\"}} || POST /api/syllabus-check/runs/1/decisions 201 :: {\"id\":2,\"action\":\"undo\",\"draft\":null}",
+        "failed responses: GET /api/auth/me 401 :: {\"error\":\"Not authenticated\"}"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E08-recommendation-actions-1440.png"
+      ],
+      "failed": false,
+      "ms": 19720
+    },
+    {
+      "id": "E09",
+      "title": "Faculty: Reject a recommendation, then Check & improve + Accept the next one, Re-Check, write what changed and submit the new version",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "a Re-Check offers the correctable recommendation again"
+        },
+        {
+          "ok": true,
+          "message": "Reject was recorded by the decisions API"
+        },
+        {
+          "ok": true,
+          "message": "Reject changed nothing in the saved draft"
+        },
+        {
+          "ok": true,
+          "message": "Check & improve then Accept changed the saved draft"
+        },
+        {
+          "ok": true,
+          "message": "the Re-Check after the correction still meets the standard (official score is not changed by the advisory result)"
+        },
+        {
+          "ok": true,
+          "message": "Submit new version stays disabled until the author says what changed"
+        },
+        {
+          "ok": true,
+          "message": "Submit new version is enabled once the change note is written"
+        },
+        {
+          "ok": true,
+          "message": "the corrected syllabus is Submitted again"
+        },
+        {
+          "ok": true,
+          "message": "a new version (v2) exists in the history"
+        },
+        {
+          "ok": true,
+          "message": "E09: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E09: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E09: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E09: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "recommendation cards after Reject + Re-Check: 1"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E09-resubmitted-1440.png"
+      ],
+      "failed": false,
+      "ms": 40129
+    },
+    {
+      "id": "E10",
+      "title": "Review chain through the UI: administrator re-checks and clears, Asst. VPAA and LIC Director clear, VPAA approves; approval gates are enforced",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the VPAA cannot decide on a version the AI Checker has not checked (HTTP 409)"
+        },
+        {
+          "ok": true,
+          "message": "the re-check of the corrected version meets the standard with no AI points left (100%)"
+        },
+        {
+          "ok": true,
+          "message": "the VPAA cannot approve while the three stages have not cleared (HTTP 409 {\"error\":\"The dean, the Asst. VPAA and the LIC Director must each clear this syllabus before it can be approved.\",\"code\")"
+        },
+        {
+          "ok": true,
+          "message": "a Dean (administrator) cannot approve: only the VPAA can (HTTP 403)"
+        },
+        {
+          "ok": true,
+          "message": "the Dean stage shows as cleared (Decision Comments Messages Dean Test Administrator Asst. VPAA Reviewing now LIC Director Waiting VPAA Waiting You cleared this version. It has moved on to the n)"
+        },
+        {
+          "ok": true,
+          "message": "asst stage cleared through the UI"
+        },
+        {
+          "ok": true,
+          "message": "lic stage cleared through the UI"
+        },
+        {
+          "ok": true,
+          "message": "once all three stages cleared, the VPAA is offered Approve"
+        },
+        {
+          "ok": true,
+          "message": "the approved item leaves the pending list"
+        },
+        {
+          "ok": true,
+          "message": "the faculty member sees the syllabus as Approved"
+        }
+      ],
+      "notes": [
+        "Dean confirm: Confirm",
+        "VPAA confirm button: Confirm",
+        "VPAA calls: POST /api/auth/login 200, PUT /api/syllabi/1 200"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E10-vpaa-approval-1440.png"
+      ],
+      "failed": false,
+      "ms": 47941
+    },
+    {
+      "id": "E11",
+      "title": "Repository and read-only behaviour after approval: faculty and administrator see it, nobody can edit it, a faculty account has no administrator surface",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the approved syllabus is listed in the faculty Repository"
+        },
+        {
+          "ok": true,
+          "message": "an approved syllabus is locked against edits by its own owner (HTTP 409)"
+        },
+        {
+          "ok": true,
+          "message": "an approved syllabus is not re-checked (HTTP 409)"
+        },
+        {
+          "ok": true,
+          "message": "a faculty account is not offered the administrator menus"
+        },
+        {
+          "ok": true,
+          "message": "administrator APIs answer 403 to a faculty account (403,403,403)"
+        },
+        {
+          "ok": true,
+          "message": "E11-faculty: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-faculty: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-faculty: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-faculty: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "the administrator sees the approved syllabus in the Repository"
+        },
+        {
+          "ok": true,
+          "message": "an administrator cannot rewrite faculty content in the repository (HTTP 403)"
+        },
+        {
+          "ok": true,
+          "message": "E11-admin: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-admin: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-admin: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E11-admin: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E11-faculty-repository-1440.png"
+      ],
+      "failed": false,
+      "ms": 6808
+    },
+    {
+      "id": "E12",
+      "title": "AI offline: provider outage, rejected credentials, rate limit and an invalid or unreadable answer never stop the deterministic checker or fake a verification",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "a second synthetic syllabus (IT 205) was saved (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "the ILOs are tagged to the CLOs the subject gave the syllabus (HTTP 200, [\"clo:c1\",\"clo:c2\",\"clo:c3\",\"clo:c4\"])"
+        },
+        {
+          "ok": true,
+          "message": "with the AI down on a first-ever check the page says Verification incomplete / no final AI score yet / AI alignment: not evaluated, and does not report a pass"
+        },
+        {
+          "ok": true,
+          "message": "no \"Meets the standard\" verdict is shown when the AI-scored part could not run"
+        },
+        {
+          "ok": true,
+          "message": "the advisory AI gate still lets the author submit (the AI never blocks or approves)"
+        },
+        {
+          "ok": true,
+          "message": "the page does not claim the AI evaluation succeeded"
+        },
+        {
+          "ok": true,
+          "message": "the incomplete seven-relationship coverage is stated explicitly (VPAA relationships checked: 0 of 7)"
+        },
+        {
+          "ok": true,
+          "message": "E12-ui: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E12-ui: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E12-ui: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E12-ui: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "ok: the check scores and all seven relationships are evaluated"
+        },
+        {
+          "ok": true,
+          "message": "an unchanged syllabus re-checked while the AI is down keeps its result from the stored answers and asks no judge question (scored, 99 vs 99, 0 judge request(s))"
+        },
+        {
+          "ok": true,
+          "message": "down: the check still answers (HTTP 200), the deterministic checker keeps working"
+        },
+        {
+          "ok": true,
+          "message": "down: it is reported incomplete (AI failed), with no score and no pass claimed (status incomplete, overall null, passed false)"
+        },
+        {
+          "ok": true,
+          "message": "down: the seven-relationship coverage is incomplete with a reason (missing_evidence, 1/7)"
+        },
+        {
+          "ok": true,
+          "message": "rate: the check still answers (HTTP 200), the deterministic checker keeps working"
+        },
+        {
+          "ok": true,
+          "message": "rate: it is reported incomplete (AI failed), with no score and no pass claimed (status incomplete, overall null, passed false)"
+        },
+        {
+          "ok": true,
+          "message": "rate: the seven-relationship coverage is incomplete with a reason (missing_evidence, 1/7)"
+        },
+        {
+          "ok": true,
+          "message": "invalid: the check still answers (HTTP 200), the deterministic checker keeps working"
+        },
+        {
+          "ok": true,
+          "message": "invalid: it is reported incomplete (AI failed), with no score and no pass claimed (status incomplete, overall null, passed false)"
+        },
+        {
+          "ok": true,
+          "message": "invalid: the seven-relationship coverage is incomplete with a reason (missing_evidence, 1/7)"
+        },
+        {
+          "ok": true,
+          "message": "garbage: the check still answers (HTTP 200), the deterministic checker keeps working"
+        },
+        {
+          "ok": true,
+          "message": "garbage: it is reported incomplete (AI failed), with no score and no pass claimed (status incomplete, overall null, passed false)"
+        },
+        {
+          "ok": true,
+          "message": "garbage: the seven-relationship coverage is incomplete with a reason (missing_evidence, 1/7)"
+        },
+        {
+          "ok": true,
+          "message": "auth: the check still answers (HTTP 200), the deterministic checker keeps working"
+        },
+        {
+          "ok": true,
+          "message": "auth: it is reported incomplete (AI failed), with no score and no pass claimed (status incomplete, overall null, passed false)"
+        },
+        {
+          "ok": true,
+          "message": "auth: the seven-relationship coverage is incomplete with a reason (missing_evidence, 1/7)"
+        }
+      ],
+      "notes": [
+        "page text with the AI down: n",
+        "page tail with the AI down: CITE Dashboard Syllabus Builder Checker Syllabus Generator Syllabi Repository Analytics Reports Settings SYLLABUS MANAGEMENT SYSTEM 2 TF Test Faculty Faculty Log out Syllabus Checker Check your syllabus against the institutional template before submitting. 2026–2027 Subject IT 205 — Data Structures and Algorithms (synthetic) Edit Syllabus Re-Check again — Verification incomplete The AI check is incomplete, so there is no final AI score yet. You can still submit. AI alignment: not evaluated VPAA relationships checked: 0 of 7 1 AI questions: 0 of 146 answered Submit to Admin",
+        "failure-mode outcomes: {\"ok\":{\"http\":200,\"overall\":99,\"passed\":true,\"status\":\"scored\",\"aiStatus\":\"ok\",\"evaluated\":7,\"complete\":true,\"reason\":null},\"down\":{\"http\":200,\"overall\":null,\"passed\":false,\"status\":\"incomplete\",\"aiStatus\":\"failed\",\"evaluated\":1,\"complete\":false,\"reason\":\"missing_evidence\"},\"rate\":{\"http\":200,\"overall\":null,\"passed\":false,\"status\":\"incomplete\",\"aiStatus\":\"failed\",\"evaluated\":1,\"complete\":false,\"reason\":\"missing_evidence\"},\"invalid\":{\"http\":200,\"overall\":null,\"passed\":false,\"status\":\"incomplete\",\"aiStatus\":\"failed\",\"evaluated\":1,\"complete\":false,\"reason\":\"missing_evidence\"},\"garbage\":{\"http\":200,\"overall\":null,\"passed\":false,\"status\":\"incomplete\",\"aiStatus\":\"failed\",\"evaluated\":1,\"complete\":false,\"reason\":\"missing_evidence\"},\"auth\":{\"http\":200,\"overall\":null,\"passed\":false,\"status\":\"incomplete\",\"aiStatus\":\"failed\",\"evaluated\":1,\"complete\":false,\"reason\":\"missing_evidence\"}}"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E12-ai-down-1440.png"
+      ],
+      "failed": false,
+      "ms": 9606
+    },
+    {
+      "id": "E13",
+      "title": "English / Filipino localization in the real UI: switch language, navigation and checker texts change, the choice survives a reload and is restored",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the interface starts in English"
+        },
+        {
+          "ok": true,
+          "message": "the navigation is shown in Filipino"
+        },
+        {
+          "ok": true,
+          "message": "the AI Checker and the new checker's report are shown in Filipino"
+        },
+        {
+          "ok": true,
+          "message": "no English report heading is left in the translated page"
+        },
+        {
+          "ok": true,
+          "message": "the language choice survives a full reload (saved on the account), on the same screen"
+        },
+        {
+          "ok": true,
+          "message": "switching back restores English"
+        },
+        {
+          "ok": true,
+          "message": "E13: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E13: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E13: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E13: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "AI Checker page in Filipino: CITE Pangkalahatang Tanaw Tagabuo ng Silabus Tagasuri Tagalikha ng Silabus Mga Silabus Imbakan Estadistika Mga Ulat Mga Setting SISTEMA NG PAMAMAHALA NG SILABUS 2 TF Test Faculty Guro Mag-sign out Tagasuri ng Silabus Suriin ang iyong silabus ayon sa template ng institusyon bago ipasa. 2026–2027 Asignatura IT 205 — Data Structures and Algorithms (synthetic) Baguhin ang Silabus Re-Check again — Hindi pa kumpleto ang beripikasyon Hindi pa kumpleto ang pagsusuri ng AI, kaya wala pang huling marka mula rito. Maaari ka pa ring magsumite. Pagkakatugma ayon sa AI: hindi pa nasusuri Mga ugnayang VPAA na nasuri: 1 sa 7 1 Mga tanong sa AI: 41 sa 146 ang nasagot Isumite sa Admin"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E13-filipino-checker-1440.png"
+      ],
+      "failed": false,
+      "ms": 13776
+    },
+    {
+      "id": "E14",
+      "title": "Responsive layouts at 375, 768, 1024 and 1440 px: no horizontal overflow, navigation reachable, key pages usable",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "phone 375px: Dashboard renders"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Dashboard has no horizontal page overflow (scrollWidth 375 <= 375)"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Syllabi renders"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Syllabi has no horizontal page overflow (scrollWidth 375 <= 375)"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Checker renders"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Checker has no horizontal page overflow (scrollWidth 375 <= 375)"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Repository renders"
+        },
+        {
+          "ok": true,
+          "message": "phone 375px: Repository has no horizontal page overflow (scrollWidth 375 <= 375)"
+        },
+        {
+          "ok": true,
+          "message": "E14-375: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-375: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-375: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-375: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Dashboard renders"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Dashboard has no horizontal page overflow (scrollWidth 768 <= 768)"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Syllabi renders"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Syllabi has no horizontal page overflow (scrollWidth 768 <= 768)"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Checker renders"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Checker has no horizontal page overflow (scrollWidth 768 <= 768)"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Repository renders"
+        },
+        {
+          "ok": true,
+          "message": "tablet 768px: Repository has no horizontal page overflow (scrollWidth 768 <= 768)"
+        },
+        {
+          "ok": true,
+          "message": "E14-768: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-768: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-768: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-768: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Dashboard renders"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Dashboard has no horizontal page overflow (scrollWidth 1024 <= 1024)"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Syllabi renders"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Syllabi has no horizontal page overflow (scrollWidth 1024 <= 1024)"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Checker renders"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Checker has no horizontal page overflow (scrollWidth 1024 <= 1024)"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Repository renders"
+        },
+        {
+          "ok": true,
+          "message": "laptop 1024px: Repository has no horizontal page overflow (scrollWidth 1024 <= 1024)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1024: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1024: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1024: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1024: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Dashboard renders"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Dashboard has no horizontal page overflow (scrollWidth 1440 <= 1440)"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Syllabi renders"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Syllabi has no horizontal page overflow (scrollWidth 1440 <= 1440)"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Checker renders"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Checker has no horizontal page overflow (scrollWidth 1440 <= 1440)"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Repository renders"
+        },
+        {
+          "ok": true,
+          "message": "desktop 1440px: Repository has no horizontal page overflow (scrollWidth 1440 <= 1440)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1440: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1440: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1440: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E14-1440: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E14-checker-375.png",
+        "docs/vpaa-conformance/e2e/E14-checker-768.png",
+        "docs/vpaa-conformance/e2e/E14-checker-1024.png",
+        "docs/vpaa-conformance/e2e/E14-checker-1440.png"
+      ],
+      "failed": false,
+      "ms": 30119
+    },
+    {
+      "id": "E15",
+      "title": "Stored answers and determinism: two fresh server processes check the same syllabus; the second asks no judge question and gets the identical official result",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "both fresh servers produced a scored run (scored, scored)"
+        },
+        {
+          "ok": true,
+          "message": "official score, band, six area scores, rule findings and AI deductions are identical in both processes (99 vs 99)"
+        },
+        {
+          "ok": true,
+          "message": "the passing threshold is 79 in both"
+        },
+        {
+          "ok": true,
+          "message": "the second process asked no judge question: every answer came from the stored answers (0 judge request(s); 1 request(s) in all)"
+        },
+        {
+          "ok": true,
+          "message": "the second report says every question was answered from the store ({\"questions\":146,\"reused\":146})"
+        }
+      ],
+      "notes": [
+        "first process: 19 provider request(s); second: 1 (the repair plan's rewrites are never stored, so they are asked again)"
+      ],
+      "evidence": [],
+      "failed": false,
+      "ms": 3345
+    },
+    {
+      "id": "E16",
+      "title": "No unintended network request: the guard blocks every non-loopback connection, and the whole run produced only requests the offline stand-in answered",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the offline guard refuses a request to a public host (BLOCKED:E2E offline guard: blocked non-loopback request to example.org)"
+        },
+        {
+          "ok": true,
+          "message": "every provider request of the run was a new-checker judge or rewrite request answered by the offline stand-in (167 requests)"
+        },
+        {
+          "ok": true,
+          "message": "the server attempted no request to any other host during the whole run"
+        }
+      ],
+      "notes": [
+        "provider request modes: {\"ok\":49,\"down\":38,\"rate\":16,\"invalid\":16,\"garbage\":32,\"auth\":16}; kinds: {\"judge\":160,\"rewrite\":7}"
+      ],
+      "evidence": [],
+      "failed": false,
+      "ms": 134
+    },
+    {
+      "id": "E17",
+      "title": "Post-deployment smoke test (scripts/smoke-test.cjs) passes against the https staging-like stack",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the smoke test exits 0 (no failing check)"
+        }
+      ],
+      "notes": [
+        "[PASS] the API is reached over https : localhost:3657 || [PASS] GET /api/health is 200 with the database reachable : HTTP 200 || [PASS] the health response reveals nothing but status and database || [PASS] an unauthenticated request is refused (401) : HTTP 401 || [PASS] CORS answers the configured frontend origin with credentials || [PASS] a foreign origin gets no CORS permission || [PASS] the allowed origin is never a wildcard || [PASS] a state-changing request from a foreign origin is refused (403 origin_not_allowed) : HTTP 403 || [PASS] a protected API is closed without a session (401) : HTTP 401 || [PASS] no session cookie is issued to an anonymous visitor ||  || SMOKE TEST PASSED: every check passed. || This test is read-only: it used no account and sent no model request."
+      ],
+      "evidence": [],
+      "failed": false,
+      "ms": 333
+    },
+    {
+      "id": "E18",
+      "title": "Admin sets a subject's academic year, semester, year level and pre-requisite; faculty picks it, the values fill in and cannot be changed",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the separate Academic years card is gone"
+        },
+        {
+          "ok": true,
+          "message": "the subject's academic year is a fixed line showing the current year, 2026–2027 (not a dropdown)"
+        },
+        {
+          "ok": true,
+          "message": "there is no academic year dropdown, so no year can be picked or invented inside the form"
+        },
+        {
+          "ok": true,
+          "message": "Add subject stays disabled until the curriculum year, semester and year level are chosen"
+        },
+        {
+          "ok": true,
+          "message": "the year level dropdown offers Year 1 to Year 4 (Year 1,Year 2,Year 3,Year 4)"
+        },
+        {
+          "ok": true,
+          "message": "Add subject is enabled once they are filled"
+        },
+        {
+          "ok": true,
+          "message": "the subjects table shows the new subject with its term (in the current year) and pre-requisite"
+        },
+        {
+          "ok": true,
+          "message": "the administrator's academic year list counts the programs and subjects of the year ({\"label\":\"2026–2027\",\"startYear\":2026,\"isCurrent\":true,\"programs\":1,\"subjects\":3})"
+        },
+        {
+          "ok": true,
+          "message": "the subject was assigned to the faculty member (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "E18-admin: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-admin: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-admin: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-admin: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "choosing the subject filled the pre-requisite automatically"
+        },
+        {
+          "ok": true,
+          "message": "choosing the subject filled the year level automatically"
+        },
+        {
+          "ok": true,
+          "message": "the syllabus's own academic year (the current one, 2026–2027) and the subject's semester are shown"
+        },
+        {
+          "ok": true,
+          "message": "the pre-requisite and year level cannot be edited by faculty"
+        },
+        {
+          "ok": true,
+          "message": "the page says the administrator set them"
+        },
+        {
+          "ok": true,
+          "message": "a forged save is accepted (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "the server stored the administrator's values, not the forged ones (IT 204 - Computer Programming 2 | 3 | 1999–2000 | 2nd Semester)"
+        },
+        {
+          "ok": true,
+          "message": "E18-faculty: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-faculty: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-faculty: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E18-faculty: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E18-admin-subject-term-1440.png",
+        "docs/vpaa-conformance/e2e/E18-faculty-locked-1440.png"
+      ],
+      "failed": false,
+      "ms": 18083
+    },
+    {
+      "id": "E19",
+      "title": "Subjects table filters: program, semester and year level combine, hide subjects without a term, and clear",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the unfiltered table lists every subject (3)"
+        },
+        {
+          "ok": true,
+          "message": "the subject count is shown"
+        },
+        {
+          "ok": true,
+          "message": "there is no academic year filter in the table (the page shows one year's catalog, chosen with the control in the header)"
+        },
+        {
+          "ok": true,
+          "message": "there is exactly one Semester filter on the page (1)"
+        },
+        {
+          "ok": true,
+          "message": "semester + year level together find IT 306"
+        },
+        {
+          "ok": true,
+          "message": "a different semester hides it and the table says nothing matches"
+        },
+        {
+          "ok": true,
+          "message": "Clear filters brings every subject back"
+        },
+        {
+          "ok": true,
+          "message": "subjects without a term (and those of other levels) are hidden by a term filter"
+        },
+        {
+          "ok": true,
+          "message": "the program filter still works alongside the others"
+        },
+        {
+          "ok": true,
+          "message": "E19: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E19: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E19: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E19: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "at 375 px the filters wrap and the page has no horizontal overflow (scrollWidth 375 <= 375)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E19-subject-filters-1440.png",
+        "docs/vpaa-conformance/e2e/E19-subject-filters-375.png"
+      ],
+      "failed": false,
+      "ms": 11115
+    },
+    {
+      "id": "E20",
+      "title": "Academic year scope: a new current year starts empty, last year stays stored and filterable, faculty see only the previous and current year, the admin sees all and always sees the current one",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the top bar no longer carries a separate current-year chip (the academic year dropdowns say which year is current)"
+        },
+        {
+          "ok": true,
+          "message": "the current academic year is 2026–2027"
+        },
+        {
+          "ok": true,
+          "message": "the administrator sees every academic year"
+        },
+        {
+          "ok": true,
+          "message": "a faculty member sees only the previous and the current year (2025–2026, 2026–2027)"
+        },
+        {
+          "ok": true,
+          "message": "a faculty member may not ask for a year that is not previous or current"
+        },
+        {
+          "ok": true,
+          "message": "in the current year the faculty member has syllabi, each stamped 2026–2027 (2)"
+        },
+        {
+          "ok": true,
+          "message": "Program & Subjects has one academic year control and no Current academic year card; closed, it shows the year alone"
+        },
+        {
+          "ok": true,
+          "message": "the open list tags 2026–2027 as current"
+        },
+        {
+          "ok": true,
+          "message": "Make current is not offered while the current year is shown"
+        },
+        {
+          "ok": true,
+          "message": "adding a year that exists is refused with the message inside the popover"
+        },
+        {
+          "ok": true,
+          "message": "the page header does not change height while the add-year popover is open (72 px before, 72 px after)"
+        },
+        {
+          "ok": true,
+          "message": "+ Add subject stays in the header row"
+        },
+        {
+          "ok": true,
+          "message": "+ Add year added 2028–2029"
+        },
+        {
+          "ok": true,
+          "message": "the change is explained and confirmed first"
+        },
+        {
+          "ok": true,
+          "message": "the academic year dropdown now shows 2027–2028, and its open list tags it as current"
+        },
+        {
+          "ok": true,
+          "message": "Make current is gone once the current year is shown"
+        },
+        {
+          "ok": true,
+          "message": "exactly one year is current"
+        },
+        {
+          "ok": true,
+          "message": "the faculty member now sees 2026–2027 (previous) and 2027–2028 (current), no longer 2025–2026"
+        },
+        {
+          "ok": true,
+          "message": "the new academic year starts with no syllabi for the faculty member"
+        },
+        {
+          "ok": true,
+          "message": "last year's syllabi are still stored and found by choosing 2026–2027"
+        },
+        {
+          "ok": true,
+          "message": "the year before the previous one is closed to the faculty member"
+        },
+        {
+          "ok": true,
+          "message": "the compliance list (AI Checker, Dashboard, Analytics) also starts empty"
+        },
+        {
+          "ok": true,
+          "message": "and still has last year's checks under 2026–2027"
+        },
+        {
+          "ok": true,
+          "message": "My Syllabi is empty in the new year"
+        },
+        {
+          "ok": true,
+          "message": "the closed year filter shows the year alone and is not clipped (\"2027–2028\", {\"clipped\":false,\"scroll\":93,\"client\":93,\"trigger\":140})"
+        },
+        {
+          "ok": true,
+          "message": "the open list tags the current year for faculty"
+        },
+        {
+          "ok": true,
+          "message": "choosing 2026–2027 in the year filter brings last year's syllabus back"
+        },
+        {
+          "ok": true,
+          "message": "the faculty member can start a new syllabus on IT 204 in 2027–2028 (HTTP 200 {\"savedAt\":\"2026-11-24T16:56:12.227Z\",\"bytes\":731,\"clos\":[{\"id\":\"c1\",\"title\":\"Outcome 1\",\"level\":\"Introductory\",\"stateme)"
+        },
+        {
+          "ok": true,
+          "message": "the new syllabus is stamped with the current year"
+        },
+        {
+          "ok": true,
+          "message": "Step 1 can read the syllabus year"
+        },
+        {
+          "ok": true,
+          "message": "the administrator may open any year"
+        },
+        {
+          "ok": true,
+          "message": "the VPAA, like everyone but the administrator, starts on the current year"
+        },
+        {
+          "ok": true,
+          "message": "the work queues ask for all visible years, so last year's submissions are still there"
+        },
+        {
+          "ok": true,
+          "message": "the VPAA may not open a year older than the previous one"
+        },
+        {
+          "ok": true,
+          "message": "Review & Approval starts on the current year, its open list tags it as current and still offers the previous year"
+        },
+        {
+          "ok": true,
+          "message": "E20-vpaa: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-vpaa: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-vpaa: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-vpaa: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "E20-admin: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-admin: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-admin: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E20-admin: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E20-admin-add-year-popover-1440.png",
+        "docs/vpaa-conformance/e2e/E20-admin-change-current-year-1440.png",
+        "docs/vpaa-conformance/e2e/E20-faculty-previous-year-1440.png"
+      ],
+      "failed": false,
+      "ms": 21886
+    },
+    {
+      "id": "E21",
+      "title": "A new academic year's catalog starts empty even for the administrator; Copy from last year fills it on request; the earlier year is view only; a program code can be created again in another year",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the current academic year is 2027–2028"
+        },
+        {
+          "ok": true,
+          "message": "2026–2027 still has its catalog (1 programs, 3 subjects)"
+        },
+        {
+          "ok": true,
+          "message": "the administrator's year list counts 2026–2027 and shows 2027–2028 with no programs"
+        },
+        {
+          "ok": true,
+          "message": "2027–2028 starts with no programs and no subjects, even for the administrator"
+        },
+        {
+          "ok": true,
+          "message": "Program & Subjects lists nothing and says so for 2027–2028"
+        },
+        {
+          "ok": true,
+          "message": "the optional \"Copy from 2026–2027\" button is offered"
+        },
+        {
+          "ok": true,
+          "message": "the Dashboard cards read 0 programs and 0 subjects"
+        },
+        {
+          "ok": true,
+          "message": "the copy is explained and confirmed first"
+        },
+        {
+          "ok": true,
+          "message": "2027–2028 now has the same number of programs and subjects as 2026–2027 (1, 3)"
+        },
+        {
+          "ok": true,
+          "message": "they are new records, not the old ones"
+        },
+        {
+          "ok": true,
+          "message": "the button is gone and the table lists the copied subjects"
+        },
+        {
+          "ok": true,
+          "message": "copying again is refused: only an empty academic year can be filled"
+        },
+        {
+          "ok": true,
+          "message": "the copy keeps the CLOs and term of IT 204, belongs to the new year, and to its own copy of the program"
+        },
+        {
+          "ok": true,
+          "message": "a subject renamed in 2027–2028 keeps its old title in 2026–2027"
+        },
+        {
+          "ok": true,
+          "message": "changing a subject of 2026–2027 is refused by the server (HTTP 403)"
+        },
+        {
+          "ok": true,
+          "message": "deleting a subject of 2026–2027 is refused too"
+        },
+        {
+          "ok": true,
+          "message": "so is changing a program's outcomes of 2026–2027"
+        },
+        {
+          "ok": true,
+          "message": "choosing 2026–2027 shows its catalog with a \"past academic year\" notice"
+        },
+        {
+          "ok": true,
+          "message": "Add subject is disabled for the past year"
+        },
+        {
+          "ok": true,
+          "message": "2028–2029 is made current"
+        },
+        {
+          "ok": true,
+          "message": "2028–2029 starts empty as well"
+        },
+        {
+          "ok": true,
+          "message": "BSIT can be created again in 2028–2029, although BSIT exists in the earlier years (HTTP 200 {\"id\":16,\"code\":\"IT 900\",\"title\":\"Fresh start (synthetic)\",\"program\":{\"id\":3,\"code\":\"BSIT\",\"name\":\"Bachelor of Science i)"
+        },
+        {
+          "ok": true,
+          "message": "each year has its own BSIT record (1, 2, 3) and 2028–2029 has only the new one"
+        },
+        {
+          "ok": true,
+          "message": "2026–2027 is unchanged by all of this"
+        },
+        {
+          "ok": true,
+          "message": "E21: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E21: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E21: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E21: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E21-admin-empty-new-year-1440.png",
+        "docs/vpaa-conformance/e2e/E21-admin-copied-catalog-1440.png",
+        "docs/vpaa-conformance/e2e/E21-admin-past-year-view-only-1440.png"
+      ],
+      "failed": false,
+      "ms": 14098
+    },
+    {
+      "id": "E22",
+      "title": "A new program is flagged until the administrator sets its EGAs and Program Outcomes in the app; a past year is read-only; the school vision and mission are saved from the Add subject form, which replaced the separate card",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the program created in 2028–2029 has no EGAs and no outcomes ({\"id\":3,\"code\":\"BSIT\",\"name\":\"Bachelor of Science in Information Technology\",\"outcomeCount\":0,\"egaCount\":0,\"unlinkedPoCount\":0,\"inheritedFrom\":null})"
+        },
+        {
+          "ok": true,
+          "message": "the program shows a \"Set up EGAs and POs\" badge and the page lists it in a banner"
+        },
+        {
+          "ok": true,
+          "message": "an outcome cannot be added before an EGA is added"
+        },
+        {
+          "ok": true,
+          "message": "the EGA is saved for this program only (1 EGA, 0 outcomes)"
+        },
+        {
+          "ok": true,
+          "message": "with an EGA but no outcome the program still needs setup"
+        },
+        {
+          "ok": true,
+          "message": "the outcome is saved and mapped to EGA 1"
+        },
+        {
+          "ok": true,
+          "message": "the badge and the banner are gone once the program has both"
+        },
+        {
+          "ok": true,
+          "message": "the program list now counts 1 EGA and 1 outcome"
+        },
+        {
+          "ok": true,
+          "message": "a save from an out-of-date screen is refused (409)"
+        },
+        {
+          "ok": true,
+          "message": "2027–2028 shows its EGAs and outcomes read-only (no Save)"
+        },
+        {
+          "ok": true,
+          "message": "the server refuses to change the outcomes of 2027–2028"
+        },
+        {
+          "ok": true,
+          "message": "there is no separate School vision and mission card on the page"
+        },
+        {
+          "ok": true,
+          "message": "the Add program form shows the saved school vision and mission as soon as it opens, before any program code is typed"
+        },
+        {
+          "ok": true,
+          "message": "Save vision and mission saves it on its own and keeps the school EGA list (4 EGAs)"
+        },
+        {
+          "ok": true,
+          "message": "no subject was created by saving it"
+        },
+        {
+          "ok": true,
+          "message": "the Save button is disabled again once there is nothing new to save"
+        },
+        {
+          "ok": true,
+          "message": "E22: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E22: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E22: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E22: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E22-admin-needs-setup-1440.png",
+        "docs/vpaa-conformance/e2e/E22-admin-outcomes-editor-1440.png",
+        "docs/vpaa-conformance/e2e/E22-admin-past-year-outcomes-1440.png"
+      ],
+      "failed": false,
+      "ms": 18514
+    },
+    {
+      "id": "E23",
+      "title": "Add subject with a new program: the administrator types its EGAs, Program Outcomes and the school vision; faculty get them for that program and subject; a later change reaches existing subjects only through Apply to subjects",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the Add program form shows the EGA and Program Outcome part"
+        },
+        {
+          "ok": true,
+          "message": "the program was created with its EGA and its Program Outcome ({\"id\":4,\"code\":\"BSEE\",\"name\":\"BS Electrical Engineering (synthetic)\",\"outcomeCount\":1,\"egaCount\":1,\"unlinkedPoCount\":0,\"inheritedFrom\":null})"
+        },
+        {
+          "ok": true,
+          "message": "the subject list no longer reports the EGAs, POs or vision as missing ([\"the learning outcomes of EE 101\"])"
+        },
+        {
+          "ok": true,
+          "message": "the school vision typed in the form was saved"
+        },
+        {
+          "ok": true,
+          "message": "the subject was assigned to the faculty member (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "what faculty get for this program and subject is exactly the program EGAs and POs and the school vision"
+        },
+        {
+          "ok": true,
+          "message": "the faculty member started a syllabus on it (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "Step 1 shows the syllabus academic year (2028–2029) read-only"
+        },
+        {
+          "ok": true,
+          "message": "Step 1 shows the administrator's year level, pre-requisite and semester"
+        },
+        {
+          "ok": true,
+          "message": "faculty cannot edit the year level, pre-requisite or semester"
+        },
+        {
+          "ok": true,
+          "message": "Step 1 is on the BSEE program"
+        },
+        {
+          "ok": true,
+          "message": "Step 2 shows the EGA statement the administrator typed ([{\"cd\":\"EGA 1\",\"rt\":\"Engineering practice (synthetic)\"},{\"cd\":\"PO 1\",\"rt\":\"Apply engineering knowledge to analyse circuits (synthetic). [EGA 1]\"}])"
+        },
+        {
+          "ok": true,
+          "message": "Step 2 shows the Program Outcome statement"
+        },
+        {
+          "ok": true,
+          "message": "Step 2 shows only BSEE's outcomes (1 EGA, 1 PO), not another program's"
+        },
+        {
+          "ok": true,
+          "message": "the vision, mission, EGAs and POs have no editable field for faculty"
+        },
+        {
+          "ok": true,
+          "message": "a forged save (HTTP 200) keeps the administrator's vision, EGAs and POs"
+        },
+        {
+          "ok": true,
+          "message": "faculty are refused the administrator's outcome routes (403,403,403)"
+        },
+        {
+          "ok": true,
+          "message": "and the vision"
+        },
+        {
+          "ok": true,
+          "message": "the new program has version 1 in force for 2028–2029, and the panel shows it"
+        },
+        {
+          "ok": true,
+          "message": "the panel asks for no approval or document, and a saved version has no edit control"
+        },
+        {
+          "ok": true,
+          "message": "the existing subject keeps its own copy after the program is edited"
+        },
+        {
+          "ok": true,
+          "message": "Saving the outcomes put version 2 in force and kept version 1"
+        },
+        {
+          "ok": true,
+          "message": "the change log says who saved it, the previous version and the new one"
+        },
+        {
+          "ok": true,
+          "message": "the panel shows the new version and the change log without reopening the dialog"
+        },
+        {
+          "ok": true,
+          "message": "Apply to subjects gives the existing subject the revised outcome"
+        },
+        {
+          "ok": true,
+          "message": "E23-admin: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-admin: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-admin: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-admin: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "E23-faculty: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-faculty: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-faculty: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E23-faculty: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E23-admin-add-program-outcomes-1440.png",
+        "docs/vpaa-conformance/e2e/E23-faculty-step2-1440.png",
+        "docs/vpaa-conformance/e2e/E23-admin-apply-to-subjects-1440.png"
+      ],
+      "failed": false,
+      "ms": 27523
+    },
+    {
+      "id": "E24",
+      "title": "Every closed academic-year filter shows the year alone and its open list tags the current year, for the administrator and for faculty",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "admin Dashboard: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Dashboard: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "admin Syllabi: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Syllabi: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "admin Repository: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Repository: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "admin Compliance: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Compliance: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "admin Analytics: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Analytics: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "admin Reports: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "admin Reports: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "faculty Dashboard: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "faculty Dashboard: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "faculty Syllabi: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "faculty Syllabi: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "faculty Repository: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "faculty Repository: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "faculty Analytics: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "faculty Analytics: the open list tags 2028–2029 as current"
+        },
+        {
+          "ok": true,
+          "message": "faculty Reports: the closed filter reads only the year (\"2028–2029\")"
+        },
+        {
+          "ok": true,
+          "message": "faculty Reports: the open list tags 2028–2029 as current"
+        }
+      ],
+      "notes": [],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E24-admin-dashboard-year-filter-1440.png",
+        "docs/vpaa-conformance/e2e/E24-faculty-dashboard-year-filter-1440.png"
+      ],
+      "failed": false,
+      "ms": 46514
+    },
+    {
+      "id": "E25",
+      "title": "Review and adopt: a mapped syllabus keeps its Program Outcomes through opening, autosave and unrelated edits; the checker waits; the author adopts them in Step 2; mappings and reports stay",
+      "status": "PASS",
+      "checks": [
+        {
+          "ok": true,
+          "message": "the administrator added a program with two POs (HTTP 201)"
+        },
+        {
+          "ok": true,
+          "message": "and a subject (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "assigned to the faculty member"
+        },
+        {
+          "ok": true,
+          "message": "the faculty member mapped four CLOs to the two POs (HTTP 200 )"
+        },
+        {
+          "ok": true,
+          "message": "the first check ran (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "the administrator saved the updated PO"
+        },
+        {
+          "ok": true,
+          "message": "Apply to Subjects updated the subject ({\"masters\":true,\"subjects\":1,\"updated\":1,\"unchanged\":0,\"skipped\":[]})"
+        },
+        {
+          "ok": true,
+          "message": "Step 2 tells the author the Program Outcomes were updated"
+        },
+        {
+          "ok": true,
+          "message": "Step 2 still shows the stored statement"
+        },
+        {
+          "ok": true,
+          "message": "opening the syllabus did not adopt the update"
+        },
+        {
+          "ok": true,
+          "message": "an autosave of Step 1 kept the stored statement"
+        },
+        {
+          "ok": true,
+          "message": "saving only the References section kept the stored statement"
+        },
+        {
+          "ok": true,
+          "message": "a forged save did not replace the stored statement"
+        },
+        {
+          "ok": true,
+          "message": "the checker waits for the review (HTTP 409 po_reference_review_required)"
+        },
+        {
+          "ok": true,
+          "message": "the review shows the affected PO, the existing and updated statements, and the mapped CLOs"
+        },
+        {
+          "ok": true,
+          "message": "the review shows the reference versions"
+        },
+        {
+          "ok": true,
+          "message": "adopting stays disabled until the author confirms"
+        },
+        {
+          "ok": true,
+          "message": "opening the review adopted nothing"
+        },
+        {
+          "ok": true,
+          "message": "the update was adopted when the author confirmed it"
+        },
+        {
+          "ok": true,
+          "message": "the CLO-PO mappings are unchanged"
+        },
+        {
+          "ok": true,
+          "message": "the notice is gone"
+        },
+        {
+          "ok": true,
+          "message": "the next check runs on the new version (HTTP 200)"
+        },
+        {
+          "ok": true,
+          "message": "E25-faculty: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-faculty: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-faculty: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-faculty: no request left this machine (none blocked)"
+        },
+        {
+          "ok": true,
+          "message": "E25-admin: no uncaught page errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-admin: no JavaScript console errors (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-admin: no unexpected API failures (none)"
+        },
+        {
+          "ok": true,
+          "message": "E25-admin: no request left this machine (none blocked)"
+        }
+      ],
+      "notes": [
+        "compliance history after adoption: 86261 bytes"
+      ],
+      "evidence": [
+        "docs/vpaa-conformance/e2e/E25-faculty-review-notice-1440.png",
+        "docs/vpaa-conformance/e2e/E25-faculty-review-compare-1440.png",
+        "docs/vpaa-conformance/e2e/E25-faculty-after-adopt-1440.png"
+      ],
+      "failed": false,
+      "ms": 21802
+    }
+  ]
+}

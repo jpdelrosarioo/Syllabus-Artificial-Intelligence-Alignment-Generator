@@ -1,0 +1,845 @@
+{
+  "meta": {
+    "courseId": 881,
+    "code": "CPE 101",
+    "title": "DISCRETE MATHEMATICS",
+    "program": "BSCPE",
+    "lecture": "3",
+    "lab": "0",
+    "prereq": "Not specified in the source curriculum (blank prerequisite cell).",
+    "yearLevel": "1",
+    "academicYear": "2026–2027",
+    "semester": "2nd Semester",
+    "curriculumYear": "2022-2023"
+  },
+  "outcomes": {
+    "vision": "Moved by the Spirit of the Risen Christ, La Consolacion University Philippines, rooted in Gospel values as a Catholic Augustinian-Marian institution, envisions to become a catalyst for the holistic transformation of all persons and communities.",
+    "mission": {
+      "lead": "LCUP commits to generate and make available to all persons and communities’ programs and services that will enable them to:",
+      "items": [
+        "exhibit academic and technical competence in their respective areas of discipline in the local and international environment;",
+        "demonstrate their knowledge, critical thinking and creativity by exploring the various avenues of learning and searching for truth;",
+        "manifest their willingness to serve specially the marginalized sector of our society;",
+        "demonstrate productivity in various areas of learning as responsible citizens of the society; and",
+        "live the Gospel values in the varied aspects of their personal and professional lives."
+      ]
+    },
+    "egas": [
+      {
+        "no": 1,
+        "name": "Critical and Creative thinker",
+        "short": "Critical and Creative thinker"
+      },
+      {
+        "no": 2,
+        "name": "Competent Catholic AugustinianMarian Professional",
+        "short": "Competent Catholic AugustinianMarian Professional"
+      },
+      {
+        "no": 3,
+        "name": "Socially Responsive Steward",
+        "short": "Socially Responsive Steward"
+      },
+      {
+        "no": 4,
+        "name": "Transformative Lifelong learner",
+        "short": "Transformative Lifelong learner"
+      }
+    ],
+    "pos": [
+      {
+        "no": 1,
+        "short": "PO1",
+        "text": "Ability to apply knowledge of mathematics and science to solve complex engineering problems;",
+        "egas": []
+      },
+      {
+        "no": 2,
+        "short": "PO2",
+        "text": "Ability to design and conduct experiments, as well as to analyze and interpret data;",
+        "egas": []
+      },
+      {
+        "no": 3,
+        "short": "PO3",
+        "text": "Ability to design a system, component, or process to meet desired needs within realistic constraints such as economic, environmental, social, political, ethical, health and safety, manufacturability and sustainability, in accordance with standards.",
+        "egas": []
+      },
+      {
+        "no": 4,
+        "short": "PO4",
+        "text": "Ability to function on multidisciplinary teams",
+        "egas": []
+      },
+      {
+        "no": 5,
+        "short": "PO5",
+        "text": "Ability to identify; formulate, and solve complex engineering problems;",
+        "egas": []
+      },
+      {
+        "no": 6,
+        "short": "PO6",
+        "text": "Understanding of professional and ethical responsibility.",
+        "egas": []
+      },
+      {
+        "no": 7,
+        "short": "PO7",
+        "text": "Ability to communicate effectively",
+        "egas": []
+      },
+      {
+        "no": 8,
+        "short": "PO8",
+        "text": "Broad education necessary to understand the impact of engineering solutions in a global, economic, environmental, and societal context.",
+        "egas": []
+      },
+      {
+        "no": 9,
+        "short": "PO9",
+        "text": "Recognition of the need for, and an ability to engage in life-long learning;",
+        "egas": []
+      },
+      {
+        "no": 10,
+        "short": "PO10",
+        "text": "Knowledge of contemporary issues;",
+        "egas": []
+      },
+      {
+        "no": 11,
+        "short": "PO11",
+        "text": "Ability to use techniques, skills and modern engineering tools necessary for engineering practice; and",
+        "egas": []
+      },
+      {
+        "no": 12,
+        "short": "PO12",
+        "text": "Knowledge and understanding of engineering and management principles as a member and leader in a team, to manage projects and in multidisciplinary environments",
+        "egas": []
+      },
+      {
+        "no": 13,
+        "short": "PO13",
+        "text": "Ability to design, develop, implement and improve integrated system that include people materials, implementation, equipment and energy",
+        "egas": []
+      }
+    ],
+    "poReference": {
+      "id": "po-32-v1",
+      "version": "BSCPE-2026–2027-v1",
+      "sourceFile": "admin-published:BSCPE:2026–2027",
+      "sourceSha256": "810cdbb9a6f993b1ca462b11e70a2c8a30c2d0879184e4f97b0db73de50beee0",
+      "outcomes": [
+        {
+          "no": 1,
+          "short": "PO1",
+          "text": "Ability to apply knowledge of mathematics and science to solve complex engineering problems;",
+          "egas": []
+        },
+        {
+          "no": 2,
+          "short": "PO2",
+          "text": "Ability to design and conduct experiments, as well as to analyze and interpret data;",
+          "egas": []
+        },
+        {
+          "no": 3,
+          "short": "PO3",
+          "text": "Ability to design a system, component, or process to meet desired needs within realistic constraints such as economic, environmental, social, political, ethical, health and safety, manufacturability and sustainability, in accordance with standards.",
+          "egas": []
+        },
+        {
+          "no": 4,
+          "short": "PO4",
+          "text": "Ability to function on multidisciplinary teams",
+          "egas": []
+        },
+        {
+          "no": 5,
+          "short": "PO5",
+          "text": "Ability to identify; formulate, and solve complex engineering problems;",
+          "egas": []
+        },
+        {
+          "no": 6,
+          "short": "PO6",
+          "text": "Understanding of professional and ethical responsibility.",
+          "egas": []
+        },
+        {
+          "no": 7,
+          "short": "PO7",
+          "text": "Ability to communicate effectively",
+          "egas": []
+        },
+        {
+          "no": 8,
+          "short": "PO8",
+          "text": "Broad education necessary to understand the impact of engineering solutions in a global, economic, environmental, and societal context.",
+          "egas": []
+        },
+        {
+          "no": 9,
+          "short": "PO9",
+          "text": "Recognition of the need for, and an ability to engage in life-long learning;",
+          "egas": []
+        },
+        {
+          "no": 10,
+          "short": "PO10",
+          "text": "Knowledge of contemporary issues;",
+          "egas": []
+        },
+        {
+          "no": 11,
+          "short": "PO11",
+          "text": "Ability to use techniques, skills and modern engineering tools necessary for engineering practice; and",
+          "egas": []
+        },
+        {
+          "no": 12,
+          "short": "PO12",
+          "text": "Knowledge and understanding of engineering and management principles as a member and leader in a team, to manage projects and in multidisciplinary environments",
+          "egas": []
+        },
+        {
+          "no": 13,
+          "short": "PO13",
+          "text": "Ability to design, develop, implement and improve integrated system that include people materials, implementation, equipment and energy",
+          "egas": []
+        }
+      ],
+      "kind": "admin_published",
+      "status": "published",
+      "academicYear": "2026–2027",
+      "contentSha256": "810cdbb9a6f993b1ca462b11e70a2c8a30c2d0879184e4f97b0db73de50beee0",
+      "association": "owner",
+      "ownerProgramId": 32,
+      "publishedAt": "2026-11-07T20:34:42.000Z",
+      "publishedBy": 1,
+      "supersedes": null
+    }
+  },
+  "description": [
+    {
+      "id": "cpe101_desc_1",
+      "t": "This course introduces fundamental discrete structures used in computer engineering, including propositional and predicate logic, mathematical proofs, set theory, relations, functions, counting techniques, graph theory, trees, and Boolean algebra."
+    },
+    {
+      "id": "cpe101_desc_2",
+      "t": "Students also practice culinary pastry preparation, sourdough bread fermentation, and floral centerpiece arrangement for seasonal hospitality events."
+    }
+  ],
+  "clos": [
+    {
+      "id": "cpe101_clo1",
+      "title": "Foundational Knowledge",
+      "level": "Introductory",
+      "statement": "Apply fundamental concepts of propositional logic, predicate logic, set operations, and proof techniques in collaborative problem solving with peers from other disciplines on computer engineering problems.",
+      "egas": [
+        1
+      ],
+      "pos": [
+        4
+      ]
+    },
+    {
+      "id": "cpe101_clo2",
+      "title": "Skill Development / Evaluate",
+      "level": "Enabling",
+      "statement": "Analyze equivalence relations, functions, counting principles, and recurrence relations to evaluate discrete structures and algorithmic complexity.",
+      "egas": [
+        1,
+        2
+      ],
+      "pos": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "cpe101_clo3",
+      "title": "Application / Create",
+      "level": "Demonstrating",
+      "statement": "Design and bake artisan sourdough bread and French pastries using traditional fermentation, kneading, and oven-steaming techniques.",
+      "egas": [
+        2
+      ],
+      "pos": [
+        3
+      ]
+    },
+    {
+      "id": "cpe101_clo4",
+      "title": "Ethics & Responsibility / Evaluate & Create",
+      "level": "Introductory",
+      "statement": "Memorize the definitions of basic graph terminology and list the names of common tree traversal orders from a handout.",
+      "egas": [
+        3
+      ],
+      "pos": [
+        6
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "cpe101_w1",
+      "kind": "lesson",
+      "week": "1",
+      "authoringOrder": 1,
+      "contents": "Chromatic Numbers, Planar Graphs, and Four-Color Theorem",
+      "ilos": [
+        {
+          "id": "cpe101_ilo1",
+          "text": "Solve vertex coloring problems on planar graphs using greedy coloring heuristics.",
+          "tags": [
+            "clo:cpe101_clo1"
+          ]
+        }
+      ],
+      "activities": "- Guided graph-coloring workshop\n- Pair exercise on planar map coloring",
+      "tasks": "- Problem set on graph coloring",
+      "values": "Community-orientedness: collaborate respectfully with peers during map-coloring exercises."
+    },
+    {
+      "id": "cpe101_w2",
+      "kind": "lesson",
+      "week": "2",
+      "authoringOrder": 1,
+      "contents": "Propositional Logic, Logical Connectives, and Truth Tables",
+      "ilos": [
+        {
+          "id": "cpe101_ilo2",
+          "text": "Construct truth tables for compound propositions using logical connectives.",
+          "tags": [
+            "clo:cpe101_clo1"
+          ]
+        }
+      ],
+      "activities": "- Lecture on propositional logic and truth tables",
+      "tasks": "- Written quiz on constructing truth tables for compound statements",
+      "values": "Interiority: reflect carefully on logical consistency when evaluating compound statements."
+    },
+    {
+      "id": "cpe101_w3",
+      "kind": "lesson",
+      "week": "3",
+      "authoringOrder": 1,
+      "contents": "Logical Equivalences, De Morgan's Laws, Predicates, and Quantifiers",
+      "ilos": [
+        {
+          "id": "cpe101_ilo3",
+          "text": "The instructor will discuss De Morgan's laws and demonstrate quantifier negation on the board.",
+          "tags": [
+            "clo:cpe101_clo1"
+          ]
+        }
+      ],
+      "activities": "- Worked examples on simplifying logical expressions\n- Small-group peer practice on translating English sentences into predicate logic",
+      "tasks": "- Worksheet on simplifying logical equivalences and negating quantified statements",
+      "values": "Humility: accept constructive feedback when checking logical equivalence steps with classmates."
+    },
+    {
+      "id": "cpe101_w4",
+      "kind": "lesson",
+      "week": "4",
+      "authoringOrder": 1,
+      "contents": "Methods of Proof: Direct Proof, Contraposition, Contradiction, and Mathematical Induction",
+      "ilos": [
+        {
+          "id": "cpe101_ilo4",
+          "text": "Design a normalized relational database schema and write SQL join queries for a retail inventory system.",
+          "tags": [
+            "clo:cpe101_clo1"
+          ]
+        }
+      ],
+      "activities": "- Step-by-step guided proof writing workshop\n- Self-paced induction puzzle cards with worked hints",
+      "tasks": "- Proof portfolio on direct proofs and mathematical induction",
+      "values": "Courage: persevere through challenging multi-step mathematical proofs."
+    },
+    {
+      "id": "cpe101_w5",
+      "kind": "lesson",
+      "week": "5",
+      "authoringOrder": 1,
+      "contents": "Sets, Subsets, Power Sets, Cartesian Products, and Set Operations",
+      "ilos": [
+        {
+          "id": "cpe101_ilo5",
+          "text": "Apply set operations and Venn diagrams to simplify expressions involving unions, intersections, and complements.",
+          "tags": [
+            "clo:cpe101_clo3"
+          ]
+        }
+      ],
+      "activities": "- Visual Venn diagram modeling activity\n- Interactive set-identity problem solving in pairs",
+      "tasks": "- Quiz on set operations, power sets, and Cartesian products",
+      "values": "Honesty and Punctuality: submit set theory worksheets on time without copying."
+    },
+    {
+      "id": "cpe101_w6",
+      "kind": "exam",
+      "week": "6",
+      "authoringOrder": 1,
+      "contents": "PRELIMINARY EXAMINATION",
+      "ilos": [
+        {
+          "id": "cpe101_ilo6",
+          "text": "",
+          "tags": []
+        }
+      ],
+      "activities": "Individual written examination",
+      "tasks": "Preliminary written examination covering Weeks 1 to 5",
+      "values": "Interiority"
+    },
+    {
+      "id": "cpe101_w7",
+      "kind": "lesson",
+      "week": "7",
+      "authoringOrder": 1,
+      "contents": "Relations, Properties of Binary Relations, Equivalence Relations, and Partial Orderings",
+      "ilos": [
+        {
+          "id": "cpe101_ilo7",
+          "text": "Analyze binary relations to determine whether they are reflexive, symmetric, antisymmetric, transitive, equivalence relations, or partial orders.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Matrix and directed-graph representation lab for binary relations\n- Collaborative card-sorting exercise classifying equivalence relations and posets",
+      "tasks": "- Write a 1,000-word reflective essay on the rise and fall of the Roman Empire and ancient Mediterranean architecture",
+      "values": "Interiority: examine assumptions carefully when testing properties of binary relations."
+    },
+    {
+      "id": "cpe101_w8",
+      "kind": "lesson",
+      "week": "8",
+      "authoringOrder": 1,
+      "contents": "Functions: Injective, Surjective, Bijective, Inverse Functions, and Function Composition",
+      "ilos": [
+        {
+          "id": "cpe101_ilo8",
+          "text": "Evaluate functions for injectivity, surjectivity, and bijectivity and compute composite and inverse functions.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Practice a traditional folk-dance routine in groups\n- Discuss stage costume color combinations and choreography",
+      "tasks": "- Perform the group folk dance; grade students on rhythm, costume appearance, and stage presence",
+      "values": "Compassion: support classmates patiently while practicing group routines."
+    },
+    {
+      "id": "cpe101_w9",
+      "kind": "lesson",
+      "week": "9",
+      "authoringOrder": 1,
+      "contents": "Counting Principles: Sum and Product Rules, Permutations, Combinations, and the Pigeonhole Principle",
+      "ilos": [
+        {
+          "id": "cpe101_ilo9",
+          "text": "Construct truth tables for compound propositions using logical connectives.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Problem-solving workshop on permutations and combinations\n- Visual decision-tree counting exercises for diverse learners",
+      "tasks": "- Problem set on permutations, combinations, and the pigeonhole principle",
+      "values": "Humility: double-check counting assumptions and learn from alternative combinatorial solutions."
+    },
+    {
+      "id": "cpe101_w10",
+      "kind": "lesson",
+      "week": "10",
+      "authoringOrder": 1,
+      "contents": "Floral Arrangement, Bouquet Color Harmony, and Wedding Centerpiece Design",
+      "ilos": [
+        {
+          "id": "cpe101_ilo10",
+          "text": "Design a decorative floral centerpiece for a wedding reception using seasonal flowers and contrasting color palettes.",
+          "tags": [
+            "clo:cpe101_clo3"
+          ]
+        }
+      ],
+      "activities": "- Watch a floristry demonstration and arrange fresh stems by height and texture\n- Sketch alternative bouquet layouts using color-wheel templates",
+      "tasks": "- Practical rubric evaluation of the completed floral centerpiece and color palette",
+      "values": "Missionary Spirit: share creative floral designs that brighten community gatherings."
+    },
+    {
+      "id": "cpe101_w11",
+      "kind": "lesson",
+      "week": "11",
+      "authoringOrder": 1,
+      "contents": "Recurrence Relations, Linear Homogeneous Recurrences, and Master Theorem",
+      "ilos": [
+        {
+          "id": "cpe101_ilo11",
+          "text": "Solve linear recurrence relations and analyze divide-and-conquer recurrences using the Master Theorem.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Guided derivation of closed-form solutions for recurrence relations\n- Self-paced recurrence worksheet with step-by-step hints",
+      "tasks": "- Written quiz on solving linear recurrence relations",
+      "values": "Neatness: keep handwriting tidy on algebra worksheets."
+    },
+    {
+      "id": "cpe101_w12",
+      "kind": "exam",
+      "week": "12",
+      "authoringOrder": 1,
+      "contents": "MIDTERM EXAMINATION",
+      "ilos": [
+        {
+          "id": "cpe101_ilo12",
+          "text": "",
+          "tags": []
+        }
+      ],
+      "activities": "Individual written examination",
+      "tasks": "Midterm written examination covering Weeks 7 to 11",
+      "values": "Interiority"
+    },
+    {
+      "id": "cpe101_w13",
+      "kind": "lesson",
+      "week": "13",
+      "authoringOrder": 1,
+      "contents": "Graph Theory Fundamentals: Graph Models, Vertex Degrees, Handshaking Lemma, Adjacency and Incidence Matrices",
+      "ilos": [
+        {
+          "id": "cpe101_ilo13",
+          "text": "Analyze undirected and directed graphs using degree sequences, adjacency lists, and adjacency matrices.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Lecture on graph terminology and matrix representations",
+      "tasks": "- Bake a loaf of artisan sourdough bread and submit a fermentation logbook",
+      "values": "Community-orientedness: model real community communication networks as graphs."
+    },
+    {
+      "id": "cpe101_w14",
+      "kind": "lesson",
+      "week": "14",
+      "authoringOrder": 1,
+      "contents": "Graph Connectivity, Euler and Hamilton Paths, and Dijkstra's Shortest-Path Algorithm",
+      "ilos": [
+        {
+          "id": "cpe101_ilo14",
+          "text": "Configure physical Cisco routers and crimp RJ-45 Ethernet cables for an enterprise office building.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Dry-run simulation of Dijkstra's algorithm on weighted graphs\n- Collaborative puzzle tracing Eulerian and Hamiltonian circuits",
+      "tasks": "- Lab exercise tracing shortest paths using Dijkstra's algorithm",
+      "values": "Courage: tackle complex shortest-path network optimization problems methodically."
+    },
+    {
+      "id": "cpe101_w15",
+      "kind": "lesson",
+      "week": "15",
+      "authoringOrder": 1,
+      "contents": "Trees, Binary Search Trees, Tree Traversals, and Minimum Spanning Trees (Prim's and Kruskal's Algorithms)",
+      "ilos": [
+        {
+          "id": "cpe101_ilo15",
+          "text": "Apply Prim's and Kruskal's algorithms to construct minimum spanning trees for weighted connected graphs.",
+          "tags": [
+            "clo:cpe101_clo2"
+          ]
+        }
+      ],
+      "activities": "- Listen to an audio recording of European capital cities and repeat their spelling aloud\n- Copy capital city names onto flashcards",
+      "tasks": "- Ten-item fill-in-the-blank quiz recalling European capital cities",
+      "values": "Humility: verify spanning-tree edge weights carefully with peers."
+    },
+    {
+      "id": "cpe101_w16",
+      "kind": "lesson",
+      "week": "16",
+      "authoringOrder": 1,
+      "contents": "Boolean Algebra, Boolean Functions, Logic Gates, and Karnaugh Map Minimization",
+      "ilos": [
+        {
+          "id": "cpe101_ilo16",
+          "text": "Simplify Boolean expressions using Boolean algebra identities and Karnaugh maps.",
+          "tags": [
+            "clo:cpe101_clo1"
+          ]
+        }
+      ],
+      "activities": "- Hands-on Karnaugh map grouping workshop\n- Digital logic gate simulator exercise for visual learners",
+      "tasks": "- True-or-false recall quiz identifying the names of kitchen utensils from photographs",
+      "values": "Interiority: check each Karnaugh map grouping carefully for minimal logic expressions."
+    },
+    {
+      "id": "cpe101_w17",
+      "kind": "lesson",
+      "week": "17",
+      "authoringOrder": 1,
+      "contents": "Finite-State Machines, Deterministic Finite Automata, Regular Expressions, and Ethical Computing Applications",
+      "ilos": [
+        {
+          "id": "cpe101_ilo17",
+          "text": "The teacher will present finite-state machines and explain state transition diagrams to the class.",
+          "tags": [
+            "clo:cpe101_clo4"
+          ]
+        }
+      ],
+      "activities": "- State-diagram design workshop for pattern recognition\n- Case-study discussion on ethical reliability in safety-critical state machines",
+      "tasks": "- Design project: construct and test a finite-state automaton with an ethics reflection note",
+      "values": "Missionary Spirit: apply reliable formal modeling practices for the safety and welfare of the community."
+    },
+    {
+      "id": "cpe101_w18",
+      "kind": "exam",
+      "week": "18",
+      "authoringOrder": 1,
+      "contents": "FINAL EXAMINATION",
+      "ilos": [
+        {
+          "id": "cpe101_ilo18",
+          "text": "",
+          "tags": []
+        }
+      ],
+      "activities": "Individual written examination",
+      "tasks": "Final written examination covering Weeks 13 to 17",
+      "values": "Interiority"
+    }
+  ],
+  "reqs": [
+    {
+      "id": "cpe101_req1",
+      "t": "Weekly recall quizzes on European capital cities, kitchen utensils, and flower varieties"
+    },
+    {
+      "id": "cpe101_req2",
+      "t": "Artisan sourdough bread loaf and wedding floral centerpiece portfolio"
+    },
+    {
+      "id": "cpe101_req3",
+      "t": "Group folk-dance performance and Roman Empire history essay"
+    },
+    {
+      "id": "cpe101_req4",
+      "t": "Preliminary, Midterm, and Final Written Examinations"
+    }
+  ],
+  "refs": {
+    "books": {
+      "na": false,
+      "items": [
+        {
+          "id": "cpe101_ref1",
+          "t": "Rosen, K. H. (2024). Discrete mathematics and its applications (9th ed.). McGraw-Hill Education."
+        },
+        {
+          "id": "cpe101_ref2",
+          "t": "Epp, S. S. (2011). Discrete mathematics with applications (4th ed.). Brooks/Cole Cengage Learning."
+        },
+        {
+          "id": "cpe101_ref3",
+          "t": "Reinhart, P. (2023). The bread baker's apprentice: Mastering the art of extraordinary bread. Ten Speed Press."
+        },
+        {
+          "id": "cpe101_ref4",
+          "t": "Discrete math lecture notes PDF downloaded from a random website by John with no year or publisher"
+        }
+      ]
+    },
+    "program": {
+      "na": true,
+      "items": []
+    },
+    "online": {
+      "na": true,
+      "items": []
+    },
+    "electronics": {
+      "na": true,
+      "items": []
+    }
+  },
+  "grading": {
+    "rows": [
+      {
+        "id": "cpe101_grd1",
+        "label": "Class Standing (Quizzes, Problem Sets, and Activities)",
+        "abbr": "CS",
+        "pct": 60
+      },
+      {
+        "id": "cpe101_grd2",
+        "label": "Major Examinations (Prelim, Midterm, and Final)",
+        "abbr": "ME",
+        "pct": 40
+      }
+    ],
+    "override": {
+      "on": false,
+      "term": "",
+      "final": ""
+    }
+  },
+  "schemaVersion": 3,
+  "catalog": {
+    "institution": {
+      "vision": "Moved by the Spirit of the Risen Christ, La Consolacion University Philippines, rooted in Gospel values as a Catholic Augustinian-Marian institution, envisions to become a catalyst for the holistic transformation of all persons and communities.",
+      "mission": {
+        "lead": "LCUP commits to generate and make available to all persons and communities’ programs and services that will enable them to:",
+        "items": [
+          "exhibit academic and technical competence in their respective areas of discipline in the local and international environment;",
+          "demonstrate their knowledge, critical thinking and creativity by exploring the various avenues of learning and searching for truth;",
+          "manifest their willingness to serve specially the marginalized sector of our society;",
+          "demonstrate productivity in various areas of learning as responsible citizens of the society; and",
+          "live the Gospel values in the varied aspects of their personal and professional lives."
+        ]
+      },
+      "egas": [
+        {
+          "no": 1,
+          "name": "Critical and Creative thinker",
+          "short": "Critical and Creative thinker"
+        },
+        {
+          "no": 2,
+          "name": "Competent Catholic AugustinianMarian Professional",
+          "short": "Competent Catholic AugustinianMarian Professional"
+        },
+        {
+          "no": 3,
+          "name": "Socially Responsive Steward",
+          "short": "Socially Responsive Steward"
+        },
+        {
+          "no": 4,
+          "name": "Transformative Lifelong learner",
+          "short": "Transformative Lifelong learner"
+        }
+      ]
+    },
+    "program": {
+      "code": "BSCPE",
+      "name": "BS Computer Engineering",
+      "egas": [
+        {
+          "no": 1,
+          "name": "Critical and Creative thinker",
+          "short": "Critical and Creative thinker"
+        },
+        {
+          "no": 2,
+          "name": "Competent Catholic AugustinianMarian Professional",
+          "short": "Competent Catholic AugustinianMarian Professional"
+        },
+        {
+          "no": 3,
+          "name": "Socially Responsive Steward",
+          "short": "Socially Responsive Steward"
+        },
+        {
+          "no": 4,
+          "name": "Transformative Lifelong learner",
+          "short": "Transformative Lifelong learner"
+        }
+      ],
+      "pos": [
+        {
+          "no": 1,
+          "short": "PO1",
+          "text": "Ability to apply knowledge of mathematics and science to solve complex engineering problems;",
+          "egas": []
+        },
+        {
+          "no": 2,
+          "short": "PO2",
+          "text": "Ability to design and conduct experiments, as well as to analyze and interpret data;",
+          "egas": []
+        },
+        {
+          "no": 3,
+          "short": "PO3",
+          "text": "Ability to design a system, component, or process to meet desired needs within realistic constraints such as economic, environmental, social, political, ethical, health and safety, manufacturability and sustainability, in accordance with standards.",
+          "egas": []
+        },
+        {
+          "no": 4,
+          "short": "PO4",
+          "text": "Ability to function on multidisciplinary teams",
+          "egas": []
+        },
+        {
+          "no": 5,
+          "short": "PO5",
+          "text": "Ability to identify; formulate, and solve complex engineering problems;",
+          "egas": []
+        },
+        {
+          "no": 6,
+          "short": "PO6",
+          "text": "Understanding of professional and ethical responsibility.",
+          "egas": []
+        },
+        {
+          "no": 7,
+          "short": "PO7",
+          "text": "Ability to communicate effectively",
+          "egas": []
+        },
+        {
+          "no": 8,
+          "short": "PO8",
+          "text": "Broad education necessary to understand the impact of engineering solutions in a global, economic, environmental, and societal context.",
+          "egas": []
+        },
+        {
+          "no": 9,
+          "short": "PO9",
+          "text": "Recognition of the need for, and an ability to engage in life-long learning;",
+          "egas": []
+        },
+        {
+          "no": 10,
+          "short": "PO10",
+          "text": "Knowledge of contemporary issues;",
+          "egas": []
+        },
+        {
+          "no": 11,
+          "short": "PO11",
+          "text": "Ability to use techniques, skills and modern engineering tools necessary for engineering practice; and",
+          "egas": []
+        },
+        {
+          "no": 12,
+          "short": "PO12",
+          "text": "Knowledge and understanding of engineering and management principles as a member and leader in a team, to manage projects and in multidisciplinary environments",
+          "egas": []
+        },
+        {
+          "no": 13,
+          "short": "PO13",
+          "text": "Ability to design, develop, implement and improve integrated system that include people materials, implementation, equipment and energy",
+          "egas": []
+        }
+      ]
+    },
+    "subjectId": 881,
+    "savedAt": "2026-11-16T08:46:27.988Z"
+  }
+}

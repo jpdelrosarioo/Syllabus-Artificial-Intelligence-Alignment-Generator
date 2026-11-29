@@ -1,0 +1,539 @@
+/* Responsive layer. Loaded last in the legacy layer, so it only adds rules for narrow viewports and never changes desktop (>= 1024px).
+   Breakpoint contract: phone < 640px, tablet 640-1023px, desktop >= 1024px. New responsive rules go here, not into styles.css. */
+
+/* Dynamic viewport units: 100vh is taller than the visible area on phones while the browser bars are showing. */
+@supports (height: 100dvh) {
+	.app-shell,
+	.workspace { min-height: 100dvh; }
+}
+
+/* styles.css gives the body min-width: 1100px, which makes phones and tablets lay the page out 1100px wide. Lift it below that width. */
+@media (max-width: 1099.98px) {
+	body { min-width: 0; }
+}
+
+.topbar-brand,
+.mobile-search-btn { display: none; }
+
+/* Tablet and below: page content spacing. (The desktop sidebar stays down to 768px; it starts on its narrow rail below 1024px.) */
+@media (max-width: 1023.98px) {
+	.page-wrap { padding: 20px 20px 40px; }
+	.page-head { flex-wrap: wrap; gap: 12px; }
+	.page-actions { flex-wrap: wrap; }
+	.msg-drop { width: min(340px, calc(100vw - 32px)); }
+	.toast { right: 16px; left: auto; max-inline-size: min(440px, calc(100dvw - 32px)); bottom: max(16px, env(safe-area-inset-bottom)); }
+	/* The long eyebrow wrapped to three lines in the 80px topbar; keep it on one line and let it truncate. */
+	.topbar { padding: 10px 16px; gap: 12px; }
+	.topbar-heading { flex: 1 1 0; min-width: 0; }
+	.topbar-heading .eyebrow { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.top-actions { flex: 0 1 auto; min-width: 0; gap: 8px; }
+	.top-actions .search { flex: 1 1 180px; width: clamp(148px, 24vw, 240px); min-width: 140px; }
+}
+
+/* Below md (768px): no sidebar. A brand bar with the actions sits on top, followed by the accordion card; both are in the page flow, so
+   opening the accordion pushes the content down. The content area uses the full width. */
+@media (max-width: 767.98px) {
+	.workspace { margin-left: 0; transition: none; }
+	.topbar {
+		position: relative;
+		height: auto;
+		min-height: 64px;
+		padding: 10px 12px;
+		gap: 8px;
+	}
+	.topbar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--navy, #12285e); }
+	.topbar-brand img { width: 36px; height: 36px; flex: none; object-fit: contain; }
+	.topbar-brand strong { font: var(--fw-bold) var(--text-lg) var(--font-display); line-height: 1.3; }
+	.topbar-heading,
+	.search { display: none; }
+	.mobile-search-btn { display: inline-grid; place-items: center; }
+	.top-actions .search.is-mobile-open {
+		display: flex;
+		position: absolute;
+		top: calc(100% + 6px);
+		left: 12px;
+		right: 12px;
+		width: auto;
+		min-width: 0;
+		z-index: 65;
+		background: var(--card);
+		border: 1px solid var(--line);
+		box-shadow: var(--shadow);
+	}
+	.top-actions .search.is-mobile-open .search-drop {
+		left: 0;
+		right: 0;
+		width: auto;
+		max-width: none;
+	}
+	.top-actions { flex: none; gap: 6px; }
+	.top-actions .icon-btn { width: 40px; height: 40px; }
+	/* Log out is icon-only here; the button keeps its aria-label, so assistive tech still announces it. */
+	.topbar .logout { width: 40px; height: 40px; min-height: 0; padding: 0; }
+	.topbar .logout .stable-label { display: none; }
+	.topbar .logout svg { display: block; flex: none; }
+	/* Dropdowns anchor to the bar (full width) instead of to their small button. */
+	.msg-wrap { position: static; }
+	.msg-drop { top: calc(100% - 6px); left: 12px; right: 12px; width: auto; }
+
+	/* The sidebar, folded into the page: the same look as the desktop sidebar (theme.css: a light panel, dark labels, grey icons, the selected item a
+	   white-grey with a primary-blue icon), collapsing to a header with the current page. Tokens only, so the two stay one look if the theme changes. */
+	.mnav {
+		margin: 12px 12px 0;
+		background: var(--card);
+		color: var(--ink);
+		border: 1px solid var(--line);
+		border-radius: 16px;
+		box-shadow: var(--shadow);
+		overflow: hidden;
+	}
+	.mnav-card {
+		display: grid;
+		grid-template-columns: 40px minmax(0, 1fr) 20px;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		min-height: 64px;
+		padding: 12px 16px;
+		text-align: left;
+		background: transparent;
+		color: var(--ink);
+		border: 0;
+		cursor: pointer;
+	}
+	.mnav-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--btn-primary-tint); color: var(--btn-primary); }
+	.mnav-heading { display: grid; min-width: 0; line-height: 1.25; }
+	.mnav-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--fw-semibold); letter-spacing: -0.005em; }
+	.mnav-heading small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--muted); }
+	.mnav-chevron { color: var(--muted); transition: transform 200ms ease; }
+	.mnav[data-open="true"] .mnav-chevron { transform: rotate(180deg); }
+	.mnav-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease; }
+	.mnav[data-open="true"] .mnav-panel { grid-template-rows: 1fr; }
+	.mnav-list {
+		min-height: 0;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		padding: 0 10px;
+	}
+	.mnav[data-open="true"] .mnav-list { padding: 8px 10px 12px; max-height: 70dvh; overflow-y: auto; border-top: 1px solid var(--line); }
+	.mnav-list button {
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr);
+		align-items: center;
+		gap: 12px;
+		flex: none;
+		min-height: 48px;
+		padding: 8px 12px;
+		text-align: left;
+		background: transparent;
+		color: var(--text);
+		border: 0;
+		border-radius: 9px;
+		font-size: var(--text-sm);
+		font-weight: var(--fw-medium);
+		letter-spacing: -0.005em;
+	}
+	.mnav-list button .nav-icon { color: var(--side-icon); }
+	.mnav-list button:hover { background: var(--side-hover); color: var(--ink); }
+	.mnav-list button.active, .mnav-list button:active { background: var(--side-active-blue); color: var(--ink); }
+	.mnav-list button.active:hover { background: var(--side-active-blue-hover); }
+	.mnav-list button.active .nav-icon, .mnav-list button:active .nav-icon { color: var(--btn-primary); }
+}
+
+/* Phone */
+@media (max-width: 639.98px) {
+	.page-wrap { padding: 16px 12px 32px; }
+	.page-head { flex-direction: column; align-items: stretch; }
+	/* styles.css gives these a flex-basis (280px) meant for a row; in a column it would become a height. */
+	.page-head > div:first-child,
+	.page-head .page-actions { flex: 0 0 auto; }
+	.page-actions > * { flex: 1 1 auto; }
+}
+
+/* ---- Sign-in, register and forgot-password (they share .login-page) ---- */
+/* Laptops: the two columns are equal, so the half-width brand side gets compact padding and fluid heading sizing. */
+@media (max-width: 1599.98px) {
+	.login-brand { padding: 28px 4vw 68px; gap: 0; }
+	.login-brand > div:last-child { min-width: 0; }
+	.brand-orb { width: 230px; height: 230px; min-width: 230px; padding: 0; margin-bottom: -8px; }
+	.login-brand h1 { font-size: clamp(1.85rem, 1.2rem + 1.6vw, 2.75rem); white-space: normal; }
+	.login-brand p { font-size: var(--text-base); overflow-wrap: anywhere; }
+}
+@media (max-width: 1279.98px) {
+	.login-panel { padding: 40px 28px; }
+}
+/* Tablet and phone: the blue brand side is dropped and the form takes the whole screen (the form already carries the logo and the title). */
+@media (max-width: 1099.98px) {
+	.login-page { grid-template-columns: minmax(0, 1fr); min-height: 100dvh; overflow-x: clip; }
+	.login-brand { display: none; }
+	.login-panel { padding: 40px 24px; align-items: center; min-height: 100dvh; }
+}
+@media (max-width: 639.98px) {
+	.login-panel { padding: 24px 16px; }
+	.login-card { gap: 12px; }
+}
+
+/* ---- Phase 2: shared primitives ---- */
+
+/* Tablet and phone: wide data scrolls inside its card instead of crushing the columns or the page. */
+@media (max-width: 1023.98px) {
+	/* The syllabus table (.syllabus-table, the .bld2 ledgers, the form paper) lays itself out with its own flex/fixed sizing, so it is excluded here. */
+	.table-wrap:not(.syllabus-table),
+	.table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+	.table-wrap:not(.syllabus-table) table,
+	.table-card table { min-width: 640px; }
+	.dashboard-grid,
+	.dashboard-grid.lower,
+	.pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.dashboard-grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+	.review-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.ai-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Syllabus builder wizard (the form around the paper). Fields use 1fr tracks, which grow to a select's intrinsic width and push the card out. */
+@media (max-width: 1023.98px) {
+	.editor-layout { grid-template-columns: 200px minmax(0, 1fr); }
+	.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.form-grid > *,
+	.field { min-width: 0; }
+	.field input,
+	.field select,
+	.field textarea { max-width: 100%; min-width: 0; }
+	.editor-card { min-height: 0; }
+	.course-strip,
+	.check-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.course-strip span,
+	.check-strip span { border-bottom: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 639.98px) {
+	.editor-layout { grid-template-columns: minmax(0, 1fr); }
+	/* The seven steps become one swipeable row above the form instead of a 300px column. */
+	.stepper { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 8px; scrollbar-width: thin; }
+	.stepper button { flex: 0 0 auto; width: auto; white-space: nowrap; min-height: 44px; }
+	.bld2 .stepper .prog { flex: none; align-self: center; margin: 0; padding: 0 8px; border-top: 0; white-space: nowrap; }
+	.editor-card { padding: 14px; }
+	.editor-title { flex-wrap: wrap; gap: 6px; }
+	.course-strip,
+	.check-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.course-strip > span:last-child:nth-child(odd),
+	.check-strip > span:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Stat cards: a short last row stretches to the full width instead of leaving a gap on the right. */
+@media (max-width: 1250px) {
+	.stat-grid { display: flex; flex-wrap: wrap; }
+	.stat-grid > .stat-card { flex: 1 1 min(200px, 100%); }
+}
+
+/* Two-column card grids: an odd last card takes the whole row instead of leaving an empty half. */
+@media (max-width: 1250px) {
+	.dashboard-grid.lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.dashboard-grid.lower > .card:last-child:nth-child(odd),
+	.syl-grid > :last-child:nth-child(odd),
+	.comp-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 1023.98px) {
+	.pick-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Dashboard: on desktop every row has a fixed height and each card scrolls inside it. Below 1024px the cards size to their content
+   (with a cap so a long activity feed still scrolls inside its card) instead of being cut off at a fixed 320px / 250px. */
+@media (max-width: 1023.98px) {
+	.dashboard-grid,
+	.dashboard-grid.lower { grid-auto-rows: auto; gap: 12px; }
+	.dashboard-grid > .card { min-height: 220px; }
+	.dashboard-grid > .card > .card-body { max-height: 380px; flex: 0 1 auto; }
+	.dashboard-grid > .card > .card-body.scrollbar-hidden { max-height: none; }
+}
+@media (max-width: 639.98px) {
+	.dashboard-grid > .card { min-height: 0; }
+	.dashboard-grid > .card > .card-body { max-height: 320px; }
+	.dashboard-grid .card-head { flex-wrap: wrap; row-gap: 8px; }
+	.dashboard-grid .card-head > span { max-width: 100%; }
+	.quick-actions button { min-height: 72px; }
+	.feed-item { grid-template-columns: 32px minmax(0, 1fr); }
+	.feed-item time { grid-column: 2; padding-top: 0; }
+	.usage-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Medium tablet: stack 2-up cards/charts and wrap repository filters cleanly before phone breakpoint. */
+@media (max-width: 900px) {
+	.analytics-grid.two,
+	.comp-grid,
+	.syl-grid { grid-template-columns: minmax(0, 1fr); }
+	.filter-card.repository-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.filter-card.repository-filters .reset { justify-self: start; }
+}
+
+/* Phone: single-column forms and grids, full-screen sheets for modals. */
+@media (max-width: 639.98px) {
+	.form-grid,
+	.two-col,
+	.syl-grid,
+	.comp-grid,
+	.analytics-grid,
+	.dashboard-grid,
+	.dashboard-grid.lower,
+	.pick-grid,
+	.sm-pair,
+	.cm-areas,
+	.review-summary,
+	.reports-grid,
+	.analytics-grid.two { grid-template-columns: minmax(0, 1fr); }
+	.rp-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.reports-grid .card:nth-child(3) { grid-column: auto; }
+	.report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.field.full { grid-column: auto; }
+	.filter-card,
+	.filter-card.repository-filters,
+	.aic-filter-row { grid-template-columns: minmax(0, 1fr); }
+	.catalog-page .sm-toolbar .field,
+	.catalog-page .sm-toolbar .field.sm-search-field { flex: 1 1 100%; max-width: none; min-width: 0; }
+	.pick-card.pick-compact > .btn { flex: 1 1 auto; }
+	.pick-foot { flex-wrap: wrap; gap: 10px; }
+	.pick-foot .btn { flex: 1 1 auto; }
+	.hist-card { padding: 16px; }
+	.hist-grid { margin: 2px -16px -16px; }
+	.hist-filter { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; gap: 10px; }
+	.hist-filter .dp { width: 100%; }
+	.hist-filter .btn { grid-column: 1 / -1; width: 100%; }
+	.hist-filter-error { grid-column: 1 / -1; text-align: left; }
+	.hist-item { grid-template-columns: 44px minmax(0, 1fr) 12px; column-gap: 12px; row-gap: 6px; padding: 12px 16px; }
+	.hist-item::after { grid-column: 3; grid-row: 1; }
+	.hist-score { grid-column: 1; grid-row: 1; }
+	.hist-score small { display: none; }
+	.hist-main { grid-column: 2; grid-row: 1; }
+	.hist-main > span { white-space: normal; }
+	.hist-tags { grid-column: 2 / 4; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; }
+	.hist-foot time { grid-column: 2 / 4; grid-row: 3; text-align: left; }
+	.chk-layout > .chk-rail:only-child { flex: 1 1 100%; margin-left: 0; }
+	.profile-photo-row { flex-wrap: wrap; }
+	.profile-photo-menu { max-width: calc(100vw - 32px); }
+	.page-wrap { padding-bottom: max(32px, calc(16px + env(safe-area-inset-bottom))); }
+	.rd-panel.cm-modal .rd-head { padding: 14px 16px; }
+	.cm-modal .cm-body { padding: 16px; }
+	.cm-modal .cm-score { flex-direction: column; align-items: center; gap: 18px; padding-bottom: 18px; }
+	.cm-modal .cm-score .big-ring.cm-ring { width: 136px; height: 136px; }
+	.cm-modal .cm-score .big-ring.cm-ring > div { width: 122px; height: 122px; }
+	.cm-modal .cm-score .big-ring.cm-ring strong { font-size: 28px; }
+	.cm-modal .cm-areas { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+	.cm-modal .cm-area { min-width: 0; }
+	.rd-foot { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
+	.rd-foot .btn { flex: 1 1 auto; }
+	.ar-bar { padding: 14px 16px; }
+	.ar-card { padding: 16px; }
+	.stat-grid > .stat-card { flex-basis: min(150px, 100%); }
+
+	.overlay:not(.overlay-confirm) { padding: 0; align-items: stretch; justify-items: stretch; }
+	.overlay .modal:not(.confirm-modal) {
+		width: 100%;
+		max-width: 100%;
+		height: 100dvh;
+		max-height: 100dvh;
+		border-radius: 0;
+	}
+	.overlay .modal.qa-modal {
+		width: min(480px, 100%);
+		max-width: 100%;
+		height: auto;
+		max-height: calc(100dvh - 32px);
+		border-radius: var(--radius-card);
+	}
+	.modal-head { padding: 14px 16px; }
+	.modal-body { padding: 16px; }
+	.modal-foot { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
+	.modal-foot .btn { flex: 1 1 auto; }
+	.confirm-modal { width: min(400px, 92vw); padding: 24px 20px; }
+	.confirm-actions { flex-wrap: wrap; }
+	.confirm-actions .btn { flex: 1 1 auto; }
+	.program-dialog { max-height: 100dvh; }
+}
+
+/* Touch devices: comfortable tap targets without changing the mouse layout. */
+@media (pointer: coarse) {
+	.icon-btn { width: 44px; height: 44px; }
+	.profile-btn,
+	.logout { min-height: 44px; }
+	.profile-menu button { min-height: 44px; }
+	/* 16px keeps iOS Safari from zooming the page when a field gets focus. */
+	input:not([type="checkbox"]):not([type="radio"]),
+	select,
+	textarea { font-size: max(16px, 1em); }
+}
+
+@media (max-width: 519.98px) {
+	.topbar .profile-btn span:last-child { display: none; }
+	.ar-card-head { flex-wrap: wrap; align-items: flex-start; }
+	.ar-metrics > div { padding: 0 8px; }
+	.page-actions { width: 100%; }
+	.page-actions > .select { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mnav-panel,
+	.mnav-chevron { transition: none; }
+}
+
+/* Fixed, static single-viewport desktop dashboard: eliminates whole-page scrolling while keeping cards responsive */
+@media (min-width: 1024px) and (min-height: 700px) {
+	.app-shell[data-page="dashboard"],
+	.workspace[data-page="dashboard"],
+	.app-shell:has(.dashboard-view),
+	.workspace:has(.dashboard-view) {
+		height: 100vh;
+		height: 100dvh;
+		overflow: hidden;
+	}
+
+	.page-wrap-dashboard,
+	.page-wrap:has(.dashboard-view) {
+		height: calc(100vh - var(--topbar-h, 64px));
+		height: calc(100dvh - var(--topbar-h, 64px));
+		padding: 14px 24px 14px;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		box-sizing: border-box;
+	}
+
+	.dashboard-view {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0%;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.dashboard-view .page-head {
+		margin-bottom: 10px;
+		flex: none;
+	}
+
+	.dashboard-view .stat-grid {
+		margin-bottom: 10px;
+		flex: none;
+		gap: 8px;
+	}
+
+	.dashboard-view .stat-grid .stat-card {
+		min-height: 76px;
+		padding: 10px 12px;
+	}
+
+	.dashboard-grids-wrap {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0%;
+		min-height: 0;
+		gap: 10px;
+	}
+
+	.dashboard-grids-wrap .dashboard-grid {
+		flex: 1.25 1 0%;
+		min-height: 0;
+		margin-bottom: 0;
+		grid-auto-rows: unset;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 10px;
+	}
+
+	.dashboard-grids-wrap .dashboard-grid.lower {
+		flex: 1 1 0%;
+		min-height: 0;
+		margin-bottom: 0;
+		grid-auto-rows: unset;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 10px;
+	}
+
+	.dashboard-grids-wrap .dashboard-grid > .card {
+		height: 100%;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.dashboard-grids-wrap .dashboard-grid > .card > .card-body {
+		flex: 1 1 0%;
+		min-height: 0;
+		overflow-y: auto;
+	}
+
+	.dashboard-grids-wrap .dashboard-grid > .card:has(.quick-actions) > .card-body,
+	.dashboard-grid > .card:has(.quick-actions) > .card-body,
+	.dashboard-grids-wrap .dashboard-grid > .card:has(.usage-host) > .card-body,
+	.dashboard-grid > .card:has(.usage-host) > .card-body {
+		overflow: hidden;
+		overflow-y: hidden;
+	}
+
+	.dashboard-grids-wrap .usage {
+		gap: 4px;
+	}
+
+	.dashboard-grids-wrap .usage-stats {
+		gap: 6px;
+		padding-top: 4px;
+	}
+
+	.dashboard-grids-wrap .usage-stats dt {
+		font-size: 11px;
+		line-height: 1.2;
+	}
+
+	.dashboard-grids-wrap .quick-actions {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 6px;
+		padding-bottom: 4px;
+		box-sizing: border-box;
+	}
+
+	.dashboard-grids-wrap .quick-actions button {
+		flex: 1 1 0%;
+		min-height: 48px;
+		max-height: 64px;
+		padding: 6px 10px;
+		align-items: center;
+		overflow: hidden;
+	}
+
+	.dashboard-grids-wrap .quick-actions button b {
+		align-self: center;
+		flex-shrink: 0;
+	}
+
+	.dashboard-grids-wrap .quick-actions button > span {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-self: center;
+		min-width: 0;
+		overflow: hidden;
+		gap: 1px;
+		line-height: 1.25;
+	}
+
+	.dashboard-grids-wrap .quick-actions button > span .stable-label {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		line-height: 1.25;
+	}
+
+	.dashboard-grids-wrap .quick-actions small {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		line-height: 1.2;
+		margin-top: 1px;
+	}
+}

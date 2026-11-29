@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+server/.env
+
+# Build output
+dist/
+build/
+
+# SQLite database files (keep server/db source files tracked)
+*.sqlite
+*.sqlite3
+*.db
+!server/db/
+
+# User uploads
+server/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Testing / coverage
+coverage/
+.api-test-backups/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Temp files and local-only scratch exports
+tmp/
+*.tmp
+*.temp
+*.bak
+big.json
+conversation-export.md
+sample_syllabus/
+**/test-backup-*.json
+
+# Private files (profile photos are served only through the authenticated API)
+server/private/
+
+# Sample CORs hold real student data
+server/sample_cor/
+# Language data tesseract.js downloads for COR scanning
+server/eng.traineddata
+# Playwright MCP session output (screenshots, test files, syllabus copies)
+.playwright-mcp/

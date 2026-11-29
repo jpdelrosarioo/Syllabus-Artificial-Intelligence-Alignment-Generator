@@ -1,0 +1,163 @@
+{
+  "status": "completed",
+  "syllabus": "CAPSPRO1 CAPSTONE PROJECT 1",
+  "noAi": {
+    "status": "incomplete",
+    "score": null,
+    "baseScore": 100,
+    "blocking": [
+      "AI-REQUIRED"
+    ]
+  },
+  "official": {
+    "score": 100,
+    "ready": true,
+    "alignment": "completed",
+    "coverage": {
+      "total": 141,
+      "verified": 141
+    },
+    "points": 0,
+    "areaPoints": {
+      "clo": 0,
+      "content": 0,
+      "ilo": 0,
+      "activities": 0,
+      "tasks": 0,
+      "values": 0,
+      "references": 0
+    },
+    "misalignments": 0,
+    "review": 10,
+    "notChecked": 0
+  },
+  "suggestions": [],
+  "plan": {
+    "clean": true,
+    "changes": 0,
+    "verified": 0,
+    "unresolved": [],
+    "manual": [],
+    "regressions": []
+  },
+  "convergence": {
+    "recheckQuestionsAsked": 0,
+    "recheckMisalignments": 0
+  },
+  "guard": {
+    "requests": 18,
+    "thisRun": 18,
+    "model": 18,
+    "priceLookups": 0,
+    "keyChecks": 0,
+    "invalidAnswers": 0,
+    "unproductiveInARow": 0,
+    "transient": 0,
+    "promptTokens": 263038,
+    "completionTokens": 23455,
+    "cachedTokens": 226585,
+    "reportedCost": 0,
+    "charged": 0.3564985,
+    "accounting": {
+      "rule": "reconcile",
+      "requests": {
+        "reconciled": 18,
+        "conservative": 0,
+        "worst_case": 0,
+        "refused": 0
+      },
+      "chargedConservatively": 0.9813595
+    },
+    "warnings": [],
+    "limits": {
+      "maxRequests": 120,
+      "maxCost": 1,
+      "maxTransient": 1,
+      "maxInvalid": null,
+      "warnInvalid": null,
+      "maxUnproductive": null,
+      "maxTokens": null
+    },
+    "stopped": null,
+    "anthropic": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "prices": {
+        "model": "claude-sonnet-5-5",
+        "asOf": "2026-10-27",
+        "geoFactor": 1.1,
+        "perMillionTokens": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.2,
+          "listedCacheRead": 0.1,
+          "cacheWrite5m": 2.5,
+          "cacheWrite1h": 4
+        }
+      },
+      "modelsReturned": {
+        "claude-sonnet-5-5": 18
+      },
+      "inputTokens": 29002,
+      "cacheCreationInputTokens": 7451,
+      "cacheReadInputTokens": 226585,
+      "outputTokens": 23455,
+      "thinkingTokens": 3298,
+      "thinkingReports": {
+        "nonzero": 4,
+        "zero": 14,
+        "unavailable": 0
+      },
+      "thinkingBlocks": 4,
+      "atListPrices": 0.33384,
+      "estimatedCost": 0.33384,
+      "notEstimated": 0,
+      "chargedThisRun": 0.3564985,
+      "outputTokensCharged": 23455,
+      "stopReasons": {
+        "end_turn": 18
+      },
+      "refusalCategories": {},
+      "inferenceGeo": {
+        "global": 18
+      },
+      "serviceTier": {
+        "standard": 18
+      },
+      "errors": {},
+      "latencyMs": {
+        "answers": 18,
+        "median": 7191,
+        "p90": 15037,
+        "max": 21865
+      },
+      "limits": {
+        "maxOutputTokens": null,
+        "register": {
+          "cap": 10,
+          "chargedByEveryLedger": 5.76956265
+        }
+      }
+    }
+  },
+  "provider": {
+    "judgeRequests": 18,
+    "rewriteRequests": 0,
+    "failures": 0,
+    "inputTokens": 29002,
+    "outputTokens": 23455,
+    "cacheReadInputTokens": 226585,
+    "cacheCreationInputTokens": 7451,
+    "estimatedUsd": 0.33384,
+    "unpriced": 0,
+    "budget": {
+      "maxCostUsd": 1,
+      "maxRequests": 120,
+      "requests": 18,
+      "spentUsd": 0.33384,
+      "refused": 0,
+      "stopReason": null,
+      "remainingUsd": 0.66616
+    }
+  }
+}

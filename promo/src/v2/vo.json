@@ -1,0 +1,584 @@
+{
+ "tempo": 1.1,
+ "lines": [
+  {
+   "id": "hook",
+   "start": 0.05,
+   "end": 4.161,
+   "text": "Eighteen weeks. Seven steps. Four sign-offs."
+  },
+  {
+   "id": "brand",
+   "start": 4.381,
+   "end": 9.199,
+   "text": "One syllabus, finally in one place. This is SyllBase."
+  },
+  {
+   "id": "build",
+   "start": 9.419,
+   "end": 13.588,
+   "text": "Faculty build it step by step, from course information to grading."
+  },
+  {
+   "id": "check",
+   "start": 13.808,
+   "end": 19.358,
+   "text": "The AI Checker scores it across six quality areas, against a seventy-nine percent pass line."
+  },
+  {
+   "id": "generate",
+   "start": 19.578,
+   "end": 24.074,
+   "text": "Starting from scratch? The Syllabus Generator drafts it in seven steps."
+  },
+  {
+   "id": "approve",
+   "start": 24.294,
+   "end": 31.298,
+   "text": "Then it moves through the dean, the Assistant VPAA, and the LIC Director, and the VPAA approves."
+  },
+  {
+   "id": "prove",
+   "start": 31.518,
+   "end": 36.492,
+   "text": "Every approved syllabus is archived, tracked for compliance, and measured in analytics."
+  },
+  {
+   "id": "cta",
+   "start": 36.712,
+   "end": 41.491,
+   "text": "In English or Filipino. SyllBase. Syllabi, simplified."
+  }
+ ],
+ "words": [
+  {
+   "line": "hook",
+   "text": "Eighteen",
+   "start": 0.05,
+   "end": 0.486
+  },
+  {
+   "line": "hook",
+   "text": "weeks.",
+   "start": 0.632,
+   "end": 1.286
+  },
+  {
+   "line": "hook",
+   "text": "Seven",
+   "start": 1.505,
+   "end": 1.795
+  },
+  {
+   "line": "hook",
+   "text": "steps.",
+   "start": 1.868,
+   "end": 2.595
+  },
+  {
+   "line": "hook",
+   "text": "Four",
+   "start": 2.814,
+   "end": 3.032
+  },
+  {
+   "line": "hook",
+   "text": "sign-offs.",
+   "start": 3.177,
+   "end": 4.05
+  },
+  {
+   "line": "brand",
+   "text": "One",
+   "start": 4.426,
+   "end": 4.644
+  },
+  {
+   "line": "brand",
+   "text": "syllabus,",
+   "start": 4.79,
+   "end": 5.59
+  },
+  {
+   "line": "brand",
+   "text": "finally",
+   "start": 5.662,
+   "end": 6.171
+  },
+  {
+   "line": "brand",
+   "text": "in",
+   "start": 6.244,
+   "end": 6.39
+  },
+  {
+   "line": "brand",
+   "text": "one",
+   "start": 6.535,
+   "end": 6.681
+  },
+  {
+   "line": "brand",
+   "text": "place.",
+   "start": 6.753,
+   "end": 7.262
+  },
+  {
+   "line": "brand",
+   "text": "This",
+   "start": 7.771,
+   "end": 8.062
+  },
+  {
+   "line": "brand",
+   "text": "is",
+   "start": 8.208,
+   "end": 8.353
+  },
+  {
+   "line": "brand",
+   "text": "SyllBase.",
+   "start": 8.426,
+   "end": 9.081
+  },
+  {
+   "line": "build",
+   "text": "Faculty",
+   "start": 9.464,
+   "end": 9.901
+  },
+  {
+   "line": "build",
+   "text": "build",
+   "start": 9.974,
+   "end": 10.192
+  },
+  {
+   "line": "build",
+   "text": "it",
+   "start": 10.264,
+   "end": 10.337
+  },
+  {
+   "line": "build",
+   "text": "step",
+   "start": 10.41,
+   "end": 10.701
+  },
+  {
+   "line": "build",
+   "text": "by",
+   "start": 10.774,
+   "end": 10.846
+  },
+  {
+   "line": "build",
+   "text": "step,",
+   "start": 10.992,
+   "end": 11.574
+  },
+  {
+   "line": "build",
+   "text": "from",
+   "start": 11.646,
+   "end": 11.719
+  },
+  {
+   "line": "build",
+   "text": "course",
+   "start": 11.792,
+   "end": 12.01
+  },
+  {
+   "line": "build",
+   "text": "information",
+   "start": 12.083,
+   "end": 12.664
+  },
+  {
+   "line": "build",
+   "text": "to",
+   "start": 12.81,
+   "end": 12.883
+  },
+  {
+   "line": "build",
+   "text": "grading.",
+   "start": 12.955,
+   "end": 13.464
+  },
+  {
+   "line": "check",
+   "text": "The",
+   "start": 13.854,
+   "end": 13.926
+  },
+  {
+   "line": "check",
+   "text": "AI",
+   "start": 13.999,
+   "end": 14.29
+  },
+  {
+   "line": "check",
+   "text": "Checker",
+   "start": 14.363,
+   "end": 14.726
+  },
+  {
+   "line": "check",
+   "text": "scores",
+   "start": 14.799,
+   "end": 15.09
+  },
+  {
+   "line": "check",
+   "text": "it",
+   "start": 15.126,
+   "end": 15.163
+  },
+  {
+   "line": "check",
+   "text": "across",
+   "start": 15.236,
+   "end": 15.526
+  },
+  {
+   "line": "check",
+   "text": "six",
+   "start": 15.672,
+   "end": 15.89
+  },
+  {
+   "line": "check",
+   "text": "quality",
+   "start": 16.036,
+   "end": 16.326
+  },
+  {
+   "line": "check",
+   "text": "areas,",
+   "start": 16.472,
+   "end": 17.054
+  },
+  {
+   "line": "check",
+   "text": "against",
+   "start": 17.236,
+   "end": 17.417
+  },
+  {
+   "line": "check",
+   "text": "a",
+   "start": 17.49,
+   "end": 17.563
+  },
+  {
+   "line": "check",
+   "text": "seventy-nine",
+   "start": 17.636,
+   "end": 18.145
+  },
+  {
+   "line": "check",
+   "text": "percent",
+   "start": 18.217,
+   "end": 18.508
+  },
+  {
+   "line": "check",
+   "text": "pass",
+   "start": 18.581,
+   "end": 18.872
+  },
+  {
+   "line": "check",
+   "text": "line.",
+   "start": 18.945,
+   "end": 19.236
+  },
+  {
+   "line": "generate",
+   "text": "Starting",
+   "start": 19.623,
+   "end": 19.914
+  },
+  {
+   "line": "generate",
+   "text": "from",
+   "start": 19.987,
+   "end": 20.059
+  },
+  {
+   "line": "generate",
+   "text": "scratch?",
+   "start": 20.132,
+   "end": 20.75
+  },
+  {
+   "line": "generate",
+   "text": "The",
+   "start": 20.932,
+   "end": 21.005
+  },
+  {
+   "line": "generate",
+   "text": "Syllabus",
+   "start": 21.078,
+   "end": 21.441
+  },
+  {
+   "line": "generate",
+   "text": "Generator",
+   "start": 21.514,
+   "end": 21.95
+  },
+  {
+   "line": "generate",
+   "text": "drafts",
+   "start": 22.096,
+   "end": 22.459
+  },
+  {
+   "line": "generate",
+   "text": "it",
+   "start": 22.532,
+   "end": 22.605
+  },
+  {
+   "line": "generate",
+   "text": "in",
+   "start": 22.678,
+   "end": 22.75
+  },
+  {
+   "line": "generate",
+   "text": "seven",
+   "start": 22.969,
+   "end": 23.187
+  },
+  {
+   "line": "generate",
+   "text": "steps.",
+   "start": 23.332,
+   "end": 23.95
+  },
+  {
+   "line": "approve",
+   "text": "Then",
+   "start": 24.339,
+   "end": 24.558
+  },
+  {
+   "line": "approve",
+   "text": "it",
+   "start": 24.703,
+   "end": 24.776
+  },
+  {
+   "line": "approve",
+   "text": "moves",
+   "start": 24.848,
+   "end": 25.067
+  },
+  {
+   "line": "approve",
+   "text": "through",
+   "start": 25.139,
+   "end": 25.285
+  },
+  {
+   "line": "approve",
+   "text": "the",
+   "start": 25.321,
+   "end": 25.358
+  },
+  {
+   "line": "approve",
+   "text": "dean,",
+   "start": 25.43,
+   "end": 26.012
+  },
+  {
+   "line": "approve",
+   "text": "the",
+   "start": 26.048,
+   "end": 26.085
+  },
+  {
+   "line": "approve",
+   "text": "Assistant",
+   "start": 26.303,
+   "end": 26.521
+  },
+  {
+   "line": "approve",
+   "text": "VPAA,",
+   "start": 26.594,
+   "end": 27.612
+  },
+  {
+   "line": "approve",
+   "text": "and",
+   "start": 27.721,
+   "end": 27.83
+  },
+  {
+   "line": "approve",
+   "text": "the",
+   "start": 27.903,
+   "end": 27.976
+  },
+  {
+   "line": "approve",
+   "text": "LIC",
+   "start": 28.048,
+   "end": 28.485
+  },
+  {
+   "line": "approve",
+   "text": "Director,",
+   "start": 28.703,
+   "end": 29.212
+  },
+  {
+   "line": "approve",
+   "text": "and",
+   "start": 29.248,
+   "end": 29.285
+  },
+  {
+   "line": "approve",
+   "text": "the",
+   "start": 29.358,
+   "end": 29.43
+  },
+  {
+   "line": "approve",
+   "text": "VPAA",
+   "start": 29.503,
+   "end": 30.23
+  },
+  {
+   "line": "approve",
+   "text": "approves.",
+   "start": 30.376,
+   "end": 31.176
+  },
+  {
+   "line": "prove",
+   "text": "Every",
+   "start": 31.564,
+   "end": 31.782
+  },
+  {
+   "line": "prove",
+   "text": "approved",
+   "start": 31.855,
+   "end": 32.218
+  },
+  {
+   "line": "prove",
+   "text": "syllabus",
+   "start": 32.291,
+   "end": 32.727
+  },
+  {
+   "line": "prove",
+   "text": "is",
+   "start": 32.8,
+   "end": 32.945
+  },
+  {
+   "line": "prove",
+   "text": "archived,",
+   "start": 33.018,
+   "end": 33.745
+  },
+  {
+   "line": "prove",
+   "text": "tracked",
+   "start": 33.891,
+   "end": 34.036
+  },
+  {
+   "line": "prove",
+   "text": "for",
+   "start": 34.073,
+   "end": 34.109
+  },
+  {
+   "line": "prove",
+   "text": "compliance,",
+   "start": 34.182,
+   "end": 34.909
+  },
+  {
+   "line": "prove",
+   "text": "and",
+   "start": 34.982,
+   "end": 35.055
+  },
+  {
+   "line": "prove",
+   "text": "measured",
+   "start": 35.127,
+   "end": 35.491
+  },
+  {
+   "line": "prove",
+   "text": "in",
+   "start": 35.564,
+   "end": 35.636
+  },
+  {
+   "line": "prove",
+   "text": "analytics.",
+   "start": 35.709,
+   "end": 36.364
+  },
+  {
+   "line": "cta",
+   "text": "In",
+   "start": 36.757,
+   "end": 36.83
+  },
+  {
+   "line": "cta",
+   "text": "English",
+   "start": 36.903,
+   "end": 37.339
+  },
+  {
+   "line": "cta",
+   "text": "or",
+   "start": 37.484,
+   "end": 37.557
+  },
+  {
+   "line": "cta",
+   "text": "Filipino.",
+   "start": 37.703,
+   "end": 38.539
+  },
+  {
+   "line": "cta",
+   "text": "SyllBase.",
+   "start": 38.794,
+   "end": 39.594
+  },
+  {
+   "line": "cta",
+   "text": "Syllabi,",
+   "start": 39.812,
+   "end": 40.394
+  },
+  {
+   "line": "cta",
+   "text": "simplified.",
+   "start": 40.684,
+   "end": 41.557
+  }
+ ],
+ "duration": 41.491338
+}

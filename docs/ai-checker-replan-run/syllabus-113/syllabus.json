@@ -1,0 +1,799 @@
+{
+  "schemaVersion": 3,
+  "meta": {
+    "courseId": 790,
+    "code": "CAPSPRO1",
+    "title": "CAPSTONE PROJECT 1",
+    "program": "BSIT",
+    "lecture": "3",
+    "lab": "0",
+    "prereq": "3rd Yr",
+    "yearLevel": "3",
+    "academicYear": "2026–2027",
+    "semester": "2nd Semester",
+    "curriculumYear": "2022-2023"
+  },
+  "outcomes": {
+    "vision": "Moved by the Spirit of the Risen Christ, La Consolacion University Philippines, rooted in Gospel values as a Catholic Augustinian-Marian institution, envisions to become a catalyst for the holistic transformation of all persons and communities.",
+    "mission": {
+      "lead": "LCUP commits to generate and make available to all persons and communities’ programs and services that will enable them to:",
+      "items": [
+        "exhibit academic and technical competence in their respective areas of discipline in the local and international environment;",
+        "demonstrate their knowledge, critical thinking and creativity by exploring the various avenues of learning and searching for truth;",
+        "manifest their willingness to serve specially the marginalized sector of our society;",
+        "demonstrate productivity in various areas of learning as responsible citizens of the society; and",
+        "live the Gospel values in the varied aspects of their personal and professional lives."
+      ]
+    },
+    "egas": [
+      {
+        "no": 1,
+        "name": "Critical and Creative thinker",
+        "short": "Critical and Creative Thinker"
+      },
+      {
+        "no": 2,
+        "name": "Competent Catholic Augustinian-Marian Professional",
+        "short": "Competent Professional"
+      },
+      {
+        "no": 3,
+        "name": "Socially Responsive Steward",
+        "short": "Socially Responsive Steward"
+      },
+      {
+        "no": 4,
+        "name": "Transformative Lifelong learner",
+        "short": "Transformative Lifelong Learner"
+      }
+    ],
+    "pos": [
+      {
+        "no": 1,
+        "short": "PO1",
+        "text": "Articulate and discuss the latest developments in the specific field of practice;",
+        "egas": []
+      },
+      {
+        "no": 2,
+        "short": "PO2",
+        "text": "Effectively communicate orally and in writing using both English and Filipino;",
+        "egas": []
+      },
+      {
+        "no": 3,
+        "short": "PO3",
+        "text": "Work effectively and independently in multi-disciplinary and multi-cultural teams;",
+        "egas": []
+      },
+      {
+        "no": 4,
+        "short": "PO4",
+        "text": "Act in recognition of professional, social ethical responsibility;",
+        "egas": []
+      },
+      {
+        "no": 5,
+        "short": "PO5",
+        "text": "Preserve and promote “Filipino historical and cultural heritage;",
+        "egas": []
+      },
+      {
+        "no": 6,
+        "short": "PO6",
+        "text": "Analyze complex problems, and identify and define the computing requirements needed to design and appropriate solution;",
+        "egas": []
+      },
+      {
+        "no": 7,
+        "short": "PO7",
+        "text": "Apply computing and other knowledge domains to address real-world problems;",
+        "egas": []
+      },
+      {
+        "no": 8,
+        "short": "PO8",
+        "text": "Design and develop computing solutions using a system-level perspective;",
+        "egas": []
+      },
+      {
+        "no": 9,
+        "short": "PO9",
+        "text": "Utilize modern computing tools.",
+        "egas": []
+      }
+    ],
+    "poReference": {
+      "id": "po-30-v1",
+      "version": "BSIT-2026–2027-v1",
+      "sourceFile": "admin-published:BSIT:2026–2027",
+      "sourceSha256": "6d037ef83434efac7eaf184cde67b4fed200a604a15c70e1fbdd89da9a1069b7",
+      "outcomes": [
+        {
+          "no": 1,
+          "short": "PO1",
+          "text": "Articulate and discuss the latest developments in the specific field of practice;",
+          "egas": []
+        },
+        {
+          "no": 2,
+          "short": "PO2",
+          "text": "Effectively communicate orally and in writing using both English and Filipino;",
+          "egas": []
+        },
+        {
+          "no": 3,
+          "short": "PO3",
+          "text": "Work effectively and independently in multi-disciplinary and multi-cultural teams;",
+          "egas": []
+        },
+        {
+          "no": 4,
+          "short": "PO4",
+          "text": "Act in recognition of professional, social ethical responsibility;",
+          "egas": []
+        },
+        {
+          "no": 5,
+          "short": "PO5",
+          "text": "Preserve and promote “Filipino historical and cultural heritage;",
+          "egas": []
+        },
+        {
+          "no": 6,
+          "short": "PO6",
+          "text": "Analyze complex problems, and identify and define the computing requirements needed to design and appropriate solution;",
+          "egas": []
+        },
+        {
+          "no": 7,
+          "short": "PO7",
+          "text": "Apply computing and other knowledge domains to address real-world problems;",
+          "egas": []
+        },
+        {
+          "no": 8,
+          "short": "PO8",
+          "text": "Design and develop computing solutions using a system-level perspective;",
+          "egas": []
+        },
+        {
+          "no": 9,
+          "short": "PO9",
+          "text": "Utilize modern computing tools.",
+          "egas": []
+        }
+      ],
+      "kind": "admin_published",
+      "status": "published",
+      "academicYear": "2026–2027",
+      "contentSha256": "6d037ef83434efac7eaf184cde67b4fed200a604a15c70e1fbdd89da9a1069b7",
+      "association": "owner",
+      "ownerProgramId": 30,
+      "publishedAt": "2026-11-15T06:22:53.000Z",
+      "publishedBy": 1,
+      "supersedes": null
+    }
+  },
+  "description": [
+    {
+      "id": "caps1_desc1",
+      "t": "This course guides third-year Bachelor of Science in Information Technology students through the initial phase of their capstone project, from problem identification and proposal formulation to requirements engineering, architectural modeling, and initial prototype design. Students work in multi-disciplinary project teams to investigate real-world organizational or community computing problems, review relevant literature and existing technologies, and produce Chapters 1 to 3 of the capstone manuscript."
+    },
+    {
+      "id": "caps1_desc2",
+      "t": "Rooted in Catholic Augustinian-Marian values, the course emphasizes research integrity, data privacy compliance, inclusive user-centered design, and socially responsive computing. By the end of the semester, project teams present and defend a complete Capstone Project Proposal and functional design prototype before an evaluation panel."
+    }
+  ],
+  "clos": [
+    {
+      "id": "c26",
+      "title": "Foundational Knowledge",
+      "level": "Introductory",
+      "statement": "Analyze organizational information technology problems and formulate a capstone project scope, objectives, and significance aligned with academic research standards.",
+      "egas": [
+        1,
+        4
+      ],
+      "pos": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "c27",
+      "title": "Skill Development / Evaluate",
+      "level": "Enabling",
+      "statement": "Evaluate related literature, existing systems, and methodology frameworks to justify the technical feasibility and requirements of the proposed information technology solution.",
+      "egas": [
+        1,
+        2,
+        4
+      ],
+      "pos": [
+        6,
+        7,
+        9
+      ]
+    },
+    {
+      "id": "c28",
+      "title": "Application / Create",
+      "level": "Demonstrating",
+      "statement": "Design the system architecture, database schema, user interface prototypes, and complete proposal manuscript for oral defense.",
+      "egas": [
+        1,
+        2,
+        4
+      ],
+      "pos": [
+        2,
+        3,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "c29",
+      "title": "Ethics & Responsibility / Evaluate & Create",
+      "level": "Integration of Values",
+      "statement": "Evaluate the ethical and social responsibilities of a capstone project in Capstone Project 1, and develop a research proposal that upholds professional integrity and Catholic Augustinian-Marian values in service to the community.",
+      "egas": [
+        2,
+        3
+      ],
+      "pos": [
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "caps1_w1",
+      "kind": "lesson",
+      "week": "1",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w1_ilo1",
+          "text": "Explain the institutional vision, mission, capstone policies, and role of ethical computing research in addressing community needs.",
+          "tags": [
+            "clo:c26",
+            "clo:c29",
+            "ega:2",
+            "ega:3",
+            "po:1",
+            "po:4"
+          ]
+        }
+      ],
+      "contents": "- Course Orientation and Institutional Vision, Mission, and Goals of LCUP and CITE\n- Overview of BSIT Capstone Project 1 Policies, Milestones, and Deliverables\n- Capstone Team Formation, Adviser Consultation Guidelines, and Research Ethics",
+      "activities": "- Guided orientation discussion on LCUP Vision-Mission and Capstone Project 1 handbook guidelines\n- Team charter workshop establishing project roles, collaboration norms, and consultation schedules",
+      "tasks": "- Signed Team Charter and Role Matrix evaluated using a collaboration rubric\n- Written reflection paper connecting the LCUP Vision-Mission to ethical IT capstone research",
+      "values": "**Community-orientedness** and **Humility** – Students establish equitable team roles, listen respectfully to teammates, and commit to shared academic norms."
+    },
+    {
+      "id": "caps1_w2",
+      "kind": "lesson",
+      "week": "2",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w2_ilo1",
+          "text": "Identify real-world organizational or community computing problems and propose candidate capstone project topics with beneficiary profiles.",
+          "tags": [
+            "clo:c26",
+            "clo:c29",
+            "ega:1",
+            "ega:3",
+            "po:1",
+            "po:6",
+            "po:7"
+          ]
+        }
+      ],
+      "contents": "- BSIT Capstone Research Domains and Emerging IT Trends\n- Stakeholder Needs Assessment and Beneficiary Selection\n- Topic Ideation and Problem Tree Analysis",
+      "activities": "- Visual and collaborative: In groups, build a problem tree on chart paper or a shared digital board from school-provided case materials, then screen three candidate capstone topics against the identified beneficiary needs\n- Self-paced and reading-based: Individually scan IT trend articles and capstone domain lists, then complete a stakeholder needs and beneficiary profile worksheet that leads to three capsule topic ideas\n- Interactive and field-based: Interview a classmate, staff member or community representative acting as a stakeholder, record their computing problems, and draft candidate topics with a short beneficiary profile\n- Oral and verbal: Rehearse a one-minute pitch of the most promising candidate topic with a partner and refine it based on feedback",
+      "tasks": "- Three Capsule Topic Proposals detailing the partner organization, problem context, and proposed IT intervention graded via a topic screening rubric\n- Oral pitch of candidate capstone topics with peer and instructor feedback",
+      "values": "**Compassion** and **Missionary Spirit** – Students prioritize partner organizations and underserved communities whose operational challenges can be alleviated through computing solutions."
+    },
+    {
+      "id": "caps1_w3",
+      "kind": "lesson",
+      "week": "3",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w3_ilo1",
+          "text": "Formulate the project context, general and specific problem statements, and measurable project objectives for the approved topic.",
+          "tags": [
+            "clo:c26",
+            "ega:1",
+            "po:6",
+            "po:7"
+          ]
+        }
+      ],
+      "contents": "- Chapter 1 Structure: Project Context and Background of the Study\n- Formulating General and Specific Problem Statements\n- Writing SMART Project Objectives",
+      "activities": "- Workshop on drafting the Project Context and aligning specific problems with measurable project objectives\n- Peer critique of problem-to-objective alignment matrices",
+      "tasks": "- Draft of Chapter 1 Project Context, Problem Statement, and Objectives scored with a proposal writing rubric\n- Problem-Objective Alignment Matrix worksheet",
+      "values": "**Interiority** and **Courage** – Students critically examine root causes of organizational problems and articulate honest, well-grounded project objectives."
+    },
+    {
+      "id": "caps1_w4",
+      "kind": "lesson",
+      "week": "4",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w4_ilo1",
+          "text": "Define the significance of the study, project scope and limitations, and operational definition of terms for Chapter 1.",
+          "tags": [
+            "clo:c26",
+            "clo:c29",
+            "ega:1",
+            "ega:3",
+            "po:2",
+            "po:6"
+          ]
+        }
+      ],
+      "contents": "- Significance of the Study for Target Beneficiaries and Stakeholders\n- Defining Project Scope, Boundaries, and Delimitations\n- Operational Definition of Technical Terms",
+      "activities": "- Guided writing session on delineating system boundaries, module inclusions, and stakeholder benefits\n- Small-group review of operational definitions and scope constraints",
+      "tasks": "- Complete Chapter 1 Manuscript Draft (Introduction, Project Context, Objectives, Scope and Limitations, Significance, and Definition of Terms) evaluated with a Chapter 1 rubric\n- Oral defense of Chapter 1 scope and boundaries during adviser consultation",
+      "values": "**Humility** and **Community-orientedness** – Students set realistic, transparent project boundaries and clearly state how each stakeholder group benefits from the study."
+    },
+    {
+      "id": "caps1_w5",
+      "kind": "lesson",
+      "week": "5",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w5_ilo1",
+          "text": "Evaluate scholarly literature and existing information systems to construct a thematic review and comparative feature matrix.",
+          "tags": [
+            "clo:c27",
+            "ega:1",
+            "ega:4",
+            "po:1",
+            "po:6",
+            "po:9"
+          ]
+        }
+      ],
+      "contents": "- Chapter 2 Structure: Review of Related Literature and Systems (RRLS)\n- Literature Search Strategies, Source Credibility, and APA 7th Edition Citation Standards\n- Benchmarking Existing Local and Foreign Systems using a Comparative Matrix",
+      "activities": "- Individual, self-paced database research session where students search the library and school-provided databases, judge source credibility, and log at least fifteen recent studies and technical documents in an APA 7th edition annotated bibliography\n- Collaborative workshop where small groups benchmark local and foreign systems in a shared Comparative Feature Matrix, then write a short thematic synthesis that states the research gap\n- Visual, hands-on option: students build a concept map or color-coded theme chart of their sources, then transfer the findings into the comparative matrix and present the gap to a peer for feedback",
+      "tasks": "- Annotated Bibliography of at least fifteen recent scholarly and technical sources formatted in APA 7th edition\n- Comparative Systems Matrix and Synthesis Paper evaluated using an RRLS rubric",
+      "values": "**Interiority** and **Humility** – Students practice intellectual honesty through accurate citation, proper attribution, and ethical synthesis of prior work."
+    },
+    {
+      "id": "caps1_w6",
+      "kind": "exam",
+      "week": "6",
+      "ilos": [
+        {
+          "id": "caps1_w6_ilo1",
+          "text": "Review topics covered in Weeks 1 to 5 and submit the revised Chapter 1 and initial Chapter 2 deliverables.",
+          "tags": []
+        }
+      ],
+      "contents": "**PRELIM EXAMINATION**",
+      "activities": "- Examination",
+      "tasks": "- Preliminary Written Examination and Chapter 1 Colloquium Assessment scored with an evaluation rubric",
+      "values": "**Interiority** and **Courage** – Students uphold academic honesty and personal integrity throughout the preliminary examination."
+    },
+    {
+      "id": "caps1_w7",
+      "kind": "lesson",
+      "week": "7",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w7_ilo1",
+          "text": "Formulate the theoretical and conceptual frameworks (IPO or research paradigm) that ground the proposed information technology solution.",
+          "tags": [
+            "clo:c27",
+            "ega:1",
+            "ega:4",
+            "po:6",
+            "po:7",
+            "po:8"
+          ]
+        }
+      ],
+      "contents": "- Theoretical Framework: Computing Theories, Algorithms, and Standards\n- Conceptual Framework and Research Paradigm\n- Complete Chapter 2 Integration and Synthesis",
+      "activities": "- Studio workshop on mapping theoretical foundations to the system conceptual framework\n- Peer review of complete Chapter 2 manuscripts for coherence and citation accuracy",
+      "tasks": "- Complete Chapter 2 Manuscript (Related Literature, Related Systems, Comparative Matrix, and Conceptual Framework) graded with a Chapter 2 rubric\n- Diagram presentation explaining the theoretical and conceptual paradigm",
+      "values": "**Courage** and **Interiority** – Students ground their system concepts in sound computing principles and reflect on constructive critique."
+    },
+    {
+      "id": "caps1_w8",
+      "kind": "lesson",
+      "week": "8",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w8_ilo1",
+          "text": "Select an appropriate software development methodology and formulate ethical data-gathering instruments for requirements elicitation.",
+          "tags": [
+            "clo:c27",
+            "clo:c29",
+            "ega:1",
+            "ega:2",
+            "po:4",
+            "po:6",
+            "po:8"
+          ]
+        }
+      ],
+      "contents": "- Chapter 3 Structure: Technical Background and Software Development Methodology (Agile, Scrum, RUP, Prototyping)\n- Requirements Elicitation Techniques: Interviews, Observation, Document Analysis, and Surveys\n- Informed Consent, Data Privacy Act (RA 10173) Compliance, and Research Ethics in Data Collection",
+      "activities": "- Case analysis comparing software life-cycle models using printed or school-provided reference guides\n- Drafting and validating interview guides, survey questionnaires, and informed consent forms",
+      "tasks": "- Chapter 3 Methodology Section and Validated Data-Gathering Instruments with Informed Consent Forms scored via a methodology rubric\n- Ethics and Data Privacy Compliance Checklist for stakeholder interviews",
+      "values": "**Compassion** and **Humility** – Students respect participant privacy, secure informed consent, and treat community stakeholders with dignity during requirements gathering."
+    },
+    {
+      "id": "caps1_w9_10",
+      "kind": "lesson",
+      "week": "9-10",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w9_ilo1",
+          "text": "Analyze functional and non-functional system requirements and evaluate technical, operational, and economic feasibility.",
+          "tags": [
+            "clo:c27",
+            "clo:c28",
+            "ega:1",
+            "ega:2",
+            "po:6",
+            "po:7",
+            "po:8"
+          ]
+        }
+      ],
+      "contents": "- Functional and Non-Functional Requirements Specification (FURPS / IEEE 830 Standards)\n- Technical, Operational, Schedule, and Economic Feasibility Analysis\n- Project Scheduling: Work Breakdown Structure (WBS) and Gantt Chart",
+      "activities": "- Individual hands-on workshop on lab computers: classify the capstone project's needs into functional and non-functional requirements (FURPS) in an IEEE 830-style SRS draft, then analyze its technical, operational, schedule and economic feasibility in a feasibility report\n- Collaborative paper-based workshop using offline worksheet templates: in small groups, sort stakeholder needs into functional and non-functional requirements, rate and justify each feasibility dimension, and draft the project WBS and Gantt chart on large sheets\n- Self-paced visual option: study a sample SRS and feasibility report with a guide checklist, annotate how requirements and feasibility findings are specified and justified, then apply the same structure to the team's own project",
+      "tasks": "- Software Requirements Specification (SRS) and Feasibility Analysis Report graded with an SRS rubric\n- Project Work Breakdown Structure (WBS) and 2-Semester Gantt Chart",
+      "values": "**Community-orientedness** and **Interiority** – Students balance technical ambition with realistic operational and resource constraints of the partner organization."
+    },
+    {
+      "id": "caps1_w11",
+      "kind": "lesson",
+      "week": "11",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w11_ilo1",
+          "text": "Model system processes and interactions using Context Diagrams, Data Flow Diagrams, and Unified Modeling Language diagrams.",
+          "tags": [
+            "clo:c28",
+            "ega:1",
+            "ega:2",
+            "po:8",
+            "po:9"
+          ]
+        }
+      ],
+      "contents": "- Process Modeling: Context Diagram and Decomposition Data Flow Diagrams (DFD)\n- Object-Oriented Modeling with UML: Use Case Diagrams, Activity Diagrams, and Sequence Diagrams\n- Consistency Verification Across System Models",
+      "activities": "- Hands-on modeling workshop: students draw a Context Diagram, decomposition DFD, and UML Use Case, Activity, and Sequence Diagrams for their capstone system using lab computers or printed modeling templates\n- Visual self-paced tutorial: students study worked sample Context Diagram, DFD, and UML diagrams, then redraw them for their own project using a diagramming tool or colored sketch paper\n- Collaborative cross-team walkthrough: pairs exchange models and check consistency between the DFD, Use Case, Activity, and Sequence Diagrams, recording findings on a critique sheet",
+      "tasks": "- System Process and UML Modeling Portfolio (Context Diagram, DFD, Use Case, Activity, and Sequence Diagrams) scored with a modeling rubric\n- Model walkthrough critique sheet",
+      "values": "**Courage** and **Humility** – Students present their system models for peer walkthroughs and revise design flaws discovered during review."
+    },
+    {
+      "id": "caps1_w12",
+      "kind": "exam",
+      "week": "12",
+      "ilos": [
+        {
+          "id": "caps1_w12_ilo1",
+          "text": "Review topics covered in Weeks 7 to 11 and submit the complete requirements and process modeling portfolio.",
+          "tags": []
+        }
+      ],
+      "contents": "**MIDTERM EXAMINATION**",
+      "activities": "- Examination",
+      "tasks": "- Midterm Written Examination and Chapters 1–2 plus Initial Chapter 3 Progress Defense graded with an assessment rubric",
+      "values": "**Interiority** and **Humility** – Students practice honesty, self-discipline, and openness to feedback during the midterm assessment."
+    },
+    {
+      "id": "caps1_w13_14",
+      "kind": "lesson",
+      "week": "13-14",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w13_ilo1",
+          "text": "Design normalized database schemas, entity-relationship diagrams, data dictionaries, and system deployment architecture.",
+          "tags": [
+            "clo:c28",
+            "ega:1",
+            "ega:2",
+            "po:8",
+            "po:9"
+          ]
+        }
+      ],
+      "contents": "- Data Modeling: Entity-Relationship Diagrams (ERD) and Database Normalization (1NF to 3NF)\n- Data Dictionary and Storage Specifications\n- System Architecture, Network Topology, Hardware/Software Stack, and Security Controls",
+      "activities": "- Individual design studio: draw the ERD, normalize tables from 1NF to 3NF, and write the data dictionary using lab computers with diagramming software or printed schema design sheets\n- Pair or small-group design workshop: sketch the system architecture, network topology, hardware/software stack, and security controls on a whiteboard or poster paper, then explain the design to peers for feedback\n- Self-paced guided worksheet: normalize a sample unnormalized table step by step and complete a data dictionary template, then check it against a security and data privacy checklist for the team's own tables, access controls, and deployment diagram",
+      "tasks": "- Normalized ERD, Data Dictionary, and System Architecture Specification graded using a database and architecture rubric\n- Database schema and security verification checklist",
+      "values": "**Interiority** and **Compassion** – Students design secure data architectures that safeguard user data and protect community stakeholders from privacy breaches."
+    },
+    {
+      "id": "caps1_w15",
+      "kind": "lesson",
+      "week": "15",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w15_ilo1",
+          "text": "Develop accessible wireframes and an interactive prototype of the core modules of the proposed system, and draft an ISO/IEC 25010-based acceptance evaluation plan for it.",
+          "tags": [
+            "clo:c27",
+            "clo:c28",
+            "ega:1",
+            "ega:2",
+            "po:8",
+            "po:9"
+          ]
+        }
+      ],
+      "contents": "- Human-Centered UI/UX Wireframing, Storyboarding, and Accessibility Principles\n- Interactive Prototype Development for Core System Modules\n- Software Verification, Validation, and Acceptance Evaluation Plan (ISO/IEC 25010)",
+      "activities": "- UI/UX prototyping and usability walkthrough using school-provided lab computers or paper prototype kits\n- Workshop on formulating the ISO/IEC 25010 evaluation instrument and test cases",
+      "tasks": "- Interactive UI/UX Prototype and Screen Specification Document evaluated with a prototype rubric\n- Software Test Plan and ISO/IEC 25010 Evaluation Instrument",
+      "values": "**Compassion** and **Community-orientedness** – Students design inclusive, accessible interfaces tailored to the abilities and workflow of target users."
+    },
+    {
+      "id": "caps1_w16_17",
+      "kind": "lesson",
+      "week": "16-17",
+      "authoringOrder": 1,
+      "ilos": [
+        {
+          "id": "caps1_w16_ilo1",
+          "text": "Integrate Chapters 1 to 3 into a cohesive capstone proposal manuscript and defend the proposal in a mock oral presentation.",
+          "tags": [
+            "clo:c26",
+            "clo:c27",
+            "clo:c28",
+            "clo:c29",
+            "ega:1",
+            "ega:2",
+            "ega:3",
+            "ega:4",
+            "po:2",
+            "po:3",
+            "po:4",
+            "po:8"
+          ]
+        }
+      ],
+      "contents": "- Complete Capstone Proposal Manuscript Integration (Chapters 1, 2, 3, Appendices, and References)\n- Plagiarism Check, Manuscript Formatting, and Technical Editing\n- Mock Proposal Defense, Prototype Demonstration, and Panel Question-and-Answer",
+      "activities": "- Individual manuscript integration workshop: students merge Chapters 1 to 3, Appendices and References into one manuscript, run a plagiarism check, and fix formatting with a self-paced editing checklist (for independent, detail-oriented learners)\n- Peer-review manuscript audit: pairs or small groups swap manuscripts, mark gaps in chapter coherence, citations and formatting, and give written feedback before the adviser consultation (for collaborative learners)\n- Mock oral defense with live prototype demonstration: students present the proposal to a peer and faculty panel and answer panel questions, with a rehearsal option using slides, a recorded practice run, or a live walkthrough (for verbal, visual and hands-on learners)",
+      "tasks": "- Complete Pre-Oral Capstone Proposal Manuscript (Chapters 1 to 3) evaluated with the institutional manuscript rubric\n- Mock Proposal Defense and Prototype Demonstration scored using the oral defense rubric",
+      "values": "**Courage**, **Humility**, and **Missionary Spirit** – Students present their research and prototype clearly, collaborate as a unified team, and constructively address panel recommendations."
+    },
+    {
+      "id": "caps1_w18",
+      "kind": "exam",
+      "week": "18",
+      "ilos": [
+        {
+          "id": "caps1_w18_ilo1",
+          "text": "Defend the final Capstone Project 1 Proposal Manuscript and prototype before the oral defense panel.",
+          "tags": []
+        }
+      ],
+      "contents": "**FINAL EXAMINATION**",
+      "activities": "- Examination",
+      "tasks": "- Final Examination and Formal Capstone Project 1 Proposal Oral Defense scored with the official defense rubric",
+      "values": "**Courage**, **Humility**, and **Community-orientedness** – Students defend their capstone project proposal with professional integrity and incorporate panel revisions."
+    }
+  ],
+  "reqs": [
+    {
+      "id": "caps1_req1",
+      "t": "Approved Capstone Project Topic Proposal and Signed Team Charter"
+    },
+    {
+      "id": "caps1_req2",
+      "t": "Complete and Adviser-Endorsed Capstone Proposal Manuscript (Chapters 1 to 3) evaluated with the institutional manuscript rubric"
+    },
+    {
+      "id": "caps1_req3",
+      "t": "System Analysis and Design Portfolio (SRS, Context Diagram, DFD, UML Diagrams, Normalized ERD, Data Dictionary, and System Architecture)"
+    },
+    {
+      "id": "caps1_req4",
+      "t": "Interactive UI/UX Prototype and ISO/IEC 25010 Software Evaluation Plan"
+    },
+    {
+      "id": "caps1_req5",
+      "t": "Major Written Examinations and Formal Capstone Proposal Oral Defense scored using the panel defense rubric"
+    }
+  ],
+  "refs": {
+    "books": {
+      "na": false,
+      "items": [
+        {
+          "id": "caps1_ref1",
+          "t": "Sommerville, I. (2021). Engineering software products: An introduction to modern software engineering (1st ed.). Pearson."
+        },
+        {
+          "id": "caps1_ref2",
+          "t": "Pressman, R. S., & Maxim, B. R. (2020). Software engineering: A practitioner's approach (9th ed.). McGraw-Hill."
+        },
+        {
+          "id": "caps1_ref3",
+          "t": "Creswell, J. W., & Creswell, J. D. (2023). Research design: Qualitative, quantitative, and mixed methods approaches (6th ed.). Sage."
+        },
+        {
+          "id": "caps1_ref4",
+          "t": "Dennis, A., Wixom, B. H., & Tegarden, D. (2021). Systems analysis and design: An object-oriented approach with UML (6th ed.). Wiley."
+        },
+        {
+          "id": "caps1_ref5",
+          "t": "Lazar, J., Feng, J. H., & Hochheiser, H. (2022). Research methods in human-computer interaction (2nd ed.). Elsevier."
+        }
+      ]
+    },
+    "program": {
+      "na": true,
+      "items": []
+    },
+    "online": {
+      "na": true,
+      "items": []
+    },
+    "electronics": {
+      "na": true,
+      "items": []
+    }
+  },
+  "grading": {
+    "rows": [
+      {
+        "id": "caps1_grd1",
+        "label": "Class Standing, Proposal Deliverables, and Rubrics",
+        "abbr": "CS",
+        "pct": "60"
+      },
+      {
+        "id": "caps1_grd2",
+        "label": "Major Examinations and Proposal Defense",
+        "abbr": "ME",
+        "pct": "40"
+      }
+    ],
+    "override": {
+      "on": false,
+      "term": "",
+      "final": ""
+    }
+  },
+  "catalog": {
+    "institution": {
+      "vision": "Moved by the Spirit of the Risen Christ, La Consolacion University Philippines, rooted in Gospel values as a Catholic Augustinian-Marian institution, envisions to become a catalyst for the holistic transformation of all persons and communities.",
+      "mission": {
+        "lead": "LCUP commits to generate and make available to all persons and communities’ programs and services that will enable them to:",
+        "items": [
+          "exhibit academic and technical competence in their respective areas of discipline in the local and international environment;",
+          "demonstrate their knowledge, critical thinking and creativity by exploring the various avenues of learning and searching for truth;",
+          "manifest their willingness to serve specially the marginalized sector of our society;",
+          "demonstrate productivity in various areas of learning as responsible citizens of the society; and",
+          "live the Gospel values in the varied aspects of their personal and professional lives."
+        ]
+      },
+      "egas": [
+        {
+          "no": 1,
+          "name": "Critical and Creative thinker",
+          "short": "Critical and Creative Thinker"
+        },
+        {
+          "no": 2,
+          "name": "Competent Catholic Augustinian-Marian Professional",
+          "short": "Competent Professional"
+        },
+        {
+          "no": 3,
+          "name": "Socially Responsive Steward",
+          "short": "Socially Responsive Steward"
+        },
+        {
+          "no": 4,
+          "name": "Transformative Lifelong learner",
+          "short": "Transformative Lifelong Learner"
+        }
+      ]
+    },
+    "program": {
+      "code": "BSIT",
+      "name": "BS Information Technology",
+      "egas": [
+        {
+          "no": 1,
+          "name": "Critical and Creative thinker",
+          "short": "Critical and Creative Thinker"
+        },
+        {
+          "no": 2,
+          "name": "Competent Catholic Augustinian-Marian Professional",
+          "short": "Competent Professional"
+        },
+        {
+          "no": 3,
+          "name": "Socially Responsive Steward",
+          "short": "Socially Responsive Steward"
+        },
+        {
+          "no": 4,
+          "name": "Transformative Lifelong learner",
+          "short": "Transformative Lifelong Learner"
+        }
+      ],
+      "pos": [
+        {
+          "no": 1,
+          "short": "PO1",
+          "text": "Articulate and discuss the latest developments in the specific field of practice;",
+          "egas": []
+        },
+        {
+          "no": 2,
+          "short": "PO2",
+          "text": "Effectively communicate orally and in writing using both English and Filipino;",
+          "egas": []
+        },
+        {
+          "no": 3,
+          "short": "PO3",
+          "text": "Work effectively and independently in multi-disciplinary and multi-cultural teams;",
+          "egas": []
+        },
+        {
+          "no": 4,
+          "short": "PO4",
+          "text": "Act in recognition of professional, social ethical responsibility;",
+          "egas": []
+        },
+        {
+          "no": 5,
+          "short": "PO5",
+          "text": "Preserve and promote “Filipino historical and cultural heritage;",
+          "egas": []
+        },
+        {
+          "no": 6,
+          "short": "PO6",
+          "text": "Analyze complex problems, and identify and define the computing requirements needed to design and appropriate solution;",
+          "egas": []
+        },
+        {
+          "no": 7,
+          "short": "PO7",
+          "text": "Apply computing and other knowledge domains to address real-world problems;",
+          "egas": []
+        },
+        {
+          "no": 8,
+          "short": "PO8",
+          "text": "Design and develop computing solutions using a system-level perspective;",
+          "egas": []
+        },
+        {
+          "no": 9,
+          "short": "PO9",
+          "text": "Utilize modern computing tools.",
+          "egas": []
+        }
+      ]
+    },
+    "subjectId": 790,
+    "savedAt": "2026-11-15T09:08:54.281Z"
+  }
+}

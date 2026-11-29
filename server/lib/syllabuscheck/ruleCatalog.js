@@ -1,0 +1,18 @@
+'use strict';
+// Catalogue of the fixed (no-AI) checks every check runs: the registered v4 standard, the institutional validation rules of the engine and the advisory
+// quality notes. The AI questions are the new AI Checker's (pipeline/), listed per question in ruleCoverage.js relationshipInstances. The old checker's AI
+// relationship, Policy V2, staged, verdict and APA-subcheck rules were removed with the old AI Checker.
+const standard = require('../compliance/standard-v4.json');
+const replaced = ['C-04','R-02','R-03'];
+const file = name => `server/lib/syllabuscheck/${name}.js`;
+const base = (ruleId,name,category,implementation,extra={}) => ({ruleId,name,category,implementation,implemented:true,method:'deterministic',flag:null,scoring:'advisory',authority:'Existing repository requirement; institutional limitations remain applicable',...extra});
+const names = ['Course code','Course title','Academic program','Course description','Prerequisite','Lecture and laboratory units','CLO presence','Learning plan and ILO presence','Institutional Vision','Institutional Mission','EGAs','POs','ILO-to-CLO tag presence','CLO/PO/EGA tag validity','Learning plan columns','Learning plan content','ILO numbering gaps','Week chronology','Minimum requirements','Requirement numbering','Reference categories','Reference N/A consistency','Grading components','Grading total 100%','Custom grading formula completeness','Grading formula consistency','Signatory structure'];
+const forms = standard.rules.map(r => base(r.id,r.id.startsWith('T-')?names[Number(r.id.slice(2))-1]:r.fix,r.area,'server/lib/compliance/rules.js',{
+  authority:'server/lib/compliance/standard-v4.json (existing scoring; assumptions listed in that file)', requirement:r.message,
+  scoring:replaced.includes(r.id)?'replaced; no Hybrid-2 deduction':`weighted base: ${r.area}, rule weight ${r.weight}`, replacedBy:replaced.includes(r.id)?['LINK']:[], dependencies:r.params, namespace:'registered_standard'}));
+const hard = ['CUR-REF','CUR-CODE','CUR-FIELD','INST-MASTER','INST-EXACT','PO-MASTER','PO-EXACT','CLO-ID','CLO-MAP','ILO-MAP','HEADER','WEEK','WEEK-DUP','WEEK-GAP','ILO-MISSING','ILO-GAP','ILO-NUM','GRADE-RANGE','GRADE-100','VALUE','LINK','AI-REQUIRED'].map(id => base(id,id,'institutional_validation',file(['CLO-ID','CLO-MAP','ILO-MAP','GRADE-RANGE','GRADE-100','WEEK'].includes(id)?'validation':'engine'),{namespace:'hybrid_validation',scoring:id==='VALUE'?'existing -1 per missing lesson':id==='LINK'?'existing -2 per confirmed failed link; unavailable has no deduction':id==='CUR-CODE'?'existing critical zero / gate':'existing hard gate; no added deduction',dependencies:id.startsWith('CUR')?'Approved curriculum':id.startsWith('INST')?'Institutional master':id.startsWith('PO')?'Approved program POs':id==='LINK'?'Public reference URL and configured link checker':id==='AI-REQUIRED'?'The new AI Checker (pipeline/official.js) completes':null}));
+const qualityIds = ['outcome.vagueVerb','outcome.broad','outcome.practicalCompetency','outcome.duplicate','progression.singleLesson','coverage.repeatedContent','assessment.namedOnly','assessment.noRubricMentioned','assessment.dominantComponent','workload.manyTasksInAWeek','workload.assessmentClustering','access.dependsOnResources'];
+const quality = qualityIds.map(id=>base(id,id,'quality_note',file('quality'),{namespace:'quality',dependencies:'Applicable authored outcomes, lessons, grading or resources; heuristic advice only'}));
+const catalog = [...forms,...hard,...quality];
+if (new Set(catalog.map(r=>r.ruleId)).size!==catalog.length) throw Error('Duplicate rule catalogue identifiers');
+module.exports = {catalog,replaced,qualityIds};

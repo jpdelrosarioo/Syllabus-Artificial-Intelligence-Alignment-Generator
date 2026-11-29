@@ -1,0 +1,479 @@
+{
+  "status": "stopped",
+  "syllabus": "CPE 101 DISCRETE MATHEMATICS",
+  "noAi": {
+    "status": "incomplete",
+    "score": null,
+    "baseScore": 100,
+    "blocking": [
+      "AI-REQUIRED"
+    ]
+  },
+  "official": {
+    "score": 67,
+    "ready": true,
+    "alignment": "completed",
+    "coverage": {
+      "total": 147,
+      "verified": 142
+    },
+    "points": 33,
+    "areaPoints": {
+      "clo": 5,
+      "content": 3,
+      "ilo": 5,
+      "activities": 5,
+      "tasks": 5,
+      "values": 5,
+      "references": 3
+    },
+    "misalignments": 52,
+    "review": 1,
+    "notChecked": 5
+  },
+  "suggestions": [
+    {
+      "id": "RP:clo:cpe101_clo3",
+      "path": "clos[2].statement",
+      "title": "Suggested alignment revision (needs faculty review)",
+      "before": "Design and bake artisan sourdough bread and French pastries using traditional fermentation, kneading, and oven-steaming techniques.",
+      "after": "Design discrete-structure-based solutions, such as graph, tree, or counting models, that meet realistic computing constraints and applicable standards in computer engineering problems.",
+      "why": "Replaced the baking topic with a Discrete Mathematics 'design' (create-level) outcome that builds PO 3's design ability and supports EGA 2, keeping CLO 3's Demonstrating level and staying distinct from CLOs 1, 2 and 4.",
+      "fixes": [
+        "SEM:CLO-TITLE|clo:cpe101_clo3",
+        "SEM:CLO-PO|clo:cpe101_clo3|po:3",
+        "SEM:CLO-EGA|clo:cpe101_clo3|ega:2"
+      ]
+    },
+    {
+      "id": "RP:clo:cpe101_clo4",
+      "path": "clos[3].statement",
+      "title": "Suggested alignment revision (needs faculty review)",
+      "before": "Memorize the definitions of basic graph terminology and list the names of common tree traversal orders from a handout.",
+      "after": "Justify the responsible and ethical use of discrete mathematics models, such as graphs, trees, and finite-state machines, in reliable computing solutions that serve society.",
+      "why": "Replaced the remember-level verbs with the evaluate-level verb \"justify\" and added an ethics and social responsibility focus on discrete structures, which supports PO 6 and EGA 3 while staying on the subject and leaving room for the Week 17 finite-state machine and ethics-reflection work.",
+      "fixes": [
+        "SEM:CLO-LEVEL|clo:cpe101_clo4",
+        "SEM:CLO-PO|clo:cpe101_clo4|po:6",
+        "SEM:CLO-EGA|clo:cpe101_clo4|ega:3",
+        "SEM:RULE:CLO-LEVEL-LABEL:{\"clo\":4,\"cloId\":\"cpe101_clo4\"}"
+      ]
+    },
+    {
+      "id": "RP:content:cpe101_w10",
+      "path": "plan[9].contents",
+      "title": "Suggested alignment revision (needs faculty review)",
+      "before": "Floral Arrangement, Bouquet Color Harmony, and Wedding Centerpiece Design",
+      "after": "Inclusion-Exclusion Principle, Counting with Repetition (Combinations with Repetition), Binomial Coefficients, and Pascal's Triangle",
+      "why": "Replaced the off-subject floral design topics with Discrete Mathematics counting topics that extend Week 9's counting principles and come before the recurrence relations of Week 11, so the sequence still works and the topics are not repeated.",
+      "fixes": [
+        "SEM:CONTENT-TITLE|content:cpe101_w10"
+      ]
+    },
+    {
+      "id": "RP:ilo:cpe101_ilo3",
+      "path": "plan[2].ilos[0].text",
+      "title": "Suggested alignment revision",
+      "before": "The instructor will discuss De Morgan's laws and demonstrate quantifier negation on the board.",
+      "after": "Use De Morgan's laws to simplify compound propositions and to negate quantified statements written in predicate logic.",
+      "why": "Rewrote the ILO as a student action with the single verb 'use' (apply level, matching CLO 1's 'apply'), keeping the week's topics of De Morgan's laws, predicates and quantifiers so it still fits the worksheet, practice activities and values.",
+      "fixes": [
+        "SEM:ILO-CLO|ilo:cpe101_ilo3|clo:cpe101_clo1"
+      ]
+    },
+    {
+      "id": "RP:ilo:cpe101_ilo4",
+      "path": "plan[3].ilos[0].text",
+      "title": "Suggested alignment revision",
+      "before": "Design a normalized relational database schema and write SQL join queries for a retail inventory system.",
+      "after": "Use direct proof and mathematical induction to prove statements about integers and recursively defined sequences in computer engineering contexts.",
+      "why": "Replaced the off-topic database/SQL create-level outcome with an apply-level ILO on direct proof and induction from Week 4's content, matching CLO 1's apply verb and the existing proof-writing activities, portfolio task and Courage value.",
+      "fixes": [
+        "SEM:ILO-CONTENT|ilo:cpe101_ilo4",
+        "SEM:ILO-CLO|ilo:cpe101_ilo4|clo:cpe101_clo1"
+      ]
+    },
+    {
+      "id": "RP:activities:cpe101_w2",
+      "path": "plan[1].activities",
+      "title": "Suggested alignment revision",
+      "before": "- Lecture on propositional logic and truth tables",
+      "after": "- Hands-on worksheet: students build truth tables for compound propositions (using negation, conjunction, disjunction, conditional and biconditional) row by row, individually, with a short guided example first\n- Collaborative pair activity: partners take turns writing a compound proposition from a real-life situation (e.g., access rules for a computer lab) and construct its truth table, then check each other's work\n- Self-paced online practice: students use an interactive truth table generator to build tables for given compound propositions, then verify their own tables against the tool's output",
+      "why": "Replaced the listen-only lecture with three activities (hands-on worksheet, collaborative pair work, self-paced practice) in which students construct truth tables, matching the ILO's create-level verb and giving diverse alternatives while still supporting the existing truth-table quiz.",
+      "fixes": [
+        "SEM:ACTIVITY-FIT|activities:cpe101_w2",
+        "SEM:RULE:ACTIVITY-OPTIONS:{\"week\":\"2\",\"row\":\"cpe101_w2\"}"
+      ]
+    },
+    {
+      "id": "RP:activities:cpe101_w8",
+      "path": "plan[7].activities",
+      "title": "Suggested alignment revision",
+      "before": "- Practice a traditional folk-dance routine in groups\n- Discuss stage costume color combinations and choreography",
+      "after": "- Work in small groups on a problem set: for given functions (e.g., f(x)=2x+3, g(x)=x^2 on different domains), test and justify whether each is injective, surjective or bijective, using counterexamples or arrow diagrams\n- Individually or in pairs, compute composite functions (f∘g and g∘f) and find the inverse of bijective functions in a worksheet, then check the results by verifying f(f^-1(x))=x\n- Use a self-paced online tool or graphing software to sketch functions, apply the horizontal-line test, and explain which ones are bijective and have an inverse",
+      "why": "Replaced the unrelated folk-dance and costume activities with function-focused activities that make students evaluate injectivity, surjectivity and bijectivity and compute composites and inverses, offering collaborative, worksheet and self-paced alternatives.",
+      "fixes": [
+        "SEM:ACTIVITY-FIT|activities:cpe101_w8"
+      ]
+    },
+    {
+      "id": "RP:activities:cpe101_w13",
+      "path": "plan[12].activities",
+      "title": "Suggested alignment revision",
+      "before": "- Lecture on graph terminology and matrix representations",
+      "after": "- Pair work: given several undirected and directed graphs, compute each vertex's degree sequence, check it with the Handshaking Lemma, and compare adjacency lists with adjacency matrices to analyze the graphs' structure\n- Hands-on worksheet: build adjacency and incidence matrices from graph drawings, then examine the matrices to read back degrees and edge directions\n- Visual self-paced activity: use an online graph visualizer to draw a graph model, switch between its list and matrix forms, and write a short analysis of what each representation shows",
+      "why": "Replaced the passive lecture with three varied hands-on activities in which students analyze graphs using degrees, adjacency lists and matrices, so the ILO's analyze level is practised and alternatives are offered.",
+      "fixes": [
+        "SEM:ACTIVITY-FIT|activities:cpe101_w13",
+        "SEM:RULE:ACTIVITY-OPTIONS:{\"week\":\"13\",\"row\":\"cpe101_w13\"}"
+      ]
+    },
+    {
+      "id": "RP:activities:cpe101_w15",
+      "path": "plan[14].activities",
+      "title": "Suggested alignment revision",
+      "before": "- Listen to an audio recording of European capital cities and repeat their spelling aloud\n- Copy capital city names onto flashcards",
+      "after": "- Work individually on a problem set: given weighted connected graphs, apply Prim's algorithm step by step on paper to construct a minimum spanning tree and compute its total weight\n- In pairs, use Kruskal's algorithm on a weighted network (for example, a campus cabling layout), sorting edges, avoiding cycles, and building the minimum spanning tree on a printed graph\n- Self-paced hands-on: trace both algorithms with an online graph visualizer or a short worksheet, then check that Prim's and Kruskal's give trees of the same minimum weight for the same graph",
+      "why": "Replaced the off-topic capital-city listening and copying tasks with varied activities in which students apply Prim's and Kruskal's algorithms to build minimum spanning trees, matching the apply-level ILO and the week's content.",
+      "fixes": [
+        "SEM:ACTIVITY-FIT|activities:cpe101_w15"
+      ]
+    },
+    {
+      "id": "RP:tasks:cpe101_w7",
+      "path": "plan[6].tasks",
+      "title": "Suggested alignment revision",
+      "before": "- Write a 1,000-word reflective essay on the rise and fall of the Roman Empire and ancient Mediterranean architecture",
+      "after": "- Problem set: given binary relations as sets of ordered pairs, matrices and directed graphs, analyze each one and justify whether it is reflexive, symmetric, antisymmetric or transitive, and whether it is an equivalence relation or a partial order\n- Practical exercise: for a given equivalence relation, determine its equivalence classes; for a given poset, draw its Hasse diagram and identify its maximal and minimal elements, explaining each classification\n- Short written quiz: examine new relations and differentiate equivalence relations from partial orders, with a justification for every property claimed",
+      "why": "Replaced the off-topic Roman history essay with analysis tasks on relation properties, equivalence relations and partial orders that follow the matrix/graph lab and card-sorting activities and assess the ILO's 'analyze' level.",
+      "fixes": [
+        "SEM:TASK-FIT|tasks:cpe101_w7",
+        "SEM:TASK-ILO|tasks:cpe101_w7"
+      ]
+    },
+    {
+      "id": "RP:tasks:cpe101_w16",
+      "path": "plan[15].tasks",
+      "title": "Suggested alignment revision",
+      "before": "- True-or-false recall quiz identifying the names of kitchen utensils from photographs",
+      "after": "- Problem set: simplify given Boolean expressions using Boolean algebra identities, showing each identity applied\n- Performance task: minimize 3- and 4-variable Boolean functions with Karnaugh maps by grouping the cells, then draw the resulting logic gate circuit\n- Practical exercise: build the simplified circuit in the logic gate simulator and verify with a truth table that it matches the original function",
+      "why": "Replaced the unrelated kitchen-utensil recall quiz with apply-level problem-solving and performance tasks on Boolean simplification, Karnaugh maps and logic gates that follow from the week's workshop and simulator activities.",
+      "fixes": [
+        "SEM:TASK-FIT|tasks:cpe101_w16",
+        "SEM:TASK-ILO|tasks:cpe101_w16"
+      ]
+    },
+    {
+      "id": "RP:values:cpe101_w8",
+      "path": "plan[7].values",
+      "title": "Suggested alignment revision",
+      "before": "Compassion: support classmates patiently while practicing group routines.",
+      "after": "Humility: acknowledging mistakes when testing whether a function is injective, surjective or bijective, and patiently accepting peers' corrections while computing composite and inverse functions.",
+      "why": "Replaced the off-subject 'group routines' wording with a value practice tied to checking function properties and composing/inverting functions, so the value can be practised through the ILO.",
+      "fixes": [
+        "SEM:VALUE-ILO|values:cpe101_w8"
+      ]
+    },
+    {
+      "id": "RP:values:cpe101_w11",
+      "path": "plan[10].values",
+      "title": "Suggested alignment revision",
+      "before": "Neatness: keep handwriting tidy on algebra worksheets.",
+      "after": "Humility: acknowledging mistakes when a recurrence solution or Master Theorem case is wrong, and learning from peers' corrections while checking each step.",
+      "why": "Replaced the non-core value 'Neatness' with the core value Humility, which can be practised while solving and verifying recurrence relations and Master Theorem analyses.",
+      "fixes": [
+        "SEM:RULE:VALUES-WEEKLY:{\"week\":\"11\",\"row\":\"cpe101_w11\"}"
+      ]
+    },
+    {
+      "id": "RP:ilo:cpe101_ilo9",
+      "path": "plan[8].ilos[0].text",
+      "title": "Suggested alignment revision",
+      "before": "Construct truth tables for compound propositions using logical connectives.",
+      "after": "Solve counting problems by choosing between permutations and combinations and applying the sum, product and pigeonhole principles to real scenarios.",
+      "why": "Replaced the truth-table ILO from Week 2 with an apply-level counting ILO drawn from Week 9 content, which builds toward CLO 2's analysis of counting principles and matches the existing problem-solving activities, problem set and Humility value.",
+      "fixes": [
+        "SEM:ILO-CONTENT|ilo:cpe101_ilo9",
+        "SEM:ILO-CLO|ilo:cpe101_ilo9|clo:cpe101_clo2",
+        "SEM:RULE:ILO-DUPLICATE:{\"week\":\"9\",\"row\":\"cpe101_w9\",\"ilo\":\"cpe101_ilo9\"}"
+      ]
+    },
+    {
+      "id": "RP:ilo:cpe101_ilo14",
+      "path": "plan[13].ilos[0].text",
+      "title": "Suggested alignment revision",
+      "before": "Configure physical Cisco routers and crimp RJ-45 Ethernet cables for an enterprise office building.",
+      "after": "Apply Dijkstra's algorithm to find shortest paths in weighted graphs, using graph connectivity and Euler or Hamilton path concepts to justify the route choices.",
+      "why": "Replaced the off-topic hardware task with an apply-level ILO on Dijkstra's algorithm and graph paths from Week 14 content, a step toward CLO 2's analysis of discrete structures and algorithmic complexity, and consistent with the existing activities, lab task and Courage value.",
+      "fixes": [
+        "SEM:ILO-CONTENT|ilo:cpe101_ilo14",
+        "SEM:ILO-CLO|ilo:cpe101_ilo14|clo:cpe101_clo2"
+      ]
+    },
+    {
+      "id": "RP:ilo:cpe101_ilo17",
+      "path": "plan[16].ilos[0].text",
+      "title": "Suggested alignment revision (needs faculty review)",
+      "before": "The teacher will present finite-state machines and explain state transition diagrams to the class.",
+      "after": "Justify the ethical importance of reliable finite-state machine designs, such as deterministic finite automata, in safety-critical computing applications that protect the community.",
+      "why": "Rewrote the ILO as a student action using one evaluate-level verb (justify), which stays within CLO 4's level, ties finite-state machines and ethical computing applications from the Week 17 content to the CLO's ethical focus, and still fits the design workshop, ethics case discussion, and design project with reflection note.",
+      "fixes": [
+        "SEM:ILO-CLO|ilo:cpe101_ilo17|clo:cpe101_clo4"
+      ]
+    },
+    {
+      "id": "RP:activities:cpe101_w3",
+      "path": "plan[2].activities",
+      "title": "Suggested alignment revision",
+      "before": "- Worked examples on simplifying logical expressions\n- Small-group peer practice on translating English sentences into predicate logic",
+      "after": "- Individual problem-solving drill: students apply De Morgan's laws step by step to simplify compound propositions and verify each result with a truth table\n- Small-group negation workshop: groups negate quantified statements written in predicate logic (e.g., \"for all x, P(x) implies Q(x)\"), then swap and check each other's solutions\n- Hands-on scenario task: students negate real-world rules (e.g., system access or login conditions) stated with quantifiers and simplify the resulting expressions\n- Self-paced online practice set with instant feedback on simplifying propositions and negating quantifiers",
+      "why": "Replaced passive worked examples and sentence translation with activities where students solve problems applying De Morgan's laws to simplify propositions and negate quantified statements, keeping alternatives for different learners and fitting the worksheet task.",
+      "fixes": [
+        "SEM:ACTIVITY-FIT|activities:cpe101_w3"
+      ]
+    },
+    {
+      "id": "RP:tasks:cpe101_w8",
+      "path": "plan[7].tasks",
+      "title": "Suggested alignment revision",
+      "before": "- Perform the group folk dance; grade students on rhythm, costume appearance, and stage presence",
+      "after": "- Written problem set: for given functions (e.g., f(x)=2x+3, g(x)=x^2 on stated domains), determine and justify with proofs, counterexamples or arrow diagrams whether each is injective, surjective or bijective\n- Performance task: compute f∘g and g∘f for given functions, find the inverse of each bijective function, and verify the result by showing f(f^-1(x))=x\n- Graded worksheet or short practical exam: sketch functions with graphing software, apply the horizontal-line test, and justify which are bijective and have an inverse, scored with a rubric on correctness and quality of justification",
+      "why": "Replaced the unrelated folk dance task with problem-solving, computation and justification tasks on injective/surjective/bijective functions, composition and inverses that mirror the week's activities and assess the ILO's evaluate and compute levels.",
+      "fixes": [
+        "SEM:TASK-FIT|tasks:cpe101_w8",
+        "SEM:TASK-ILO|tasks:cpe101_w8"
+      ]
+    },
+    {
+      "id": "RP:tasks:cpe101_w13",
+      "path": "plan[12].tasks",
+      "title": "Suggested alignment revision",
+      "before": "- Bake a loaf of artisan sourdough bread and submit a fermentation logbook",
+      "after": "- Graph analysis problem set: for given undirected and directed graphs, compute degree sequences, verify them with the Handshaking Lemma, and write adjacency lists and adjacency matrices, then compare what each representation reveals about the graph's structure\n- Matrix interpretation task: given adjacency and incidence matrices, examine them to reconstruct the graph, read back vertex degrees and edge directions, and justify the findings in a short written analysis\n- Graph model analysis paper: choose a simple real-world network, model it as a graph, present its list and matrix forms, and analyze its structure, graded with a rubric",
+      "why": "Replaced the unrelated bread-baking task with graph-theory tasks on degrees, the Handshaking Lemma, and adjacency/incidence representations that assess the analyze-level ILO and follow from the week's activities.",
+      "fixes": [
+        "SEM:TASK-FIT|tasks:cpe101_w13",
+        "SEM:TASK-ILO|tasks:cpe101_w13"
+      ]
+    },
+    {
+      "id": "RP:tasks:cpe101_w15",
+      "path": "plan[14].tasks",
+      "title": "Suggested alignment revision (needs faculty review)",
+      "before": "- Ten-item fill-in-the-blank quiz recalling European capital cities",
+      "after": "- Written problem set: given three weighted connected graphs, apply Prim's algorithm and Kruskal's algorithm to each, show every step (edge selection order, cycles avoided), draw the resulting minimum spanning tree, and compute its total weight\n- Performance task in pairs: given a weighted network (for example, a campus cabling layout), construct its minimum spanning tree with either algorithm and verify that the other algorithm gives the same minimum total weight, scored with a rubric for correct steps, tree, and weight",
+      "why": "Replaced the off-topic recall quiz on capital cities with problem-solving and performance tasks on Prim's and Kruskal's algorithms, matching the week's content, the practised activities, and the apply level of the ILO.",
+      "fixes": [
+        "SEM:TASK-FIT|tasks:cpe101_w15",
+        "SEM:TASK-ILO|tasks:cpe101_w15"
+      ]
+    },
+    {
+      "id": "RP:values:cpe101_w5",
+      "path": "plan[4].values",
+      "title": "Suggested alignment revision",
+      "before": "Honesty and Punctuality: submit set theory worksheets on time without copying.",
+      "after": "Humility: acknowledging mistakes in set simplifications and accepting classmates' corrections while checking Venn diagram work together.",
+      "why": "Replaced Honesty and Punctuality, which are not core Augustinian-Marian values, with Humility, which can be practised while applying set operations and Venn diagrams to simplify expressions.",
+      "fixes": [
+        "SEM:RULE:VALUES-WEEKLY:{\"week\":\"5\",\"row\":\"cpe101_w5\"}"
+      ]
+    }
+  ],
+  "plan": {
+    "clean": false,
+    "changes": 22,
+    "verified": 17,
+    "unresolved": [
+      {
+        "key": "tasks:cpe101_w5",
+        "reason": "provider failed: not sent: cost cap: $0.6975983 already charged + $0.26907925 worst case of the next request > $1.5"
+      },
+      {
+        "key": "ilo:cpe101_ilo10",
+        "reason": "waits for a field above it, or the round limit was reached"
+      },
+      {
+        "key": "activities:cpe101_w10",
+        "reason": "waits for a field above it, or the round limit was reached"
+      },
+      {
+        "key": "tasks:cpe101_w10",
+        "reason": "waits for a field above it, or the round limit was reached"
+      },
+      {
+        "key": "ref:books:cpe101_ref3",
+        "reason": "waits for a field above it, or the round limit was reached"
+      }
+    ],
+    "manual": [
+      "WEEK1-ORIENTATION",
+      "REF-APA"
+    ],
+    "regressions": [
+      {
+        "id": "ILO-CONTENT|ilo:cpe101_ilo10",
+        "label": "Week 10 ILO 1",
+        "verdict": "NOT_ALIGNED",
+        "involves": [
+          "ilo:cpe101_ilo10",
+          "content:cpe101_w10"
+        ]
+      },
+      {
+        "id": "ACTIVITY-FIT|activities:cpe101_w10",
+        "label": "Week 10 activities",
+        "verdict": "NOT_ALIGNED",
+        "involves": [
+          "activities:cpe101_w10",
+          "content:cpe101_w10",
+          "ilo:cpe101_ilo10"
+        ]
+      },
+      {
+        "id": "TASK-FIT|tasks:cpe101_w10",
+        "label": "Week 10 tasks",
+        "verdict": "NOT_ALIGNED",
+        "involves": [
+          "tasks:cpe101_w10",
+          "content:cpe101_w10",
+          "activities:cpe101_w10",
+          "ilo:cpe101_ilo10"
+        ]
+      },
+      {
+        "id": "CLO-EVIDENCE|clo:cpe101_clo3",
+        "label": "CLO 3",
+        "verdict": "PARTIALLY_ALIGNED",
+        "involves": [
+          "clo:cpe101_clo3",
+          "activities:cpe101_w5",
+          "tasks:cpe101_w5",
+          "activities:cpe101_w10",
+          "tasks:cpe101_w10",
+          "evidence:cpe101_clo3"
+        ]
+      }
+    ]
+  },
+  "convergence": {
+    "recheckQuestionsAsked": 11,
+    "recheckMisalignments": 9
+  },
+  "guard": {
+    "requests": 65,
+    "thisRun": 65,
+    "model": 65,
+    "priceLookups": 0,
+    "keyChecks": 0,
+    "invalidAnswers": 0,
+    "unproductiveInARow": 0,
+    "transient": 0,
+    "promptTokens": 560426,
+    "completionTokens": 44056,
+    "cachedTokens": 473833,
+    "reportedCost": 0,
+    "charged": 0.7194231,
+    "accounting": {
+      "rule": "reconcile",
+      "requests": {
+        "reconciled": 65,
+        "conservative": 0,
+        "worst_case": 0,
+        "refused": 0
+      },
+      "chargedConservatively": 2.0257875
+    },
+    "warnings": [],
+    "limits": {
+      "maxRequests": 120,
+      "maxCost": 1.5,
+      "maxTransient": 1,
+      "maxInvalid": null,
+      "warnInvalid": null,
+      "maxUnproductive": null,
+      "maxTokens": null
+    },
+    "stopped": "cost cap: $0.6975983 already charged + $0.26907925 worst case of the next request > $1.5",
+    "anthropic": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "prices": {
+        "model": "claude-sonnet-5-5",
+        "asOf": "2026-10-27",
+        "geoFactor": 1.1,
+        "perMillionTokens": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.2,
+          "listedCacheRead": 0.1,
+          "cacheWrite5m": 2.5,
+          "cacheWrite1h": 4
+        }
+      },
+      "modelsReturned": {
+        "claude-sonnet-5-5": 65
+      },
+      "inputTokens": 64772,
+      "cacheCreationInputTokens": 21821,
+      "cacheReadInputTokens": 473833,
+      "outputTokens": 44056,
+      "thinkingTokens": 4228,
+      "thinkingReports": {
+        "nonzero": 5,
+        "zero": 60,
+        "unavailable": 0
+      },
+      "thinkingBlocks": 5,
+      "atListPrices": 0.6720398,
+      "estimatedCost": 0.6720398,
+      "notEstimated": 0,
+      "chargedThisRun": 0.7194231,
+      "outputTokensCharged": 44056,
+      "stopReasons": {
+        "end_turn": 65
+      },
+      "refusalCategories": {},
+      "inferenceGeo": {
+        "global": 65
+      },
+      "serviceTier": {
+        "standard": 65
+      },
+      "errors": {},
+      "latencyMs": {
+        "answers": 65,
+        "median": 3642,
+        "p90": 7274,
+        "max": 27625
+      },
+      "limits": {
+        "maxOutputTokens": null,
+        "register": {
+          "cap": 10,
+          "chargedByEveryLedger": 5.41306415
+        }
+      }
+    }
+  },
+  "provider": {
+    "judgeRequests": 53,
+    "rewriteRequests": 22,
+    "failures": 10,
+    "inputTokens": 64772,
+    "outputTokens": 44056,
+    "cacheReadInputTokens": 473833,
+    "cacheCreationInputTokens": 21821,
+    "estimatedUsd": 0.6720398,
+    "unpriced": 0,
+    "budget": {
+      "maxCostUsd": 1.5,
+      "maxRequests": 120,
+      "requests": 68,
+      "spentUsd": 1.4119713,
+      "refused": 7,
+      "stopReason": "cost_budget",
+      "remainingUsd": 0.0880287
+    }
+  }
+}

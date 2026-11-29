@@ -1,0 +1,51 @@
+{
+  "provisional": false,
+  "duration": 44.555442,
+  "lines": [
+    {
+      "id": "intro",
+      "start": 3.05,
+      "end": 7.276
+    },
+    {
+      "id": "dashboard",
+      "start": 7.376,
+      "end": 11.733
+    },
+    {
+      "id": "builder",
+      "start": 11.833,
+      "end": 16.978
+    },
+    {
+      "id": "checker",
+      "start": 17.078,
+      "end": 23.651
+    },
+    {
+      "id": "generator",
+      "start": 23.751,
+      "end": 29.053
+    },
+    {
+      "id": "review",
+      "start": 29.153,
+      "end": 33.947
+    },
+    {
+      "id": "repository",
+      "start": 34.047,
+      "end": 36.931
+    },
+    {
+      "id": "insights",
+      "start": 37.031,
+      "end": 41.821
+    },
+    {
+      "id": "outro",
+      "start": 41.921,
+      "end": 44.555
+    }
+  ]
+}
