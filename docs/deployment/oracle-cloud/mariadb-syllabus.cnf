@@ -1,0 +1,10 @@
+# MariaDB tuning for Syllabus Management System (docs/deployment/DATABASE-REQUIREMENTS.md)
+# Install: sudo cp mariadb-syllabus.cnf /etc/mysql/mariadb.conf.d/99-syllabus.cnf && sudo systemctl restart mariadb
+
+[mysqld]
+bind-address            = 127.0.0.1
+max_allowed_packet      = 64M
+character-set-server    = utf8mb4
+collation-server        = utf8mb4_unicode_ci
+default-storage-engine  = InnoDB
+innodb_file_per_table   = 1

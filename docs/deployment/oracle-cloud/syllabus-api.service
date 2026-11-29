@@ -1,0 +1,38 @@
+# systemd unit for Syllabus Management System API (Node 22, never --watch)
+# Install:
+#   sudo cp syllabus-api.service /etc/systemd/system/syllabus-api.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now syllabus-api
+
+[Unit]
+Description=Syllabus Management System API
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+
+[Service]
+Type=simple
+User=syllabus
+Group=syllabus
+WorkingDirectory=/opt/syllabus-app/server
+EnvironmentFile=/etc/syllabus-api/production.env
+ExecStart=/usr/bin/node index.js
+
+# Graceful shutdown: server/index.js waits up to 15s for in-flight requests and flushes timers.
+KillSignal=SIGTERM
+TimeoutStopSec=25
+Restart=on-failure
+RestartSec=5
+
+# Process hardening (allows writes only to persistent upload/private storage)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/syllabus-api
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=syllabus-api
+
+[Install]
+WantedBy=multi-user.target
