@@ -389,3 +389,17 @@ test('registering an account and sending new sign-in details are recorded on the
   const all = JSON.stringify(db.s.activity);
   for (const mail of sent) assert.ok(!all.includes(passwordIn(mail)), 'never a generated password');
 }));
+
+test('a stalled mail server does not stall user creation: the user is created and the route answers 201 with emailReason unreachable', () => withServer(async ({ db, client }) => {
+  mailer.setSendTimeoutMs(40);
+  mailer.setTransport({ sendMail: () => new Promise(() => {}) });
+  const origErr = console.error; console.error = () => {};
+  const admin = client(); await admin.login('dean@x.ph', 'Dean-pass-1');
+  let r;
+  const started = Date.now();
+  try { r = await admin('POST', '/users', newUser); } finally { mailer.setSendTimeoutMs(null); console.error = origErr; }
+  assert.strictEqual(r.status, 201);
+  assert.deepStrictEqual([r.body.emailSent, r.body.emailReason], [false, 'unreachable']);
+  assert.ok(Date.now() - started < 1500, 'responded promptly despite stalled SMTP');
+  assert.ok(db.s.users.some((u) => u.email === 'gus@x.ph'));
+}));

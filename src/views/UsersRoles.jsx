@@ -41,12 +41,21 @@ export default function UsersRoles({ user, notify, onManageSubjects }) { // user
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [resendingId, setResendingId] = useState(null);
   const [assigning, setAssigning] = useState(null); // the faculty member (or administrator: they write syllabi too) whose assignments are open
   const [roleFilter, setRoleFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState({});
 
-  const fetchUsers = () => usersApi.list().then(setPeople).catch(() => {});
+  const fetchUsers = async () => {
+    try {
+      const list = await usersApi.list();
+      setPeople(list);
+      return list;
+    } catch {
+      return null;
+    }
+  };
 
   useEffect(() => { fetchUsers(); }, []);
 
@@ -79,35 +88,78 @@ export default function UsersRoles({ user, notify, onManageSubjects }) { // user
 
   const toggleGroup = (role) => setCollapsed(prev => ({ ...prev, [role]: !prev[role] }));
 
+  const ensureVisible = (created) => {
+    if (!created) return;
+    if (roleFilter !== 'all' && roleFilter !== created.role) setRoleFilter('all');
+    setCollapsed(prev => (prev[created.role] ? { ...prev, [created.role]: false } : prev));
+    if (trimmedQuery) {
+      const hay = `${created.firstName || ''} ${created.lastName || ''} ${created.email || ''}`.toLowerCase();
+      if (!hay.includes(trimmedQuery)) setQuery('');
+    }
+  };
+
   const addUser = async (e) => {
     e.preventDefault();
     if (saving) return;
+    const submittedEmail = form.email.trim().toLowerCase();
     setSaving(true);
     try {
       const made = await usersApi.create(form);
+      setPeople(prev => [
+        {
+          id: made.id,
+          email: made.email,
+          role: made.role,
+          firstName: made.firstName,
+          lastName: made.lastName,
+          avatarUrl: made.avatarUrl ?? null,
+          disabled: false,
+          createdAt: made.createdAt || new Date().toISOString(),
+        },
+        ...prev.filter(p => p.id !== made.id),
+      ]);
+      ensureVisible(made);
       setForm(EMPTY_FORM);
       setShowForm(false);
-      fetchUsers();
+      await fetchUsers();
       notify(made.emailSent
         ? translateUI("ui.user_created_their_username_and_a_temporary_password_were_sent_to_c6e730") + made.email + '.'
         : translateUI("ui.user_created_but_no_email_was_sent_161a02") + tr(mailProblem(made.emailReason)) + translateUI("ui.use_resend_credentials_once_it_works_7a3632"));
-    } catch (err) { notify(translateUI("ui.failed_9500be") + err.message); }
+    } catch (err) {
+      if (!err?.status || err.status === 409) {
+        const latest = await fetchUsers();
+        const created = !err?.status && Array.isArray(latest)
+          ? latest.find(p => String(p.email || '').toLowerCase() === submittedEmail)
+          : null;
+        if (created) {
+          ensureVisible(created);
+          setForm(EMPTY_FORM);
+          setShowForm(false);
+          notify(translateUI("ui.user_created_but_no_email_was_sent_161a02") + tr(mailProblem('unreachable')) + translateUI("ui.use_resend_credentials_once_it_works_7a3632"));
+          return;
+        }
+      }
+      notify(translateUI("ui.failed_9500be") + err.message);
+    }
     finally { setSaving(false); }
   };
 
   const resend = async (p) => {
+    if (resendingId === p.id) return;
     if (!window.confirm(tr('Send ' + p.firstName + ' ' + p.lastName + ' a new temporary password? It replaces their current password, and they must choose their own at the next sign-in.'))) return;
+    setResendingId(p.id);
     try {
       const r = await usersApi.resendCredentials(p.id);
       notify(r.emailSent ? translateUI("ui.new_credentials_sent_to_cca8dd") + r.email + '.' : translateUI("ui.nothing_was_changed_the_email_could_not_be_sent_3b7ba4") + tr(mailProblem(r.emailReason)));
     } catch (err) { notify(translateUI("ui.failed_9500be") + err.message); }
+    finally { setResendingId(null); }
   };
 
   const toggleDisabled = async (p) => {
     if (!p.disabled && !window.confirm(translateUI('users.confirmDisable', { name: p.firstName + ' ' + p.lastName }))) return;
     try {
       await (p.disabled ? usersApi.enable(p.id) : usersApi.disable(p.id));
-      fetchUsers();
+      await fetchUsers();
       notify(translateUI(p.disabled ? 'users.enabledDone' : 'users.disabledDone'));
     } catch (err) { notify(translateUI("ui.failed_9500be") + err.message); }
   };
@@ -115,7 +167,7 @@ export default function UsersRoles({ user, notify, onManageSubjects }) { // user
     if (!window.confirm(tr('Remove ' + p.firstName + ' ' + p.lastName + '? They will no longer be able to sign in, and their syllabi will be deleted.'))) return;
     try {
       await usersApi.remove(p.id);
-      fetchUsers();
+      await fetchUsers();
       notify(translateUI("ui.user_removed_f2fdb9"));
     } catch (err) { notify(translateUI("ui.failed_9500be") + err.message); }
   };
@@ -222,7 +274,7 @@ export default function UsersRoles({ user, notify, onManageSubjects }) { // user
                         </div>
                         <div className="user-actions">
                           {(p.role === 'faculty' || p.role === 'admin') && <StableButton className="user-act" onClick={() => setAssigning(p)}>{translateUI("ui.assignments_057d58")}</StableButton>}
-                          {ROLE_LABELS[p.role] && <StableButton className="user-act" onClick={() => resend(p)}>{translateUI("ui.resend_credentials_1ba6fd")}</StableButton>}
+                          {ROLE_LABELS[p.role] && <StableButton className="user-act" disabled={resendingId === p.id} onClick={() => resend(p)}>{translateUI("ui.resend_credentials_1ba6fd")}</StableButton>}
                           <StableButton className="user-act" data-testid="account-toggle" disabled={p.id === user?.id} title={p.id === user?.id ? translateUI('account.cannotDisableSelf') : undefined} onClick={() => toggleDisabled(p)}>{translateUI(p.disabled ? 'users.enable' : 'users.disable')}</StableButton>
                           <StableButton className="user-act danger" disabled={p.id === user?.id} title={p.id === user?.id ? translateUI('system.you_cannot_remove_your_own_account_bd66f1') : undefined} onClick={() => removeUser(p)}>{translateUI("ui.remove_e96390")}</StableButton>
                         </div>

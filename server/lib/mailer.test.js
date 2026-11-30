@@ -74,3 +74,20 @@ test('a notice email with no SMTP settings is not sent and says why, and a faili
   mailer.setTransport(fake(true));
   assert.deepStrictEqual(await mailer.sendNotice({ to: 'a@x.ph', name: 'A', subject: 'S', lines: ['x'] }), { sent: false, reason: 'failed' });
 }));
+
+test('a hung SMTP server times out cleanly and reports unreachable instead of stalling requests', env({ SMTP_HOST: 'smtp.example.test', MAIL_FROM: 'f@x.ph' }, async () => {
+  const origErr = console.error; console.error = () => {};
+  mailer.setSendTimeoutMs(40);
+  mailer.setTransport({ sendMail: () => new Promise(() => {}) });
+  try {
+    const started = Date.now();
+    const r = await mailer.sendCredentials({ to: 'a@x.ph', name: 'A', password: 'Secret-9xyz' });
+    assert.deepStrictEqual(r, { sent: false, reason: 'unreachable' });
+    assert.ok(Date.now() - started < 1000, 'timed out promptly');
+    const n = await mailer.sendNotice({ to: 'a@x.ph', name: 'A', subject: 'S', lines: ['x'] });
+    assert.deepStrictEqual(n, { sent: false, reason: 'unreachable' });
+  } finally {
+    mailer.setSendTimeoutMs(null);
+    console.error = origErr;
+  }
+}));

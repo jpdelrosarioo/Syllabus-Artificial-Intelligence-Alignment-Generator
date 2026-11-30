@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { builderHash, builderPath, builderState, newImportJobId, pageOfHash, pageOfRoute, pagePath, readHash, routeOnLoad } from './builderRoute.js';
+import { builderHash, builderPath, builderState, isKnownAppPath, newImportJobId, pageOfHash, pageOfRoute, pagePath, readHash, routeOnLoad } from './builderRoute.js';
+import { navItems } from '../data/initialData.js';
 
 test('the page is read from clean paths and legacy hashes; a malformed route is no page', () => {
   assert.equal(pageOfRoute('/dashboard'), 'dashboard');
@@ -62,4 +63,17 @@ test('scan ids are valid in the URL and differ each time, with or without crypto
 test('the rebuilt builder is the default: only VITE_NEW_BUILDER=false goes back, so a build without any .env ships the rebuilt one', () => {
   const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
   assert.match(app, /const NEW_BUILDER = import.meta.env.VITE_NEW_BUILDER !== 'false';/);
+});
+
+test('refreshing on any known History API screen path mounts the app instead of 404, while unknown paths still show NotFound', () => {
+  const known = new Set(navItems.map(([key]) => key));
+  for (const path of ['/', '/index.html', '/dashboard', '/dashboard/', '/users', '/my-syllabi', '/builder', '/student-dashboard']) {
+    assert.equal(isKnownAppPath(path, known), true, path);
+  }
+  for (const path of ['/adadasd', '/dashboard/extra', '/%E0%A4%A', '/api/users']) {
+    assert.equal(isKnownAppPath(path, known), false, path);
+  }
+  assert.equal(pageOfRoute({ pathname: '/index.html', search: '', hash: '#reports' }), 'reports');
+  const main = readFileSync(new URL('../main.jsx', import.meta.url), 'utf8');
+  assert.match(main, /isKnownAppPath\(window\.location\.pathname/);
 });

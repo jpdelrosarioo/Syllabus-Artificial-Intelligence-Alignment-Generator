@@ -16,7 +16,7 @@ function rawRouteOf(input) {
     const search = String(input.search || '');
     const hash = String(input.hash || '');
     const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
-    if (cleanPath) return cleanPath + search;
+    if (cleanPath && cleanPath !== 'index.html') return cleanPath + search;
     if (hash) return hash;
     return '';
   }
@@ -42,6 +42,18 @@ export const pageOfRoute = (input) => readRoute(input).page;
 export const pageOfHash = pageOfRoute;
 
 export const pagePath = (page) => (page ? '/' + encodeURIComponent(String(page)) : '/');
+
+// True for the app root ("/", "/index.html") and any known single-segment screen path ("/dashboard", "/my-syllabi/", "/builder").
+// Unknown paths like "/adadasd" or "/dashboard/extra" return false so main.jsx shows NotFound.
+export function isKnownAppPath(pathname, knownPages) {
+  const raw = String(pathname || '').trim();
+  if (!raw || raw === '/' || raw === '/index.html') return true;
+  const trimmed = raw.replace(/^\/+|\/+$/g, '');
+  if (!trimmed || trimmed.includes('/')) return false;
+  let page = '';
+  try { page = decodeURIComponent(trimmed); } catch { return false; }
+  return knownPages instanceof Set ? knownPages.has(page) : Array.isArray(knownPages) && knownPages.includes(page);
+}
 
 // The builder's own part of the URL; anything unusable is dropped (null).
 export function builderState(input) {

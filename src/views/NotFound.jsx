@@ -1,6 +1,6 @@
 import { t as translateUI } from '../i18n/index.js';
 
-// Shown for any address other than the app's root (e.g. /adadasd); the screen itself lives in the #hash.
+// Shown for any address that does not match a known app route (e.g. /adadasd).
 export default function NotFound() {
   return (
     <main className="loading-screen" role="alert">

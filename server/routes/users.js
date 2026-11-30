@@ -112,11 +112,13 @@ router.post('/', requireAdmin, async (req, res) => {
       'INSERT INTO users (email, password_hash, must_change_password, role, first_name, last_name) VALUES (?, ?, 1, ?, ?, ?)',
       [email, hash, role, firstName, lastName]
     );
-    await passwordExpiry.setExpiry(db, result.insertId);
-    const mail = await mailer.sendCredentials({ to: email, name: firstName, password, reason: 'welcome' });
-    // In the administrator's Recent Activity (lib/accountActivity.js): whom they registered, and as what. Never the password.
-    await accountActivity.record(db, { userId: req.session.user.id, action: 'user_create', subject: `${firstName} ${lastName}`, notes: role });
-    await reviewStages.notifyNewReviewer(db, result.insertId, role);
+    const [, mail] = await Promise.all([
+      passwordExpiry.setExpiry(db, result.insertId),
+      mailer.sendCredentials({ to: email, name: firstName, password, reason: 'welcome' }),
+      // In the administrator's Recent Activity (lib/accountActivity.js): whom they registered, and as what. Never the password.
+      accountActivity.record(db, { userId: req.session.user.id, action: 'user_create', subject: `${firstName} ${lastName}`, notes: role }),
+      reviewStages.notifyNewReviewer(db, result.insertId, role),
+    ]);
     res.status(201).json({ id: result.insertId, email, role, firstName, lastName, emailSent: mail.sent, ...(mail.sent ? {} : { emailReason: mail.reason }) });
   } catch (err) {
     console.error('USERS ERROR:', err);

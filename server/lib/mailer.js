@@ -4,6 +4,19 @@
 const nodemailer = require('nodemailer');
 
 let transport = null; // built on first use; tests put a fake one here with setTransport
+let sendTimeoutMs = null; // tests may override with setSendTimeoutMs
+
+// Bound SMTP waits so a slow or firewall-blocked mail server (e.g., hosts blocking outbound SMTP ports) never hangs an API request past the client's timeout.
+const DEFAULT_CONNECTION_TIMEOUT_MS = 5000;
+const DEFAULT_GREETING_TIMEOUT_MS = 5000;
+const DEFAULT_SOCKET_TIMEOUT_MS = 8000;
+const DEFAULT_SEND_TIMEOUT_MS = 10000;
+
+function resolveSendTimeoutMs() {
+  if (typeof sendTimeoutMs === 'number' && sendTimeoutMs > 0) return sendTimeoutMs;
+  const raw = Number(process.env.SMTP_TIMEOUT_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SEND_TIMEOUT_MS;
+}
 
 const configured = () => !!(process.env.SMTP_HOST && process.env.MAIL_FROM);
 
@@ -11,15 +24,41 @@ function getTransport() {
   if (transport) return transport;
   if (!configured()) return null;
   const port = Number(process.env.SMTP_PORT) || 587;
+  const maxTimeout = resolveSendTimeoutMs();
   transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || '' } : undefined,
+    connectionTimeout: Math.min(DEFAULT_CONNECTION_TIMEOUT_MS, maxTimeout),
+    greetingTimeout: Math.min(DEFAULT_GREETING_TIMEOUT_MS, maxTimeout),
+    socketTimeout: Math.min(DEFAULT_SOCKET_TIMEOUT_MS, maxTimeout),
+    dnsTimeout: Math.min(DEFAULT_CONNECTION_TIMEOUT_MS, maxTimeout),
   });
   return transport;
 }
 const setTransport = (t) => { transport = t; };
+const setSendTimeoutMs = (ms) => { sendTimeoutMs = ms; };
+
+async function sendWithTimeout(t, message) {
+  const timeoutMs = resolveSendTimeoutMs();
+  let timer = null;
+  const sending = Promise.resolve().then(() => t.sendMail(message));
+  const timedOut = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(Object.assign(new Error(`SMTP send timed out after ${timeoutMs}ms`), { code: 'ETIMEDOUT' }));
+    }, timeoutMs);
+    if (typeof timer.unref === 'function') timer.unref();
+  });
+  try {
+    return await Promise.race([sending, timedOut]);
+  } catch (err) {
+    sending.catch(() => {}); // prevent unhandled rejection if the underlying socket errors after the timeout
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const loginUrl = () => (process.env.APP_URL || '').replace(/\/+$/, '');
@@ -63,7 +102,7 @@ async function sendCredentials({ to, name, password, reason = 'welcome' }) {
       console.warn('MAIL: SMTP is not configured (SMTP_HOST, MAIL_FROM), so no email was sent to ' + to);
       return { sent: false, reason: 'not_configured' };
     }
-    await t.sendMail({ from: process.env.MAIL_FROM || 'no-reply@localhost', to, ...compose({ to, name, password, reason }) });
+    await sendWithTimeout(t, { from: process.env.MAIL_FROM || 'no-reply@localhost', to, ...compose({ to, name, password, reason }) });
     return { sent: true };
   } catch (err) {
     console.error('MAIL ERROR: could not send to ' + to + ' (' + ((err && err.code) || 'no code') + '): ' + (err && err.message)); // the message has no password: it is never put in an error
@@ -90,7 +129,7 @@ async function sendNotice({ to, name, subject, lines, linkText }) {
       console.warn('MAIL: SMTP is not configured (SMTP_HOST, MAIL_FROM), so no email was sent to ' + to);
       return { sent: false, reason: 'not_configured' };
     }
-    await t.sendMail({ from: process.env.MAIL_FROM || 'no-reply@localhost', to, ...composeNotice({ name, subject, lines, linkText }) });
+    await sendWithTimeout(t, { from: process.env.MAIL_FROM || 'no-reply@localhost', to, ...composeNotice({ name, subject, lines, linkText }) });
     return { sent: true };
   } catch (err) {
     console.error('MAIL ERROR: could not send to ' + to + ' (' + ((err && err.code) || 'no code') + '): ' + (err && err.message));
@@ -98,4 +137,4 @@ async function sendNotice({ to, name, subject, lines, linkText }) {
   }
 }
 
-module.exports = { sendCredentials, sendNotice, setTransport, compose, composeNotice, configured };
+module.exports = { sendCredentials, sendNotice, setTransport, setSendTimeoutMs, compose, composeNotice, configured };
