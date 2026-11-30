@@ -43,7 +43,7 @@ async function savePaperPdf(courseCode) {
   const capture = async (W) => {
   const atoms = [], lines = []; // [top, bottom] of every table row and every block of text, in capture pixels: a page may not end inside one
   const canvas = await html2canvas(el, {
-    scale: 2, backgroundColor: '#ffffff', width: W, windowWidth: 1400, scrollX: 0, scrollY: 0,
+    useCORS: true, scale: 2, backgroundColor: '#ffffff', width: W, windowWidth: 1400, scrollX: 0, scrollY: 0,
     onclone: (doc) => {
       const box = doc.querySelector('.student-fit-paper');
       if (box) { box.style.overflow = 'visible'; box.style.width = W + 'px'; const f = box.firstElementChild; if (f) f.style.zoom = '1'; }

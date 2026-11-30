@@ -317,7 +317,7 @@ export default function App() {
   useEffect(() => { if (user && canAuthor(user.role) && !user.mustChangePassword && (page === 'my-syllabi' || page === 'generator')) { fetchSyllabi(); fetchCommentCounts(); } }, [user, page, fetchSyllabi, fetchCommentCounts]);
 
   // Other people's new profile pictures arrive with the syllabus list and the message partners: read both again now and then, and when the tab comes back.
-  usePeriodicRefresh(!!user && user.role !== 'student' && !user.mustChangePassword && !loggingOut, () => { fetchSyllabi(); fetchMessages(); });
+  usePeriodicRefresh(!!user && user.role !== 'student' && !user.mustChangePassword && !loggingOut, () => { fetchSyllabi(); fetchMessages(); if (page === 'dashboard') fetchLogs(); });
   // Time in the system: a heartbeat while the tab is visible and the person is active (students have no dashboard and the server closes this to them).
   useActiveTime(!!user && user.role !== 'student' && !user.mustChangePassword && !loggingOut);
   // Students have no messages, notifications or syllabus list on the staff API (server/index.js refuses them), so nothing is polled for them.
@@ -484,6 +484,7 @@ export default function App() {
       }
       setEditing(null);
       await fetchSyllabi();
+      await fetchLogs();
       setPage(user.role === 'faculty' ? 'my-syllabi' : 'repository');
     } catch (err) { notify(translateUI("ui.submit_failed_adb15a") + err.message); }
   };
@@ -493,6 +494,7 @@ export default function App() {
     notify(res.status === 'approved' ? translateUI('publication.published') : wasExisting ? translateUI("ui.syllabus_saved_as_p0_60fc5d", { p0: (res.version) }) : translateUI("ui.syllabus_submitted_for_review_f317be"));
     setEditing(null);
     await fetchSyllabi();
+    await fetchLogs();
     setPage('my-syllabi');
   };
 

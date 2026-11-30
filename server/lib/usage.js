@@ -73,6 +73,7 @@ function createUsageService({ db, now = Date.now, tuning = TUNING, log = console
   const buffer = createUsageBuffer(tuning);
   const cache = new Map();       // `${userId}|${days}` -> { at, rows }
   let available = true;          // false once the table is found missing: tracking is simply off until the migration has run
+  let started = false;
   let timer = null;
   let lastPurge = '';
 
@@ -87,9 +88,21 @@ function createUsageService({ db, now = Date.now, tuning = TUNING, log = console
     return false;
   };
 
+  // Schedule a single unref'd flush only when there is pending data, so idle servers run zero background timers and sleep cleanly.
+  function scheduleFlush() {
+    if (!started || timer || !on()) return;
+    timer = setTimeout(() => {
+      timer = null;
+      buffer.forget(now());
+      flush().then(purge);
+    }, tuning.FLUSH_MS);
+    if (timer.unref) timer.unref();
+  }
+
   function heartbeat(userId) {
     if (!on()) return { enabled: false };
     buffer.beat(userId, now());
+    scheduleFlush();
     return { enabled: true };
   }
 
@@ -105,7 +118,7 @@ function createUsageService({ db, now = Date.now, tuning = TUNING, log = console
       rows.forEach((r) => dropCache(r.userId));
       return rows.length;
     } catch (err) {
-      if (!noTable(err)) { buffer.restore(rows); log.error('USAGE: could not write usage, will retry:', err.message); }
+      if (!noTable(err)) { buffer.restore(rows); scheduleFlush(); log.error('USAGE: could not write usage, will retry:', err.message); }
       return 0;
     }
   }
@@ -169,11 +182,15 @@ function createUsageService({ db, now = Date.now, tuning = TUNING, log = console
   const summary = (userId, days) => serialize(() => readSummary(userId, days));
 
   function start() {
-    if (timer || env.USAGE_TRACKING === 'off') return;
-    timer = setInterval(() => { buffer.forget(now()); flush().then(purge); }, tuning.FLUSH_MS);
-    if (timer.unref) timer.unref();
+    if (started || env.USAGE_TRACKING === 'off') return;
+    started = true;
+    if (buffer.size() > 0) scheduleFlush();
   }
-  async function stop() { if (timer) { clearInterval(timer); timer = null; } await flush(); }
+  async function stop() {
+    started = false;
+    if (timer) { clearTimeout(timer); timer = null; }
+    await flush();
+  }
 
   return { heartbeat, summary, flush, start, stop, _buffer: buffer };
 }

@@ -37,7 +37,7 @@ async function checkHybrid(db, content, options = {}) {
   }
   if (newReady && newReady.ok) {
     try {
-      await officialReplan.officialize({ noAi: result, content, masters, env, db, transport: options.transport });
+      await officialReplan.officialize({ noAi: result, content, masters, env, db, transport: options.transport, signal: options.signal });
     } catch (error) {
       // never a score from a failed AI step: the report stays the no-AI report (incomplete), with the reason
       result.hybrid.replan = { mode: 'official', error: String(error && error.message || error).slice(0, 300) };

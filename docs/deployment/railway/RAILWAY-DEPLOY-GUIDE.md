@@ -95,11 +95,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ALLOWED_EMAIL_DOMAIN=email.lcup.edu.ph
    SYLLABUS_CHECK_AI_PROVIDER=
    SYLLABUS_CHECK_GENERATE=off
-
-   # Recommended on Railway Free Plan so background timers don't prevent auto-sleep:
-   USAGE_TRACKING=off
-   DEADLINE_NOTICES=off
    ```
+   > **Note on Time Usage & Deadline Notifications:** Leave `USAGE_TRACKING` and `DEADLINE_NOTICES` unset (do **not** set them to `off`). Time Usage flushes on demand only when users are active, so it never prevents Railway from sleeping when idle.
    > **Tip on `SESSION_COOKIE_SAMESITE`:** Use `none` when frontend is `*.pages.dev` and backend is `*.up.railway.app` (different domains). If you attach a custom domain on Cloudflare (e.g., `app.yourdomain.com` + `api.yourdomain.com`), change `SESSION_COOKIE_SAMESITE` to `lax`!
 6. Railway will redeploy automatically. Open **Deploy Logs** and confirm:
    - `HOST: CORS allows 1 origin(s) (configured); cookies Secure=true SameSite=none; trust proxy 1.`

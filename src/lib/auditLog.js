@@ -3,7 +3,7 @@ import { describeActivity } from './activityView.js';
 import { phDate, phTime } from './phTime.js';
 
 const SECURITY_ACTIONS = new Set(['login', 'logout', 'login_failed', 'password_change', 'terms_accept']);
-const ACCOUNT_ACTIONS = new Set(['user_create', 'user_credentials', 'user_disable', 'user_enable', 'user_delete', 'user_assignments', 'name_change', 'photo_change', 'language_change']);
+const ACCOUNT_ACTIONS = new Set(['user_create', 'user_credentials', 'user_disable', 'user_enable', 'user_delete', 'user_assignments', 'name_change', 'photo_change', 'language_change', 'signature_change']);
 
 export function categoryOfAction(action) {
   if (SECURITY_ACTIONS.has(action)) return 'security';

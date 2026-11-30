@@ -32,6 +32,11 @@ export default function TimeUsageCard() {
     load();
     return () => { request.current++; };
   }, [load]);
+  useEffect(() => {
+    const onBeat = () => { load(); };
+    window.addEventListener('sms:usage-heartbeat', onBeat);
+    return () => window.removeEventListener('sms:usage-heartbeat', onBeat);
+  }, [load]);
   usePeriodicRefresh(true, load, 60000);
 
   const locale = getLocale();

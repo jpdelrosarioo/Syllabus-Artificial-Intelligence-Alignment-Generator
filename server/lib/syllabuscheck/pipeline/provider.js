@@ -47,7 +47,7 @@ function spendCap({ maxCostUsd, maxRequests, model }) {
 
 // opts: env (the ANTHROPIC_* settings), maxCostUsd (required, > 0), maxRequests (default 80), transport (an evaluation guard's fetch, or a test
 // double), send (replaces anthropicMessage; tests).
-function claudeProvider({ env = process.env, maxCostUsd, maxRequests = 80, transport, send = anthropicMessage } = {}) {
+function claudeProvider({ env = process.env, maxCostUsd, maxRequests = 80, transport, send = anthropicMessage, signal } = {}) {
   if (!(Number.isFinite(maxCostUsd) && maxCostUsd > 0)) return { ready: false, reason: 'a cost cap (maxCostUsd > 0) is required' };
   if (!anthropicReady(env)) return { ready: false, reason: 'Anthropic is not configured (ANTHROPIC_API_KEY and a verified ANTHROPIC_MODEL)' };
   const model = env.ANTHROPIC_MODEL;
@@ -59,11 +59,12 @@ function claudeProvider({ env = process.env, maxCostUsd, maxRequests = 80, trans
     if (Number.isFinite(used.estimatedUsd)) usage.estimatedUsd = round(usage.estimatedUsd + used.estimatedUsd); else if (used.attempts) usage.unpriced += 1;
   };
   const call = async (message, kind) => {
+    if (signal && signal.aborted) throw Object.assign(Error('The AI check was cancelled.'), { kind: 'aborted', name: 'AbortError', retryable: false });
     usage[kind === 'judge' ? 'judgeRequests' : 'rewriteRequests'] += 1;
     let reserved = 0; // the worst cases of the attempts actually sent (a retry reserves again)
     const onRequest = (body, maxTokens) => { reserved += cap.reserve(body, maxTokens); };
     try {
-      const reply = await send({ model, system: message.system, user: message.user, schema: message.schema, subject: 're-planned ' + kind }, { env, transport, onRequest });
+      const reply = await send({ model, system: message.system, user: message.user, schema: message.schema, subject: 're-planned ' + kind }, { env, transport, onRequest, ...(signal ? { signal } : {}) });
       record(reply.usage);
       cap.settle(reserved, reply.usage);
       return reply.text;

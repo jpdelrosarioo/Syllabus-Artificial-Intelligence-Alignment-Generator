@@ -116,7 +116,9 @@ test('the account activity reads as sentences: sign-in and sign-out, password, n
   assert.deepStrictEqual(said(row('photo_change', 'remove_other', { courseCode: 'Gus Gomez' })), ['You', 'removed the profile photo of', 'Gus Gomez', '', '']);
   assert.deepStrictEqual(said(row('language_change', 'tl')), ['You', 'changed the language', '', '', 'Tagalog']);
   assert.deepStrictEqual(said(row('language_change', 'en')), ['You', 'changed the language', '', '', 'English']);
-  for (const action of ['login', 'logout', 'password_change', 'name_change', 'photo_change', 'language_change']) assert.strictEqual(KINDS[action].account, true, action);
+  assert.deepStrictEqual(said(row('signature_change', 'upload')), ['You', 'updated the e-signature', '', '', '']);
+  assert.deepStrictEqual(said(row('signature_change', 'remove')), ['You', 'removed the e-signature', '', '', '']);
+  for (const action of ['login', 'logout', 'password_change', 'name_change', 'photo_change', 'language_change', 'signature_change']) assert.strictEqual(KINDS[action].account, true, action);
 });
 
 test('drafts, edits and deletions name the syllabus and say whether it was a draft', () => {

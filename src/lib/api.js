@@ -62,7 +62,7 @@ async function request(path, { timeoutMs = DEFAULT_TIMEOUT_MS, ...options } = {}
     res = await fetch(`${API}${path}`, {
       credentials: 'include',
       ...options,
-      signal: withTimeoutSignal(options.signal, timeoutMs),
+      signal: options.keepalive && !options.signal ? undefined : withTimeoutSignal(options.signal, timeoutMs),
       headers: authHeaders({ 'Content-Type': 'application/json', ...options.headers }),
     });
   } catch (err) {

@@ -287,7 +287,7 @@ router.get('/syllabi/:id', requireAuth, async (req, res) => {
     studentOnly(req);
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) throw httpError(404, 'Syllabus not found');
-    const [rows] = await readSyllabi(req.app.locals.db, 'SELECT s.syllabus_id, s.course_id, s.course_code, s.title, s.version, s.file_path, s.content, s.updated_at, u.first_name, u.last_name, p.code AS program_code/*Y*/, 1 AS enrolled ' + FOR_STUDENT + ' AND s.syllabus_id = ?', [req.session.user.id, id]);
+    const [rows] = await readSyllabi(req.app.locals.db, 'SELECT s.syllabus_id, s.user_id, s.course_id, s.course_code, s.title, s.version, s.file_path, s.content, s.updated_at, u.first_name, u.last_name, p.code AS program_code/*Y*/, 1 AS enrolled ' + FOR_STUDENT + ' AND s.syllabus_id = ?', [req.session.user.id, id]);
     const r = rows[0];
     if (!r) throw httpError(404, 'Syllabus not found'); // not approved, archived, or not there: the same answer
     let content = null;
@@ -300,7 +300,10 @@ router.get('/syllabi/:id', requireAuth, async (req, res) => {
     try {
       const reviewStages = require('../lib/reviewStages');
       const db = req.app.locals.db;
-      if (await reviewStages.isInstalled(db)) signoffs = { enabled: true, stages: reviewStages.publicStages((await reviewStages.stagesOf(db, [id])).get(id)), approved: await reviewStages.approvalOf(db, id), submitted: await reviewStages.submittedOf(db, id) };
+      if (await reviewStages.isInstalled(db)) {
+        const rawStages = await reviewStages.attachStageSignatures((await reviewStages.stagesOf(db, [id])).get(id));
+        signoffs = { enabled: true, stages: reviewStages.publicStages(rawStages), approved: await reviewStages.approvalOf(db, id), submitted: await reviewStages.submittedOf(db, id, r.user_id) };
+      }
     } catch { signoffs = null; }
     res.json({ syllabus: summaryOf(r), content, file: r.file_path ? { hasFile: true, isPdf: /\.pdf$/i.test(r.file_path) } : null, signoffs });
   } catch (err) { sendError(res, err); }

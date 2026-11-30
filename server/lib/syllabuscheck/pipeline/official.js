@@ -251,7 +251,7 @@ function scoreFrom({ noAi, result, parts, masters = {} }) {
 // `out` (optional): receives { result, plan } (the check and the plan this call made), so a caller can re-check with the same plan without building it again.
 // `concurrency` (optional, 1-6): requests in flight at once (default 3, judge.js). A test run under a tight cap passes 1, so the worst cases reserved
 // for requests in flight do not crowd out the budget.
-async function officialize({ noAi, content, masters, env = process.env, db, transport, store, provider, year, out, concurrency, lookup } = {}) {
+async function officialize({ noAi, content, masters, env = process.env, db, transport, store, provider, year, out, concurrency, lookup, signal } = {}) {
   const startedAt = Date.now();
   // A working copy with unique item ids (extract.js uniqueIds): the report's paths are by position, so they hold for the saved syllabus too.
   content = uniqueIds(content);
@@ -260,22 +260,28 @@ async function officialize({ noAi, content, masters, env = process.env, db, tran
   if (!provider) {
     const ready = readiness(env);
     if (!ready.ok) throw Error(ready.reason);
-    provider = claudeProvider({ env, transport, maxCostUsd: ready.cap, maxRequests: maxRequestsOf(env) });
+    provider = claudeProvider({ env, transport, maxCostUsd: ready.cap, maxRequests: maxRequestsOf(env), signal });
     if (!provider.ready) throw Error(provider.reason);
   }
   if (!store) { const { storeFor } = require('./shadow'); store = storeFor(db); }
   // print every AI provider failure to the server console (the message only: never the key or the syllabus text)
+  const abortError = () => Object.assign(Error('The AI check was cancelled.'), { kind: 'aborted', name: 'AbortError', retryable: false });
   const ask = async (...args) => {
+    if (signal && signal.aborted) throw abortError();
     try { return await provider.ask(...args); } catch (error) {
       console.error(`[ai-provider] request failed (${provider.model || 'unknown model'}): ${error?.kind || error?.name || 'Error'}: ${String(error?.message || error).slice(0, 300)}`);
       throw error;
     }
   };
+  const rewrite = provider.rewrite ? async (...args) => {
+    if (signal && signal.aborted) throw abortError();
+    return provider.rewrite(...args);
+  } : undefined;
   // Verify references against Open Library & Crossref on live checks (unless SYLLABUS_CHECK_REFERENCE_LOOKUP=off); offline tests with injected providers skip live lookups unless `lookup` is passed.
   const lookupOpt = lookup !== undefined ? lookup : (!injectedProvider && String(env.SYLLABUS_CHECK_REFERENCE_LOOKUP ?? 'on').trim().toLowerCase() !== 'off' ? {} : null);
   const opts = { ask, store, model: provider.model, year, ...(concurrency ? { concurrency } : {}), ...(lookupOpt ? { lookup: lookupOpt } : {}) };
   const result = await check(content, masters, opts);
-  const plan = result.summary.complete ? await buildPlan(content, masters, { ...opts, rewrite: provider.rewrite }) : null;
+  const plan = result.summary.complete && !(signal && signal.aborted) ? await buildPlan(content, masters, { ...opts, rewrite }) : null;
   if (out && typeof out === 'object') Object.assign(out, { result, plan });
   const parts = officialParts(content, result, plan);
   const complete = result.summary.complete;

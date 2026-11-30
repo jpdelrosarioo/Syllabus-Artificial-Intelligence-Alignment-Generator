@@ -217,3 +217,19 @@ test('USAGE_TRACKING=off is a kill switch: nothing is counted and nothing is rea
   assert.deepStrictEqual(await usage.summary(1, 7), { enabled: false });
   assert.strictEqual(db.calls.length, 0);
 });
+
+test('start() flushes on demand when heartbeats arrive and stays silent when idle', async () => {
+  const db = makeDb();
+  let clock = T0;
+  const usage = createUsageService({ db, now: () => clock, tuning: { ...TUNING, FLUSH_MS: 20 }, log: quiet });
+  usage.start();
+  await new Promise((r) => setTimeout(r, 45));
+  assert.strictEqual(db.calls.length, 0, 'no DB writes while idle');
+  usage.heartbeat(1);
+  clock += 30 * SEC;
+  usage.heartbeat(1);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.strictEqual(db.stored.length, 1);
+  assert.strictEqual(db.stored[0].active_seconds, 30);
+  await usage.stop();
+});

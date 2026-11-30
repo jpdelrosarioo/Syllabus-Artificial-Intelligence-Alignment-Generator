@@ -84,11 +84,15 @@ export default function FormPaper({ d, model, preparedBy, signoffs = null, templ
     '--paper-font': `${ST.bodyFont}, Helvetica, "Liberation Sans", sans-serif`,
   };
 
+  const leftLogoSrc = H.showLeftLogo ? templateLogoSrc(tpl, 'left') : null;
+  const rightLogoSrc = H.showRightLogo ? templateLogoSrc(tpl, 'right') : null;
+  const isApiOriginUrl = (u) => Boolean(API_ORIGIN && typeof u === 'string' && u.startsWith(API_ORIGIN));
+
   return (
     <div className="paper" style={paperVars}>
       <div className="paper-head">
         {H.showLeftLogo
-          ? <img className="paper-logo" src={templateLogoSrc(tpl, 'left')} alt="Institution logo" />
+          ? <img className="paper-logo" src={leftLogoSrc} crossOrigin={isApiOriginUrl(leftLogoSrc) ? 'use-credentials' : undefined} alt="Institution logo" />
           : <span className="paper-logo" aria-hidden="true" />}
         <div className="c paper-letterhead">
           <span className="name">{H.institutionName}</span>
@@ -96,7 +100,7 @@ export default function FormPaper({ d, model, preparedBy, signoffs = null, templ
           {H.institutionAddress && <><br />{H.institutionAddress}</>}
         </div>
         {H.showRightLogo
-          ? <img className="paper-logo paper-logo-wide" src={templateLogoSrc(tpl, 'right')} alt="Certification logo" />
+          ? <img className="paper-logo paper-logo-wide" src={rightLogoSrc} crossOrigin={isApiOriginUrl(rightLogoSrc) ? 'use-credentials' : undefined} alt="Certification logo" />
           : <span className="paper-logo paper-logo-wide" aria-hidden="true" />}
       </div>
       <div className="c" style={{ marginTop: 6 }}><b>{H.schoolYearPrefix + ' ' + schoolYear}</b></div>
@@ -225,7 +229,7 @@ function SignLine({ name, title, at = null, separator = ' - ', signatureUrl = nu
   const showSig = !!(name && src && !imgFailed);
   return (
     <div className={`sign${showSig ? ' has-sig' : ''}`}>
-      {showSig && <img className="sign-img" src={src} alt={name + ' signature'} onError={() => setImgFailed(true)} />}
+      {showSig && <img className="sign-img" src={src} crossOrigin="use-credentials" alt={name + ' signature'} onError={() => setImgFailed(true)} />}
       {name ? <b className="name">{name}</b> : <span className="name blank" aria-label={title + ' signature'} />}
       <div>{title + separator + (at ? phDate(at) : 'Date')}</div>
     </div>

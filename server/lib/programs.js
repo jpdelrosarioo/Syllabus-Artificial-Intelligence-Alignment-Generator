@@ -143,6 +143,20 @@ async function createProgram(conn, { code, name, year, current }) {
     if (err && err.code === 'ER_DUP_ENTRY') throw httpError(409, 'That program was just created. Try again.');
     throw err;
   }
+  // On a fresh database, BSIT and BSIT-CYBERSECURITY are created via the UI after migrations have already run; auto-link the specialization in the same year.
+  if (code === 'BSIT-CYBERSECURITY' || code === 'BSIT') {
+    const partnerCode = code === 'BSIT-CYBERSECURITY' ? 'BSIT' : 'BSIT-CYBERSECURITY';
+    try {
+      const [partner] = year
+        ? await conn.query('SELECT program_id FROM programs WHERE code = ? AND COALESCE(academic_year, ?) = ?', [partnerCode, current, year])
+        : await conn.query('SELECT program_id FROM programs WHERE code = ?', [partnerCode]);
+      if (partner.length) {
+        const specId = code === 'BSIT-CYBERSECURITY' ? result.insertId : partner[0].program_id;
+        const sourceId = code === 'BSIT' ? result.insertId : partner[0].program_id;
+        await conn.query('INSERT IGNORE INTO program_outcome_sources (program_id, source_program_id, specialization) VALUES (?, ?, ?)', [specId, sourceId, 'Cybersecurity']);
+      }
+    } catch (error) { if (error.code !== 'ER_NO_SUCH_TABLE') throw error; }
+  }
   return result.insertId;
 }
 

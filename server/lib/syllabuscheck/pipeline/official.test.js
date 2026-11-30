@@ -122,7 +122,7 @@ test('officialize hands back the check and plan it made, so a caller never build
 test('compliance/service.js: the engine has no AI, the new checker alone fills the AI part, and nothing of the old AI Checker is left', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'compliance', 'service.js'), 'utf8');
   for (const line of ['const newReady = options.useAi !== false ? officialReplan.readiness(env) : null;', 'if (newReady && !newReady.ok && officialReplan.aiProviderOn(env)) {',
-    'if (newReady && newReady.ok) {', 'await officialReplan.officialize({ noAi: result, content, masters, env, db, transport: options.transport });']) assert.ok(source.includes(line), line);
+    'if (newReady && newReady.ok) {', 'await officialReplan.officialize({ noAi: result, content, masters, env, db, transport: options.transport, signal: options.signal });']) assert.ok(source.includes(line), line);
   assert.doesNotMatch(source, /academicV2|legacyAi|noAiEnv|requestBudget|correctionHistory|reusableJudgements|gemini/, 'no Policy V2, old switch, old budget, history or reuse');
   const lib = path.join(__dirname, '..');
   for (const gone of ['gemini.js', 'academicPolicyV2.js', 'wholeSyllabusPlan.js', 'coordinatedPlanEngine.js', 'stewardship.test.js', 'verdict.js', 'modelClient.js']) assert.ok(!fs.existsSync(path.join(lib, gone)), gone + ' is removed');

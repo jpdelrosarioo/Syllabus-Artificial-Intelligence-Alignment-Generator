@@ -69,12 +69,16 @@ function createDeadlineNotifier({ db, now = Date.now, notify, mail, log = consol
     const [users] = await db.query('SELECT user_id, email, first_name, last_name FROM users WHERE user_id IN (?)', [userIds]);
     const message = compose(kind, deadline, { previous });
     const mailOn = await emailsEnabled();
-    let emailed = 0;
     for (const u of users) {
       await notify(db, { userId: u.user_id, type: 'deadline', title: message.title, body: message.lines.join(' ') });
-      if (mailOn && u.email) {
-        const result = await mail({ to: u.email, name: u.first_name, subject: message.title, lines: message.lines });
-        if (result && result.sent) emailed += 1;
+    }
+    let emailed = 0;
+    if (mailOn) {
+      const results = await Promise.allSettled(
+        users.filter((u) => u.email).map((u) => mail({ to: u.email, name: u.first_name, subject: message.title, lines: message.lines }))
+      );
+      for (const r of results) {
+        if (r.status === 'fulfilled' && r.value && r.value.sent) emailed += 1;
       }
     }
     if (users.length) await db.query('INSERT INTO deadline_notices (deadline_id, user_id, kind, sent_by) VALUES ?', [users.map((u) => [deadline.id, u.user_id, kind, sentBy])]);

@@ -42,7 +42,9 @@ function makeDb({ account = [], years = null, syllabusYears = {} } = {}) {
       const limit = Number(/LIMIT (\d+)/.exec(sql)[1]);
       const byYear = sql.includes('COALESCE(s.academic_year, ?) IN (?)');
       const [curYear, allowed] = byYear ? p.slice(-2) : [null, null];
-      return [account.filter((r) => (!one || r.user_id === p[0]) && (!byYear || (r.syllabus_id != null && allowed.includes(syllabusYears[r.syllabus_id] || curYear)))).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, limit)
+      const personalMatch = /a\.syllabus_id IS NULL AND a\.action IN \(([^)]+)\)/.exec(sql);
+      const personalActions = personalMatch ? new Set(personalMatch[1].split(',').map((x) => x.trim().replace(/^'|'$/g, ''))) : null;
+      return [account.filter((r) => (!one || r.user_id === p[0]) && (!byYear || (r.syllabus_id != null ? allowed.includes(syllabusYears[r.syllabus_id] || curYear) : !!(personalActions && personalActions.has(r.action))))).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, limit)
         .map((r) => ({ syllabus_id: null, subject: null, notes: null, course_code: null, title: null, ...r, first_name: NAMES[r.user_id][0], last_name: NAMES[r.user_id][1] }))];
     }
     if (/program_outcome_sources/.test(sql)) throw Object.assign(new Error('no table'), { code: 'ER_NO_SUCH_TABLE' }); // not migrated yet
@@ -160,4 +162,20 @@ test('personal Recent Activity starts fresh on a new academic year and restores 
   db.state.everyone = true;
   const audit = (await call(admin, '?scope=all')).body;
   assert.ok(audit.some((x) => x.action === 'login') && audit.some((x) => x.action === 'approve'));
+}));
+
+test('personal profile actions and deleted syllabi appear in the current academic year Recent Activity while auth audit rows stay excluded', () => withServer({
+  years: [
+    { label: '2026–2027', start_year: 2026, is_current: 1 },
+  ],
+  syllabusYears: { 10: '2026–2027', 11: '2026–2027' },
+  account: [
+    { activity_id: 1, user_id: 6, action: 'name_change', notes: 'Gus G → Gus Gomez', created_at: '2026-03-20T08:05:00Z' },
+    { activity_id: 2, user_id: 6, action: 'signature_change', notes: 'upload', created_at: '2026-03-20T08:04:00Z' },
+    { activity_id: 3, user_id: 6, action: 'syllabus_delete', subject: 'OLD 1 — Legacy', notes: 'draft', created_at: '2026-03-20T08:03:00Z' },
+    { activity_id: 4, user_id: 6, action: 'login', notes: 'password', created_at: '2026-03-20T08:02:00Z' },
+  ],
+}, async ({ call }) => {
+  const actions = (await call(gus)).body.map((x) => x.action);
+  assert.deepStrictEqual(actions, ['name_change', 'signature_change', 'syllabus_delete', 'submit']);
 }));

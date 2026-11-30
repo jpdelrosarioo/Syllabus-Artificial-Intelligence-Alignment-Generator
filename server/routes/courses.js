@@ -60,9 +60,12 @@ router.get('/', requireAuth, async (req, res) => {
     // Faculty always see only their assigned courses; reviewers see every course for catalog management, or only their own assigned courses when authoring (?assigned=1).
     if (!isReviewer(req.session.user) || req.query.assigned === '1') { conds.push('c.course_id IN (SELECT course_id FROM faculty_courses WHERE user_id = ?)'); params.push(req.session.user.id); }
     const where = conds.length ? 'WHERE ' + conds.join(' AND ') : '';
-    const select = (term, curriculum, units) => `SELECT c.course_id, c.code, c.title, c.program_id, p.code AS program_code, COUNT(k.clo_id) AS clo_count, c.standards_json${term ? ', ' + TERM_COLUMNS : ''}${curriculum ? ', ' + CURRICULUM_YEAR_COLUMN : ''}${units ? ', ' + UNIT_COLUMNS : ''}
+    const select = (term, curriculum, units) => {
+      const extra = [term ? TERM_COLUMNS : '', curriculum ? CURRICULUM_YEAR_COLUMN : '', units ? UNIT_COLUMNS : ''].filter(Boolean).join(', ');
+      return `SELECT c.course_id, c.code, c.title, c.program_id, p.code AS program_code, COUNT(k.clo_id) AS clo_count, c.standards_json${extra ? ', ' + extra : ''}
        FROM courses c JOIN programs p ON p.program_id = c.program_id LEFT JOIN course_clos k ON k.course_id = c.course_id
-       ${where} GROUP BY c.course_id, c.code, c.title, c.program_id, p.code ORDER BY c.code`;
+       ${where} GROUP BY c.course_id, c.code, c.title, c.program_id, p.code, c.standards_json${extra ? ', ' + extra : ''} ORDER BY c.code`;
+    };
     const [rows] = await withColumnFallbacks(req.app.locals.db, [select(true, true, true), select(true, true), select(true, false), select(false, false)], params);
     // term: the administrator-set academic year, semester, year level and pre-requisite (empty values for a subject that has none yet);
     // curriculumYear: the curriculum the subject belongs to (lib/curriculumYear.js), null when not set; units: { lecture, lab } (lib/subjectUnits.js), null when not set

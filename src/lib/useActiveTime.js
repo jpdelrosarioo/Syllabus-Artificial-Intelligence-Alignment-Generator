@@ -11,6 +11,7 @@ export function useActiveTime(enabled) {
     if (!enabled) return undefined;
     let stopped = false;
     let timer = null;
+    let sent = 0;
     const mark = () => { lastInput.current = Date.now(); };
     const inputs = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
     inputs.forEach((name) => window.addEventListener(name, mark, { passive: true, capture: true }));
@@ -23,7 +24,9 @@ export function useActiveTime(enabled) {
       if (!isActive({ now: Date.now(), lastInputAt: lastInput.current, visible })) return;
       try {
         const answer = await usageApi.heartbeat(closing ? { keepalive: true } : {});
-        if (answer && answer.enabled === false) { stopped = true; clearInterval(timer); }   // tracking is off or not set up: stop asking
+        if (answer && answer.enabled === false) { stopped = true; clearInterval(timer); return; }   // tracking is off or not set up: stop asking
+        sent += 1;
+        if (!closing && sent > 1 && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('sms:usage-heartbeat'));
       } catch {
         // offline or signed out: the next beat tries again
       }

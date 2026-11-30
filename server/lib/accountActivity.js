@@ -7,9 +7,11 @@
 //
 // Writing is best effort on purpose, like lib/activity.js: losing a line must never make the action itself fail (a sign-in, a save). Without
 // the table (before npm run migrate-account-activity) nothing is recorded and the read returns nothing; the server console says so once.
-const ACTIONS = ['login', 'logout', 'password_change', 'name_change', 'photo_change', 'language_change', 'draft_create', 'content_edit', 'syllabus_delete',
+const ACTIONS = ['login', 'logout', 'password_change', 'name_change', 'photo_change', 'language_change', 'signature_change', 'draft_create', 'content_edit', 'syllabus_delete',
   'login_failed', 'user_create', 'user_credentials', 'user_disable', 'user_enable', 'user_delete', 'user_assignments', 'generate',
   'terms_accept']; // a student's agreement to the registration Terms and Conditions (routes/students.js): notes = '<version> at <ISO time>'
+// Personal profile and deletion actions have no live syllabus_id row (NULL or deleted via ON DELETE SET NULL); include them in the current academic year's Recent Activity.
+const PERSONAL_NON_SYLLABUS_ACTIONS = ['name_change', 'photo_change', 'language_change', 'signature_change', 'syllabus_delete'];
 // Autosave writes the content every few seconds: one "edited" line per syllabus per editing session, not one per save. A save within this many
 // minutes of the person's last "edited" line for the same syllabus is part of that session.
 const EDIT_SESSION_MINUTES = 30;
@@ -104,7 +106,12 @@ async function listFor(db, userId, limit, { includeAuditMeta = false, yearScope 
     const params = [];
     if (userId !== null) { where.push('a.user_id = ?'); params.push(userId); }
     if (yearScope && yearScope.labels) {
-      where.push('s.syllabus_id IS NOT NULL AND COALESCE(s.academic_year, ?) IN (?)');
+      if (yearScope.current && yearScope.labels.includes(yearScope.current)) {
+        const personalList = PERSONAL_NON_SYLLABUS_ACTIONS.map((a) => `'${a}'`).join(', ');
+        where.push(`((s.syllabus_id IS NOT NULL AND COALESCE(s.academic_year, ?) IN (?)) OR (a.syllabus_id IS NULL AND a.action IN (${personalList})))`);
+      } else {
+        where.push('s.syllabus_id IS NOT NULL AND COALESCE(s.academic_year, ?) IN (?)');
+      }
       params.push(yearScope.current, yearScope.labels);
     }
     const filterSql = where.length ? 'WHERE ' + where.join(' AND ') + ' ' : '';
