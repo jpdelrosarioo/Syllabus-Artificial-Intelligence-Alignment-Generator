@@ -23,14 +23,14 @@ function FitPaper({ children }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const fit = () => setScale(Math.min(1, el.clientWidth / 660));
+    const fit = () => setScale(Math.max(0.55, Math.min(1, el.clientWidth / 660)));
     fit();
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return <div ref={ref} className="student-fit-paper" style={{ overflowX: 'hidden', width: '100%' }}><div style={{ zoom: scale }}>{children}</div></div>;
+  return <div ref={ref} className="student-fit-paper" style={{ overflowX: scale <= 0.55 ? 'auto' : 'hidden', WebkitOverflowScrolling: 'touch', width: '100%' }}><div style={{ zoom: scale }}>{children}</div></div>;
 }
 
 
@@ -271,7 +271,7 @@ export function StudentSyllabi() {
         )}
         {doc.error && <div className="info-banner warning" role="alert">{tr(doc.error)}</div>}
         {open && open.content && <FitPaper><ReviewDocument content={open.content} facultyName={open.syllabus.faculty} signoffs={open.signoffs || null} /></FitPaper>}
-        {open && !open.content && pdfUrl && <iframe title={open.syllabus.courseCode} src={pdfUrl} style={{ width: '100%', height: '80vh', border: 0 }} />}
+        {open && !open.content && pdfUrl && <iframe title={open.syllabus.courseCode} src={pdfUrl} style={{ width: '100%', height: '70dvh', minHeight: 420, border: 0 }} />}
         {open && !open.content && !pdfUrl && <div className="empty">{translateUI('studentView.empty')}</div>}
       </>
     );

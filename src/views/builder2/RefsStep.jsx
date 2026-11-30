@@ -162,7 +162,7 @@ export default function RefsStep({ d, apply, model }) {
                   const a = model.refAge(r.t);
                   const isFormatting = !!formattingIds[r.id];
                   return (
-                    <div className="item" style={{ gridTemplateColumns: '8px minmax(0,1fr) auto 28px' }} key={r.id}>
+                    <div className="item ref-item" key={r.id}>
                       <span />
                       <Auto value={r.t} fid={r.id} placeholder={translateUI("ui.reference_db1c78")} label={tr(title) + translateUI("ui.reference_523d48") + (i + 1)}
                         onChange={(v) => apply((x) => { x.refs[key].items[i].t = v; return x; })}

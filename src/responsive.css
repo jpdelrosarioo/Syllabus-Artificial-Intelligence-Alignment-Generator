@@ -68,6 +68,7 @@
 	}
 	.top-actions { flex: none; gap: 6px; }
 	.top-actions .icon-btn { width: 40px; height: 40px; }
+	.topbar .profile-btn span:last-child { width: auto; max-width: 140px; }
 	/* Log out is icon-only here; the button keeps its aria-label, so assistive tech still announces it. */
 	.topbar .logout { width: 40px; height: 40px; min-height: 0; padding: 0; }
 	.topbar .logout .stable-label { display: none; }
@@ -144,6 +145,7 @@
 
 /* Phone */
 @media (max-width: 639.98px) {
+	.topbar .profile-btn span:last-child { display: none; }
 	.page-wrap { padding: 16px 12px 32px; }
 	.page-head { flex-direction: column; align-items: stretch; }
 	/* styles.css gives these a flex-basis (280px) meant for a row; in a column it would become a height. */
@@ -257,7 +259,25 @@
 	.feed-item { grid-template-columns: 32px minmax(0, 1fr); }
 	.feed-item time { grid-column: 2; padding-top: 0; }
 	.usage-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.language-settings .lang-toggle { width: 100%; }
+	.language-settings .lang-toggle button { min-width: 0; padding: 12px 10px; }
 }
+@media (max-width: 479.98px) {
+	.quality-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+	.quality-row .quality-mini { width: auto; }
+}
+
+/* Builder references row: keep 4-track layout on desktop/tablet, give the input full width on phones. */
+.bld2 .ref-item { grid-template-columns: 8px minmax(0, 1fr) auto 28px; }
+@media (max-width: 639.98px) {
+	.bld2 .ref-item { grid-template-columns: minmax(0, 1fr) 32px; gap: 6px; }
+	.bld2 .ref-item > span:first-child { display: none; }
+	.bld2 .ref-item > .age,
+	.bld2 .ref-item > .hint { grid-column: 1 / -1; justify-self: start; }
+}
+
+/* Clip the invisible 400px Google Sign-In iframe overlay so narrow phones never scroll horizontally. */
+.google-btn-wrap { overflow: hidden; }
 
 /* Medium tablet: stack 2-up cards/charts and wrap repository filters cleanly before phone breakpoint. */
 @media (max-width: 900px) {
@@ -358,6 +378,10 @@
 	.profile-btn,
 	.logout { min-height: 44px; }
 	.profile-menu button { min-height: 44px; }
+	.ur-tab,
+	.user-act,
+	.tpl-tab,
+	.trend-seg button { min-height: 40px; }
 	/* 16px keeps iOS Safari from zooming the page when a field gets focus. */
 	input:not([type="checkbox"]):not([type="radio"]),
 	select,
