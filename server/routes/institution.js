@@ -28,24 +28,30 @@ router.put('/outcomes', requireAuth, requireAdmin, async (req, res) => {
     const lead = str(mission && mission.lead, 1000, 'Mission lead');
     if (!Array.isArray(mission.items) || !mission.items.length || mission.items.length > 20) throw httpError(400, 'Mission needs 1 to 20 items');
     const items = mission.items.map((x, i) => str(x, 1000, `Mission item ${i + 1}`));
-    if (!Array.isArray(egas) || !egas.length || egas.length > 20) throw httpError(400, 'Provide 1 to 20 EGAs');
-    const seen = new Set();
-    const list = egas.map((e, i) => {
-      const no = Number(e && e.no);
-      if (!Number.isInteger(no) || no < 1 || no > 99 || seen.has(no)) throw httpError(400, `EGA ${i + 1} needs a unique number from 1 to 99`);
-      seen.add(no);
-      return [no, str(e.name, 255, `EGA ${no} name`), str(e.short, 120, `EGA ${no} short name`)];
-    });
-
-    // This list is only the default: each program has its own EGAs (program_egas). An EGA can be removed from the default
-    // unless a program that still relies on it (one with no EGAs of its own) has a CLO tag or a PO pointing at it.
     const [current] = await db.query('SELECT ega_no FROM institution_egas');
-    const removed = current.map((e) => e.ega_no).filter((n) => !seen.has(n));
-    if (removed.length) {
-      const [relying] = await db.query('SELECT p.program_id FROM programs p WHERE NOT EXISTS (SELECT 1 FROM program_egas e WHERE e.program_id = p.program_id)');
-      const blocked = [];
-      for (const p of relying) blocked.push(...inUseMessages('EGA', removed, await egasInUse(db, p.program_id)));
-      if (blocked.length) throw httpError(409, inUseError([...new Set(blocked)]));
+    // Vision and mission can be saved without changing school-wide EGAs (including on a fresh database where institution_egas is empty,
+    // because each program now manages its own EGAs in program_egas). Sending an explicit non-empty list still updates institution_egas.
+    const updateEgas = egas !== undefined && !(Array.isArray(egas) && egas.length === 0 && current.length === 0);
+    let list = null;
+    if (updateEgas) {
+      if (!Array.isArray(egas) || !egas.length || egas.length > 20) throw httpError(400, 'Provide 1 to 20 EGAs');
+      const seen = new Set();
+      list = egas.map((e, i) => {
+        const no = Number(e && e.no);
+        if (!Number.isInteger(no) || no < 1 || no > 99 || seen.has(no)) throw httpError(400, `EGA ${i + 1} needs a unique number from 1 to 99`);
+        seen.add(no);
+        return [no, str(e.name, 255, `EGA ${no} name`), str(e.short, 120, `EGA ${no} short name`)];
+      });
+
+      // This list is only the default: each program has its own EGAs (program_egas). An EGA can be removed from the default
+      // unless a program that still relies on it (one with no EGAs of its own) has a CLO tag or a PO pointing at it.
+      const removed = current.map((e) => e.ega_no).filter((n) => !seen.has(n));
+      if (removed.length) {
+        const [relying] = await db.query('SELECT p.program_id FROM programs p WHERE NOT EXISTS (SELECT 1 FROM program_egas e WHERE e.program_id = p.program_id)');
+        const blocked = [];
+        for (const p of relying) blocked.push(...inUseMessages('EGA', removed, await egasInUse(db, p.program_id)));
+        if (blocked.length) throw httpError(409, inUseError([...new Set(blocked)]));
+      }
     }
 
     await inTransaction(db, async (conn) => {
@@ -58,15 +64,18 @@ router.put('/outcomes', requireAuth, requireAdmin, async (req, res) => {
          ON DUPLICATE KEY UPDATE vision = VALUES(vision), mission_lead = VALUES(mission_lead), mission_items = VALUES(mission_items), version = version + 1`,
         [v, lead, JSON.stringify(items)]
       );
-      await conn.query('DELETE FROM institution_egas WHERE ega_no NOT IN (?)', [list.map((e) => e[0])]);
-      for (const [no, name, short] of list) {
-        await conn.query(
-          'INSERT INTO institution_egas (ega_no, name, short_name) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), short_name = VALUES(short_name)',
-          [no, name, short]
-        );
+      if (list) {
+        await conn.query('DELETE FROM institution_egas WHERE ega_no NOT IN (?)', [list.map((e) => e[0])]);
+        for (const [no, name, short] of list) {
+          await conn.query(
+            'INSERT INTO institution_egas (ega_no, name, short_name) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), short_name = VALUES(short_name)',
+            [no, name, short]
+          );
+        }
       }
+      const nextEgas = list ? list.map(([no, name, short]) => ({ no, name, short })) : before.egas;
       // one school-wide record with no version table: the audit row keeps the statements before and after, with the record's version numbers
-      await auditIfReady(conn, { programId: null, action: 'institution_saved', actorId: req.session.user.id, details: { previous: { version: 'Institution v' + (row ? row.version : 0), vision: before.vision, mission: before.mission, egas: before.egas }, next: { version: 'Institution v' + (row ? Number(row.version) + 1 : 1), vision: v, mission: { lead, items }, egas: list.map(([no, name, short]) => ({ no, name, short })) } } });
+      await auditIfReady(conn, { programId: null, action: 'institution_saved', actorId: req.session.user.id, details: { previous: { version: 'Institution v' + (row ? row.version : 0), vision: before.vision, mission: before.mission, egas: before.egas }, next: { version: 'Institution v' + (row ? Number(row.version) + 1 : 1), vision: v, mission: { lead, items }, egas: nextEgas } } });
     });
     res.json(await loadOutcomes(db));
   } catch (err) { sendError(res, err); }

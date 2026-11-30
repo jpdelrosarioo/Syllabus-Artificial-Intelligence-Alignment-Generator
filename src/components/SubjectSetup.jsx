@@ -63,7 +63,7 @@ const SubjectSetup = forwardRef(function SubjectSetup({ programCode, existing, i
   useImperativeHandle(ref, () => ({
     async prepare() {
       if (vmChanged) {
-        const saved = await outcomes.saveInstitution({ ...draftBody(vm), egas: school.egas, version: school.version });
+        const saved = await outcomes.saveInstitution({ ...draftBody(vm), version: school.version });
         setSchool(saved); setVm(draftOf(saved));
       }
       if (isNew) return egas.length ? { outcomes: { egas: egaPayload(egas), pos: poPayload(pos) }, programChanged: false } : { programChanged: false };
@@ -81,14 +81,13 @@ const SubjectSetup = forwardRef(function SubjectSetup({ programCode, existing, i
     if (savingSchool || !vmChanged || !draftComplete(vm)) return;
     setSavingSchool(true); setError('');
     try {
-      const saved = await outcomes.saveInstitution({ ...draftBody(vm), egas: school.egas, version: school.version });
+      const saved = await outcomes.saveInstitution({ ...draftBody(vm), version: school.version });
       setSchool(saved); setVm(draftOf(saved));
       if (notify) notify(t('inst.saved'));
     } catch (e) { setError(tr(e.message)); } finally { setSavingSchool(false); }
   };
 
   const waiting = existing ? !data : false;
-  const schoolLocked = !!school && !school.egas.length;   // the vision and mission cannot be saved without the school EGA list: they stay on show, read-only
   return <fieldset className="subject-setup full" aria-label={t('setup.heading')}>
     {error && <p className="form-error" role="alert">{error}</p>}
     {(programCode || isNew) && <>
@@ -98,10 +97,9 @@ const SubjectSetup = forwardRef(function SubjectSetup({ programCode, existing, i
         : <OutcomesFields required={required} egas={egas} pos={pos} onEgas={setEgas} onPos={setPos} mapTo={mapTo} editEgas={editEgas} editPos={editPos} poHint={editPos && !mapTo.length ? t('outcomes.addEgasFirst') : ''} egaFooter={null} poFooter={null} />}
     </>}
     {!school && !error && <p role="status">{t('outcomes.loading')}</p>}
-    {schoolLocked && <p className="info-banner warning" role="alert">{t('inst.needsEgas')}</p>}
     {vm && <>
-      <VisionMissionFields required={required} draft={vm} onChange={setVm} busy={savingSchool || schoolLocked} />
-      {!schoolLocked && <div className="outcomes-actions"><StableButton type="button" className="btn outline" disabled={savingSchool || !vmChanged || !draftComplete(vm)} onClick={saveSchool}>{savingSchool ? t('ui.saving_56a228') : t('inst.save')}</StableButton></div>}
+      <VisionMissionFields required={required} draft={vm} onChange={setVm} busy={savingSchool} />
+      <div className="outcomes-actions"><StableButton type="button" className="btn outline" disabled={savingSchool || !vmChanged || !draftComplete(vm)} onClick={saveSchool}>{savingSchool ? t('ui.saving_56a228') : t('inst.save')}</StableButton></div>
     </>}
     {problem && <p className="form-error" role="alert">{problem}</p>}
     {!problem && missing && <p className="hint">{missing}</p>}

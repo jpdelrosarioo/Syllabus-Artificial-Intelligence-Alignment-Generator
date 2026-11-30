@@ -64,12 +64,12 @@ function makeDb() {
     if (sql.startsWith('SELECT standards_json')) return [s.courses.filter(c=>c.course_id===p[0]).map(c=>({standards_json:c.standards_json,program_id:c.program_id}))];
     if (sql.startsWith('UPDATE courses SET standards_json')) {s.courses.find(c=>c.course_id===p[1]).standards_json=p[0];return [{}];}
     if (sql.startsWith('SELECT user_id FROM users WHERE user_id')) return [[{ user_id: p[0] }]];
-    if (sql.startsWith('SELECT vision')) return [[s.settings]];
+    if (sql.startsWith('SELECT vision')) return [s.settings ? [s.settings] : []];
     if (sql.startsWith('SELECT ega_no, name, short_name FROM institution_egas')) return [s.instEgas];
     if (sql.startsWith('SELECT ega_no FROM institution_egas')) return [s.instEgas.map((e) => ({ ega_no: e.ega_no }))];
     if (sql.startsWith('SELECT ega_no, name, short_name FROM program_egas')) return [s.egas.filter((e) => e.program_id === p[0])];
     if (sql.startsWith('SELECT p.program_id FROM programs p WHERE NOT EXISTS')) return [s.programs.filter((x) => !s.egas.some((e) => e.program_id === x.program_id)).map((x) => ({ program_id: x.program_id }))];
-    if (sql.startsWith('SELECT version FROM institution_settings')) return [[{ version: s.settings.version }]];
+    if (sql.startsWith('SELECT version FROM institution_settings')) return [s.settings ? [{ version: s.settings.version }] : []];
     if (sql.startsWith('SELECT program_id, code, name, egas_version, pos_version FROM programs WHERE program_id')) return [s.programs.filter((x) => x.program_id === p[0])];
     if (sql.startsWith('SELECT program_id, code, name, egas_version, pos_version FROM programs WHERE code')) return [s.programs.filter((x) => x.code === p[0])];
     if (sql.startsWith('SELECT po_no FROM program_outcomes')) return [s.pos.filter((x) => x.program_id === p[0]).map((x) => ({ po_no: x.po_no }))];
@@ -80,7 +80,7 @@ function makeDb() {
     if (sql.startsWith('SELECT egas_version AS v')) return [[{ v: prog((x) => x.program_id === p[0]).egas_version }]];
     if (sql.startsWith('SELECT pos_version AS v')) return [[{ v: prog((x) => x.program_id === p[0]).pos_version }]];
     if (sql.startsWith('SELECT clos_version AS v')) { const c=s.courses.find(c=>c.course_id===p[0]); return [[{v:c.clos_version,standards_json:c.standards_json}]]; }
-    if (sql.startsWith('INSERT INTO institution_settings')) { s.settings.version++; return [{}]; }
+    if (sql.startsWith('INSERT INTO institution_settings')) { s.settings = { vision: p[0], mission_lead: p[1], mission_items: p[2], version: s.settings ? s.settings.version + 1 : 1 }; return [{}]; }
     if (sql.startsWith('UPDATE programs SET egas_version')) { prog((x) => x.program_id === p[0]).egas_version++; return [{}]; }
     if (sql.startsWith('UPDATE programs SET pos_version')) { prog((x) => x.program_id === p[0]).pos_version++; return [{}]; }
     if (sql.startsWith('UPDATE courses SET clos_version')) { s.courses.find((c) => c.course_id === p[0]).clos_version++; return [{}]; }
@@ -364,6 +364,28 @@ test('vision and mission are school-wide, versioned, and editable', () => withSe
   assert.strictEqual(ok.status, 200);
   const stale = await call(admin, 'PUT', '/institution/outcomes', inst({ version: 1 }));
   assert.strictEqual(stale.status, 409);
+}));
+
+test('vision and mission can be saved when school-wide EGAs are empty (fresh DB) or omitted, while wiping populated EGAs stays refused', () => withServer(async ({ call, db }) => {
+  // Populated institution_egas: omitting egas saves Vision & Mission and keeps existing EGAs; sending [] is refused.
+  const keepEgas = await call(admin, 'PUT', '/institution/outcomes', { vision: 'Updated vision', mission: { lead: 'Lead', items: ['Item 1'] }, version: 1 });
+  assert.strictEqual(keepEgas.status, 200);
+  assert.strictEqual(keepEgas.body.vision, 'Updated vision');
+  assert.strictEqual(keepEgas.body.egas.length, 2);
+  const wipe = await call(admin, 'PUT', '/institution/outcomes', { vision: 'Wipe attempt', mission: { lead: 'Lead', items: ['Item 1'] }, egas: [], version: 2 });
+  assert.strictEqual(wipe.status, 400);
+
+  // Fresh database with empty institution_egas and no institution_settings row yet: Vision & Mission save works whether egas is omitted or [].
+  db.s.settings = null;
+  db.s.instEgas = [];
+  const freshOmitted = await call(admin, 'PUT', '/institution/outcomes', { vision: 'Fresh vision', mission: { lead: 'Fresh lead', items: ['M1'] }, version: 1 });
+  assert.strictEqual(freshOmitted.status, 200);
+  assert.strictEqual(freshOmitted.body.vision, 'Fresh vision');
+  assert.strictEqual(freshOmitted.body.version, 1);
+  const freshEmpty = await call(admin, 'PUT', '/institution/outcomes', { vision: 'Fresh vision 2', mission: { lead: 'Fresh lead', items: ['M1'] }, egas: [], version: 1 });
+  assert.strictEqual(freshEmpty.status, 200);
+  assert.strictEqual(freshEmpty.body.vision, 'Fresh vision 2');
+  assert.strictEqual(freshEmpty.body.version, 2);
 }));
 
 test('faculty cannot edit the institution, EGAs, program outcomes or CLOs, but can read them', () => withServer(async ({ call }) => {
