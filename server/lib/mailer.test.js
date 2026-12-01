@@ -127,3 +127,41 @@ test('Brevo HTTPS API sends credentials when BREVO_API_KEY and MAIL_FROM are set
     console.error = origErr;
   }
 }));
+
+test('Google Apps Script webhook sends Gmail over HTTPS when MAIL_WEBHOOK_URL is set, and maps auth/network errors cleanly', env({
+  MAIL_WEBHOOK_URL: 'https://script.google.com/macros/s/test-deploy/exec',
+  MAIL_WEBHOOK_SECRET: 'shared-secret-123',
+  MAIL_FROM: 'SyllBase <syllbase@gmail.com>',
+  BREVO_API_KEY: '',
+  SMTP_HOST: '',
+}, async () => {
+  const calls = [];
+  const origFetch = global.fetch;
+  const origErr = console.error;
+  console.error = () => {};
+  try {
+    global.fetch = async (url, opts) => {
+      calls.push({ url, body: JSON.parse(opts.body) });
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    };
+    const ok = await mailer.sendCredentials({ to: 'fay@email.lcup.edu.ph', name: 'Fay', password: 'Pw-Abc234xyz' });
+    assert.deepStrictEqual(ok, { sent: true });
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(calls[0].url, 'https://script.google.com/macros/s/test-deploy/exec');
+    assert.strictEqual(calls[0].body.secret, 'shared-secret-123');
+    assert.strictEqual(calls[0].body.to, 'fay@email.lcup.edu.ph');
+    assert.strictEqual(calls[0].body.fromName, 'SyllBase');
+    assert.match(calls[0].body.text, /Pw-Abc234xyz/);
+
+    global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, error: 'Unauthorized' }) });
+    const badSecret = await mailer.sendCredentials({ to: 'fay@email.lcup.edu.ph', name: 'Fay', password: 'Pw-Abc234xyz' });
+    assert.deepStrictEqual(badSecret, { sent: false, reason: 'auth' });
+
+    global.fetch = async () => { throw new TypeError('fetch failed'); };
+    const offline = await mailer.sendNotice({ to: 'fay@email.lcup.edu.ph', name: 'Fay', subject: 'Notice', lines: ['Hello'] });
+    assert.deepStrictEqual(offline, { sent: false, reason: 'unreachable' });
+  } finally {
+    global.fetch = origFetch;
+    console.error = origErr;
+  }
+}));
