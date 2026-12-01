@@ -231,6 +231,10 @@ export default function App() {
     setUser(u => u && !logoutPending.current ? { ...u, avatarUrl } : u);
   };
   const handleProfileChange = (profile) => setUser(current => current && current.id === profile.id && !logoutPending.current ? formatUser({ ...profile, preferredLanguage: current.preferredLanguage }) : current);
+  const handleOwnershipTransferred = (updatedUser) => {
+    if (updatedUser) handleProfileChange(updatedUser);
+    setPage('dashboard');
+  };
 
   useEffect(() => {
     onPasswordChangeRequired(() => setUser(u => (u && !u.mustChangePassword ? { ...u, mustChangePassword: true } : u))); // a call was refused: show the screen
@@ -569,7 +573,7 @@ export default function App() {
           {page === 'compliance' && user.role === 'admin' && <Compliance syllabi={syllabi} />}
           {page === 'analytics' && canAuthor(user.role) && <Analytics syllabi={syllabi} user={user} notify={notify} />}
           {page === 'reports' && canAuthor(user.role) && <Reports syllabi={syllabi} user={user} notify={notify} />}
-          {page === 'users' && user.role === 'admin' && <UsersRoles user={user} notify={notify} onManageSubjects={() => setPage('courses')} />}
+          {page === 'users' && user.role === 'admin' && <UsersRoles user={user} notify={notify} onManageSubjects={() => setPage('courses')} onOwnershipTransferred={handleOwnershipTransferred} />}
           {page === 'audit-log' && user.role === 'admin' && <AuditLog user={user} notify={notify} />}
           {page === 'courses' && user.role === 'admin' && <CourseOutcomes notify={notify} onCatalogChanged={() => { fetchSyllabi(); fetchLogs(); fetchMessages(); fetchNotifications(); }} />}
           {page === 'template' && canManageTemplate(user.role) && <SyllabusTemplateEditor user={user} notify={notify} />}

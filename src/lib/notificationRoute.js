@@ -11,6 +11,7 @@ export function notificationTarget(n, role) {
   if (n.type === 'message' && n.syllabusId) return { kind: 'chat', id: n.syllabusId };
   // A deadline is about a subject, not a syllabus: faculty go to their syllabi (where the subject's syllabus is started or edited).
   if (n.type === 'deadline') return { kind: 'page', page: role === 'admin' ? 'courses' : 'my-syllabi' };
+  if (n.type === 'role_change') return { kind: 'page', page: role === 'admin' ? 'users' : 'dashboard' };
   // A syllabus the three reviewers have cleared is ready for the VPAA: it opens Review & Approval.
   if (n.type === 'chain') return n.syllabusId ? { kind: 'view', id: n.syllabusId, page: 'review' } : { kind: 'page', page: 'review' };
   // The VPAA approved a syllabus: the dean, the Asst. VPAA, the LIC Director (and any other VPAA) are told, and it opens the Repository, where approved syllabi live.

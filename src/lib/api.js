@@ -395,6 +395,7 @@ export const users = {
   remove: (id) => request(`/users/${seg(id)}`, { method: 'DELETE' }),
   disable: (id) => request(`/users/${seg(id)}/disable`, { method: 'POST' }),
   enable: (id) => request(`/users/${seg(id)}/enable`, { method: 'POST' }),
+  transferAdmin: (id) => request(`/users/${seg(id)}/transfer-admin`, { method: 'POST' }),
   // Email a user a new generated password (replaces the current one; they must choose their own at the next sign-in).
   resendCredentials: (id) => request(`/users/${seg(id)}/resend-credentials`, { method: 'POST' }),
   // Programs and courses an admin assigned to a faculty member. Faculty can create syllabi only for these.

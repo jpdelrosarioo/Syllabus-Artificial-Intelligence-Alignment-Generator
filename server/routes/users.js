@@ -11,6 +11,7 @@ const signature = require('../lib/signature');
 const { inTransaction, SERVER_ERROR } = require('../lib/http'); // SERVER_ERROR: what a client is told about an unexpected failure (the reason is logged)
 const { approvedTiedToAccount, accountRefused, CODE: APPROVED_CODE } = require('../lib/approvedRecords');
 const accountStatus = require('../lib/accountStatus');
+const adminTransfer = require('../lib/adminTransfer');
 const { createNotification } = require('../lib/notify');
 const { createLimiter } = require('../lib/rateLimit');
 const { generatePassword } = require('../lib/passwords');
@@ -497,6 +498,36 @@ async function setAccountDisabled(req, res, disabled) {
 }
 router.post('/:id/disable', requireAdmin, (req, res) => setAccountDisabled(req, res, true));
 router.post('/:id/enable', requireAdmin, (req, res) => setAccountDisabled(req, res, false));
+
+// Transfer Academics Administrator ownership to another active staff account; the outgoing administrator becomes faculty.
+router.post('/:id/transfer-admin', requireAdmin, async (req, res) => {
+  try {
+    const db = req.app.locals.db;
+    const result = await adminTransfer.transferAdminOwnership(db, req.session.user.id, req.params.id);
+    req.session.user = { ...req.session.user, role: 'faculty' };
+    await Promise.all([
+      accountActivity.record(db, {
+        userId: result.from.id,
+        action: 'admin_transfer',
+        subject: result.to.name,
+        notes: result.to.previousRole,
+        request: req,
+      }),
+      createNotification(db, {
+        userId: result.to.id,
+        type: 'role_change',
+        title: 'Administrator ownership transferred to you',
+        body: `${result.from.name} transferred Academics Administrator ownership to your account. You now have full administrative access.`,
+      }),
+      !isReviewer({ role: result.to.previousRole }) ? reviewStages.notifyNewReviewer(db, result.to.id, 'admin') : Promise.resolve(),
+    ]);
+    res.json({ user: req.session.user, transferredTo: result.to });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message, error: err.message, ...(err.body || {}) });
+    console.error('ADMIN TRANSFER ERROR:', err);
+    fail(res, 500, 'Could not transfer administrator ownership. Please try again.');
+  }
+});
 
 // Offboarding: deleting the row removes access (the user can no longer sign in).
 router.delete('/:id', requireAdmin, async (req, res) => {

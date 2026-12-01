@@ -8,7 +8,7 @@
 // Writing is best effort on purpose, like lib/activity.js: losing a line must never make the action itself fail (a sign-in, a save). Without
 // the table (before npm run migrate-account-activity) nothing is recorded and the read returns nothing; the server console says so once.
 const ACTIONS = ['login', 'logout', 'password_change', 'name_change', 'photo_change', 'language_change', 'signature_change', 'draft_create', 'content_edit', 'syllabus_delete',
-  'login_failed', 'user_create', 'user_credentials', 'user_disable', 'user_enable', 'user_delete', 'user_assignments', 'generate',
+  'login_failed', 'user_create', 'user_credentials', 'user_disable', 'user_enable', 'user_delete', 'user_assignments', 'admin_transfer', 'generate',
   'terms_accept']; // a student's agreement to the registration Terms and Conditions (routes/students.js): notes = '<version> at <ISO time>'
 // Personal profile and deletion actions have no live syllabus_id row (NULL or deleted via ON DELETE SET NULL); include them in the current academic year's Recent Activity.
 const PERSONAL_NON_SYLLABUS_ACTIONS = ['name_change', 'photo_change', 'language_change', 'signature_change', 'syllabus_delete'];
