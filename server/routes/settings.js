@@ -37,10 +37,14 @@ router.post('/template/reset', requireTemplateManager, async (req, res) => {
   }
 });
 router.get('/template/logo/:side', requireAuth, async (req, res) => {
-  const bytes = await syllabusTemplate.readLogo(req.params.side);
-  if (!bytes) return res.status(404).json({ error: 'No custom logo configured.' });
-  res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff' });
-  res.send(bytes);
+  try {
+    const bytes = await syllabusTemplate.readLogo(req.params.side);
+    if (!bytes) return res.status(404).json({ error: 'No custom logo configured.' });
+    res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+    res.send(bytes);
+  } catch {
+    res.status(500).json({ message: 'Could not load logo image. Please try again.', error: 'Could not load logo image. Please try again.' });
+  }
 });
 router.post('/template/logo/:side', requireTemplateManager, (req, res) => {
   uploadLogo(req, res, async (err) => {
@@ -83,16 +87,20 @@ router.get('/template/docx/starter', requireTemplateManager, async (req, res) =>
   }
 });
 router.get('/template/docx', requireTemplateManager, async (req, res) => {
-  const bytes = await syllabusTemplate.readDocx();
-  if (!bytes) return res.status(404).json({ message: 'No custom Word template uploaded.', error: 'No custom Word template uploaded.' });
-  const tpl = await syllabusTemplate.read(req.app.locals.db);
-  const name = tpl.document.customDocxName || 'custom-syllabus-template.docx';
-  res.set({
-    'Content-Type': DOCX_MIME,
-    'Content-Disposition': `attachment; filename="${name.replace(/"/g, '')}"`,
-    'X-Content-Type-Options': 'nosniff',
-  });
-  res.send(bytes);
+  try {
+    const bytes = await syllabusTemplate.readDocx();
+    if (!bytes) return res.status(404).json({ message: 'No custom Word template uploaded.', error: 'No custom Word template uploaded.' });
+    const tpl = await syllabusTemplate.read(req.app.locals.db);
+    const name = tpl.document.customDocxName || 'custom-syllabus-template.docx';
+    res.set({
+      'Content-Type': DOCX_MIME,
+      'Content-Disposition': `attachment; filename="${name.replace(/"/g, '')}"`,
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.send(bytes);
+  } catch {
+    res.status(500).json({ message: 'Could not load custom Word template. Please try again.', error: 'Could not load custom Word template. Please try again.' });
+  }
 });
 router.post('/template/docx', requireTemplateManager, (req, res) => {
   uploadDocx(req, res, async (err) => {
