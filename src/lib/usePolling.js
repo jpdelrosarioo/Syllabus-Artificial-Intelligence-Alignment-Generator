@@ -17,6 +17,8 @@ export function usePeriodicRefresh(enabled, refresh, intervalMs = 60000) {
   }, [enabled, intervalMs]);
 }
 
+// Subscribes to /notifications/stream (Server-Sent Events) for instant updates in both foreground and background tabs,
+// and keeps /notifications/summary polling as a fallback if the stream drops or is unavailable.
 export function useNotificationPolling(enabled, onChange, intervalMs = 25000, onYearChange = null) {
   const onChangeRef = useRef(onChange);
   const onYearChangeRef = useRef(onYearChange);
@@ -28,9 +30,24 @@ export function useNotificationPolling(enabled, onChange, intervalMs = 25000, on
     let last = null;
     let lastYear = undefined;
     let hiddenAt = 0;
-    const tick = async () => {
-      // Hidden tab: one small summary request a minute at most, so a new notification can still chime and pop up on the desktop.
-      if (document.visibilityState !== 'visible') {
+    let sseConnected = false;
+    let hadConnected = false;
+    let burstTimer = null;
+    let es = null;
+
+    const triggerChange = () => {
+      if (stopped) return;
+      if (burstTimer) clearTimeout(burstTimer);
+      burstTimer = setTimeout(() => {
+        burstTimer = null;
+        if (!stopped) onChangeRef.current();
+      }, 150);
+    };
+
+    const tick = async (force = false) => {
+      // When SSE is live, skip frequent background summary polls; the stream wakes this tab immediately.
+      if (!force && document.visibilityState !== 'visible') {
+        if (sseConnected) return;
         if (Date.now() - hiddenAt < 60000) return;
         hiddenAt = Date.now();
       }
@@ -40,7 +57,7 @@ export function useNotificationPolling(enabled, onChange, intervalMs = 25000, on
         const year = s.activeAcademicYear ?? null;
         const yearChanged = lastYear !== undefined && year !== lastYear;
         lastYear = year;
-        const key = `${s.unreadMessages}|${s.unreadNotifications}|${s.latestMessageAt}|${year || ''}`;
+        const key = `${s.unreadMessages}|${s.unreadNotifications}|${s.latestNotificationId ?? ''}|${s.latestMessageAt}|${year || ''}`;
         if (yearChanged && onYearChangeRef.current) onYearChangeRef.current(year);
         else if (last !== null && last !== key) onChangeRef.current();
         last = key;
@@ -48,13 +65,55 @@ export function useNotificationPolling(enabled, onChange, intervalMs = 25000, on
         // offline or signed out: try again on the next tick
       }
     };
-    tick(); // first call only records the baseline
-    const id = setInterval(tick, intervalMs);
-    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+
+    if (typeof EventSource !== 'undefined') {
+      try {
+        es = new EventSource(notificationsApi.streamUrl(), { withCredentials: true });
+        es.addEventListener('ready', () => {
+          if (stopped) return;
+          const reconnected = hadConnected;
+          hadConnected = true;
+          sseConnected = true;
+          if (reconnected) tick(true); // catch up anything sent while disconnected
+        });
+        es.addEventListener('update', (event) => {
+          if (stopped) return;
+          let data = null;
+          try { data = event.data ? JSON.parse(event.data) : null; } catch {}
+          if (data && data.kind === 'year' && onYearChangeRef.current) {
+            const nextYear = data.activeAcademicYear ?? null;
+            if (lastYear !== nextYear) {
+              lastYear = nextYear;
+              onYearChangeRef.current(nextYear);
+            }
+            return;
+          }
+          triggerChange();
+        });
+        es.onerror = () => {
+          sseConnected = false;
+        };
+      } catch {
+        sseConnected = false;
+      }
+    }
+
+    tick(true); // first call only records the baseline
+    const id = setInterval(() => {
+      if (!sseConnected) tick();
+    }, intervalMs);
+    // Low-frequency safety-net check even while SSE is connected (e.g., multi-instance deployment or missed event).
+    const safetyId = setInterval(() => {
+      if (sseConnected && document.visibilityState === 'visible') tick();
+    }, 60000);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(true); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       stopped = true;
+      if (burstTimer) clearTimeout(burstTimer);
+      if (es) es.close();
       clearInterval(id);
+      clearInterval(safetyId);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [enabled, intervalMs]);

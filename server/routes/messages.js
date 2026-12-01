@@ -4,6 +4,7 @@ const { requireAuth } = require('../middleware/auth');
 const { avatarUrlFor } = require('../lib/avatar');
 const { LABEL_SQL, labelsOf } = require('../lib/syllabusLabels');
 const { resolveYear, yearClause } = require('../lib/academicYear');
+const notificationBus = require('../lib/notificationBus');
 const router = express.Router();
 
 const MAX_TEXT = 2000;
@@ -158,6 +159,8 @@ router.post('/:syllabusId', requireAuth, async (req, res) => {
       [t.syllabusId, t.me.id, receiverId, text]
     );
     // Messages have their own mailbox & unread badge in the topbar, so they do not also create a bell notification.
+    notificationBus.publishUser(receiverId, { kind: 'message', syllabusId: t.syllabusId });
+    notificationBus.publishUser(t.me.id, { kind: 'message', syllabusId: t.syllabusId });
     res.json({ id: result.insertId, message: 'Message sent' });
   } catch (err) {
     serverError(res, err, 'MESSAGES ERROR:');

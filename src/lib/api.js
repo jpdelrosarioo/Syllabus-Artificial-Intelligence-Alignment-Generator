@@ -337,6 +337,7 @@ export const messages = {
 export const notifications = {
   list: () => request('/notifications'),
   summary: () => request('/notifications/summary'),
+  streamUrl: () => `${API}/notifications/stream`,
   markRead: (id) => request(`/notifications/${seg(id)}/read`, { method: 'PUT' }),
   readAll: () => request('/notifications/read-all', { method: 'PUT' }),
 };

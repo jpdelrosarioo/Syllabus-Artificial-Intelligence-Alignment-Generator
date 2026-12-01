@@ -1,0 +1,309 @@
+/* SyllBase Promo V3 — 1920x1080 Cinema Motion Graphics Design System */
+@font-face {
+  font-family: 'Geist';
+  src: url('../public/fonts/Geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'GeistMono';
+  src: url('../public/fonts/GeistMono.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --blue: #2563eb;
+  --blue-hi: #3b82f6;
+  --blue-deep: #1d4ed8;
+  --sky: #60a5fa;
+  --cyan: #38bdf8;
+  --indigo: #6366f1;
+  --violet: #818cf8;
+  --emerald: #10b981;
+  --emerald-dark: #059669;
+  --gold: #f59e0b;
+  --crimson: #ef4444;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg-light: #f8fafc;
+  --obsidian: #050914;
+  --obsidian-card: rgba(15, 23, 42, 0.76);
+  --font: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'GeistMono', monospace;
+  --shadow-lg: 0 28px 80px -16px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-dark: 0 36px 100px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--obsidian);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  user-select: none;
+}
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--obsidian);
+}
+
+#bg-canvas, #fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+#bg-canvas { z-index: 1; }
+#scenes-root {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  perspective: 2200px;
+  transform-style: preserve-3d;
+}
+#hud-root {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+#fx-canvas { z-index: 40; }
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity, filter;
+}
+
+/* Shared Editorial Typography */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.eyebrow.light {
+  background: rgba(37, 99, 235, 0.09);
+  color: var(--blue-deep);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+}
+.eyebrow.dark {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.30);
+}
+.eyebrow .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.h-display {
+  font-size: 86px;
+  font-weight: 800;
+  letter-spacing: -0.048em;
+  line-height: 1.02;
+}
+.h-section {
+  font-size: 55px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+.sub-copy {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.46;
+  letter-spacing: -0.01em;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glass Cards */
+.glass-light {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-lg);
+  border-radius: 22px;
+}
+.glass-dark {
+  background: linear-gradient(155deg, rgba(20, 31, 58, 0.88), rgba(9, 14, 29, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: var(--shadow-dark);
+  border-radius: 22px;
+}
+
+/* Status Pills matching SyllBase app */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill.approved { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.pill.review { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.pill.submitted { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.pill.warn { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.pill.dark-blue { background: rgba(37, 99, 235, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+.pill.dark-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+.pill.dark-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+/* Browser Chrome */
+.win-frame {
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 42px 110px -18px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.09);
+}
+.win-bar {
+  height: 46px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+.win-dots { display: flex; gap: 8px; }
+.win-dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.win-url {
+  margin: 0 auto;
+  transform: translateX(-28px);
+  padding: 5px 28px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* HUD: persistent subtle brand watermark + chapter progress bar */
+.hud-brand {
+  position: absolute;
+  left: 54px;
+  top: 38px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: none;
+}
+.hud-brand img {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.35));
+}
+.hud-brand span {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.hud-chapter {
+  position: absolute;
+  right: 54px;
+  top: 42px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.hud-progress-track {
+  position: absolute;
+  left: 54px;
+  right: 54px;
+  bottom: 26px;
+  height: 4px;
+  display: flex;
+  gap: 8px;
+}
+.hud-seg {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.22);
+}
+.hud-seg > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+}
+
+/* Subtle 35mm organic grain overlay via inline SVG data URI */
+.film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+}
+
+/* Reusable Progress Bars */
+.pbar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.pbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+}
+.pbar-fill.green {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+.pbar-fill.gold {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}

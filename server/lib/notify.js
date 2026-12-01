@@ -1,3 +1,5 @@
+const notificationBus = require('./notificationBus');
+
 // Creates an in-app notification. It never throws: a failed notification must not break the
 // action that triggered it (sending a message, changing a status, submitting a syllabus).
 async function createNotification(db, { userId, type, syllabusId = null, title, body = '' }) {
@@ -7,6 +9,7 @@ async function createNotification(db, { userId, type, syllabusId = null, title, 
       'INSERT INTO notifications (user_id, type, syllabus_id, title, body) VALUES (?, ?, ?, ?, ?)',
       [userId, type, syllabusId, String(title).slice(0, 255), String(body).slice(0, 1000)]
     );
+    notificationBus.publishUser(userId, { kind: 'notification', type, syllabusId });
   } catch (err) {
     console.error('NOTIFICATION ERROR:', err.message);
   }

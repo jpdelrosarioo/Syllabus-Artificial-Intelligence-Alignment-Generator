@@ -2,6 +2,7 @@ const express = require('express');
 const { serverError } = require('../lib/http'); // an unexpected failure: logged here, answered generically
 const { requireAuth } = require('../middleware/auth');
 const { resolveYear } = require('../lib/academicYear');
+const notificationBus = require('../lib/notificationBus');
 const router = express.Router();
 
 const toNotification = (r) => ({
@@ -46,7 +47,14 @@ router.get('/', requireAuth, async (req, res) => {
   }
 });
 
-// Cheap counts for polling.
+// Live Server-Sent Events stream: wakes up connected staff tabs immediately when a notification, message, or active academic year changes.
+router.get('/stream', requireAuth, (req, res) => {
+  if (typeof req.setTimeout === 'function') req.setTimeout(0);
+  if (typeof res.setTimeout === 'function') res.setTimeout(0);
+  notificationBus.subscribe(req.session.user.id, res, req);
+});
+
+// Cheap counts for polling (also used as fallback when SSE reconnects).
 router.get('/summary', requireAuth, async (req, res) => {
   try {
     const db = req.app.locals.db;
@@ -55,9 +63,15 @@ router.get('/summary', requireAuth, async (req, res) => {
     const nf = notifYearFilter(scope);
     const mf = msgYearFilter(scope);
     const [[m]] = await db.query(`SELECT COUNT(*) AS n FROM messages m${mf.join} WHERE m.receiver_id = ? AND m.is_read = 0${mf.where}`, [me, ...mf.params]);
-    const [[n]] = await db.query(`SELECT COUNT(*) AS n FROM notifications n${nf.join} WHERE n.user_id = ? AND n.is_read = 0 AND n.type <> 'message'${nf.where}`, [me, ...nf.params]);
+    const [[n]] = await db.query(`SELECT COUNT(*) AS n, MAX(n.id) AS latestId FROM notifications n${nf.join} WHERE n.user_id = ? AND n.is_read = 0 AND n.type <> 'message'${nf.where}`, [me, ...nf.params]);
     const [[l]] = await db.query(`SELECT MAX(m.created_at) AS latest FROM messages m${mf.join} WHERE (m.sender_id = ? OR m.receiver_id = ?)${mf.where}`, [me, me, ...mf.params]);
-    res.json({ unreadMessages: m.n, unreadNotifications: n.n, latestMessageAt: l.latest ? new Date(l.latest).toISOString() : null, activeAcademicYear: scope.current || null });
+    res.json({
+      unreadMessages: m.n,
+      unreadNotifications: n.n,
+      latestNotificationId: n.latestId ?? null,
+      latestMessageAt: l.latest ? new Date(l.latest).toISOString() : null,
+      activeAcademicYear: scope.current || null,
+    });
   } catch (err) {
     serverError(res, err, 'NOTIFICATIONS ERROR:');
   }

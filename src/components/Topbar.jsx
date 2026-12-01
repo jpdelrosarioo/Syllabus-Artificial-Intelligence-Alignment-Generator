@@ -10,7 +10,7 @@ import { AVATAR_ACCEPT, prepareAvatar } from '../lib/avatar';
 import { fmt } from '../lib/utils';
 import { ROLE_LABELS } from '../lib/roles';
 
-export default function Topbar({ page, onLogout, user, unread, threads, msgDrop, setMsgDrop, setChatCode, markRead, notify, onAvatarChange, notifications, onOpenNotification, onMarkAllNotificationsRead, syllabi, nav, onOpenSyllabus, onGoPage }) {
+export default function Topbar({ page, onLogout, user, unread, threads, msgDrop, setMsgDrop, setChatCode, markRead, notify, onAvatarChange, notifications, onOpenNotification, onMarkAllNotificationsRead, onRefreshNotifications, syllabi, nav, onOpenSyllabus, onGoPage }) {
   const ref = useRef(null);
   useEffect(() => {
     const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setMsgDrop(false); };
@@ -115,7 +115,7 @@ export default function Topbar({ page, onLogout, user, unread, threads, msgDrop,
           </div>}
         </div>
         <div className="msg-wrap" ref={bellRef}>
-          <button className={'icon-btn' + (bellOpen ? ' is-open' : '')} title={translateUI("ui.notifications_753a22")} aria-label={bellCount > 0 ? translateUI("ui.notifications_p0_unread_5c2cb7", { p0: (bellCount) }) : translateUI("ui.notifications_753a22")} aria-haspopup="true" aria-expanded={bellOpen} onClick={() => { setMobileSearchOpen(false); setMsgDrop(false); setBellOpen(o => !o); }}><Icon name="bell" size={20} weight="fill" />{bellCount > 0 && <span className="pill" aria-hidden="true">{bellCount > 99 ? '99+' : bellCount}</span>}</button>
+          <button className={'icon-btn' + (bellOpen ? ' is-open' : '')} title={translateUI("ui.notifications_753a22")} aria-label={bellCount > 0 ? translateUI("ui.notifications_p0_unread_5c2cb7", { p0: (bellCount) }) : translateUI("ui.notifications_753a22")} aria-haspopup="true" aria-expanded={bellOpen} onClick={() => { setMobileSearchOpen(false); setMsgDrop(false); setBellOpen(o => { if (!o && onRefreshNotifications) onRefreshNotifications(); return !o; }); }}><Icon name="bell" size={20} weight="fill" />{bellCount > 0 && <span className="pill" aria-hidden="true">{bellCount > 99 ? '99+' : bellCount}</span>}</button>
           {bellOpen && <div className="msg-drop">
             <div className="msg-drop-head"><strong>{translateUI("ui.notifications_753a22")}</strong>{bellCount > 0 ? <button className="link-btn" onClick={onMarkAllNotificationsRead}>{translateUI("ui.mark_all_read_8958e2")}</button> : <span>{translateUI("ui.all_caught_up_47cbaf")}</span>}</div>
             <div className="notif-tabs" role="tablist" aria-label={translateUI("ui.notifications_753a22")}>

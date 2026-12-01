@@ -72,6 +72,7 @@ async function gracefulShutdown() {
 	shuttingDown = true;
 	const forceTimer = setTimeout(() => process.exit(1), 15000);
 	if (typeof forceTimer.unref === "function") forceTimer.unref();
+	require('./lib/notificationBus').closeAll();
 	if (httpServer) await new Promise((resolve) => httpServer.close(() => resolve()));
 	await Promise.allSettled([usage.stop(), deadlineNotices.stop()]);
 	await pool.end().catch(() => {});

@@ -8,6 +8,7 @@ const { inTransaction, httpError, sendError } = require('../lib/http');
 const { labelOf } = require('../lib/subjectTerm');
 const { loadYears, visibleOf, catalogCounts, isAdmin } = require('../lib/academicYear');
 const { copyCatalog } = require('../lib/catalogCopy');
+const notificationBus = require('../lib/notificationBus');
 const router = express.Router();
 
 // For an administrator each year also says how many programs and subjects its catalog has (0 and 0: "not used yet"), so it is never a guess which years already have one.
@@ -46,6 +47,7 @@ router.put('/current', requireAuth, requireAdmin, async (req, res) => {
       try { await conn.query('UPDATE academic_years SET is_current = 0'); await conn.query('UPDATE academic_years SET is_current = 1 WHERE label = ?', [label]); }
       catch (error) { if (error.code === 'ER_BAD_FIELD_ERROR') throw httpError(503, 'Academic year scoping is not set up on this server yet. Ask an administrator to run the database update.'); throw error; }
     });
+    notificationBus.publishAll({ kind: 'year', activeAcademicYear: label });
     res.json(await withCounts(db, await loadYears(db), req.session.user));
   } catch (err) { sendError(res, err); }
 });
