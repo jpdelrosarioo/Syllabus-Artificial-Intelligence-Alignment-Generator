@@ -18,11 +18,69 @@ function resolveSendTimeoutMs() {
   return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SEND_TIMEOUT_MS;
 }
 
-const configured = () => !!(process.env.SMTP_HOST && process.env.MAIL_FROM);
+const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const configured = () => !!(process.env.MAIL_FROM && (process.env.BREVO_API_KEY || process.env.SMTP_HOST));
+
+// Parse `Display Name <addr@example.com>` or plain `addr@example.com` for Brevo's sender object.
+function parseSender(raw) {
+  const s = String(raw || '').trim();
+  const match = /^(?:"?([^"<]+?)"?\s*)?<([^>\s]+)>$/.exec(s);
+  if (match) {
+    const name = match[1] ? match[1].trim() : '';
+    return name ? { name, email: match[2].trim() } : { email: match[2].trim() };
+  }
+  return { email: s };
+}
+
+function createBrevoTransport() {
+  return {
+    async sendMail(message) {
+      const apiKey = String(process.env.BREVO_API_KEY || '').trim();
+      const timeoutMs = resolveSendTimeoutMs();
+      const payload = {
+        sender: parseSender(message.from || process.env.MAIL_FROM),
+        to: [{ email: message.to }],
+        subject: message.subject,
+        htmlContent: message.html,
+        textContent: message.text,
+      };
+      let res;
+      try {
+        res = await fetch(BREVO_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'accept': 'application/json',
+            'content-type': 'application/json',
+            'api-key': apiKey,
+          },
+          body: JSON.stringify(payload),
+          signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(timeoutMs) : undefined,
+        });
+      } catch (err) {
+        const isTimeout = err && (err.name === 'TimeoutError' || err.name === 'AbortError' || err.code === 'ETIMEDOUT');
+        throw Object.assign(new Error(err && err.message ? err.message : 'Brevo request failed'), { code: isTimeout ? 'ETIMEDOUT' : 'ECONNECTION' });
+      }
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const data = await res.json();
+          detail = (data && (data.message || data.code)) ? String(data.message || data.code) : '';
+        } catch { /* ignore non-JSON error body */ }
+        const code = (res.status === 401 || res.status === 403) ? 'EAUTH' : 'EBREVO';
+        throw Object.assign(new Error(`Brevo API ${res.status}${detail ? ': ' + detail : ''}`), { code });
+      }
+      return { accepted: [message.to] };
+    },
+  };
+}
 
 function getTransport() {
   if (transport) return transport;
   if (!configured()) return null;
+  if (process.env.BREVO_API_KEY) {
+    transport = createBrevoTransport();
+    return transport;
+  }
   const port = Number(process.env.SMTP_PORT) || 587;
   const maxTimeout = resolveSendTimeoutMs();
   transport = nodemailer.createTransport({

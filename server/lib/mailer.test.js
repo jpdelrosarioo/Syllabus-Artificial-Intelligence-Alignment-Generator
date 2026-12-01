@@ -91,3 +91,39 @@ test('a hung SMTP server times out cleanly and reports unreachable instead of st
     console.error = origErr;
   }
 }));
+
+test('Brevo HTTPS API sends credentials when BREVO_API_KEY and MAIL_FROM are set, and maps auth/network errors cleanly', env({
+  BREVO_API_KEY: 'xkeysib-test-key',
+  MAIL_FROM: 'Syllabus Management System <sender@example.edu.ph>',
+  SMTP_HOST: '',
+}, async () => {
+  const calls = [];
+  const origFetch = global.fetch;
+  const origErr = console.error;
+  console.error = () => {};
+  try {
+    global.fetch = async (url, opts) => {
+      calls.push({ url, headers: opts.headers, body: JSON.parse(opts.body) });
+      return { ok: true, status: 201, json: async () => ({ messageId: '<1>' }) };
+    };
+    const ok = await mailer.sendCredentials({ to: 'fay@email.lcup.edu.ph', name: 'Fay', password: 'Pw-Abc234xyz' });
+    assert.deepStrictEqual(ok, { sent: true });
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(calls[0].url, 'https://api.brevo.com/v3/smtp/email');
+    assert.strictEqual(calls[0].headers['api-key'], 'xkeysib-test-key');
+    assert.deepStrictEqual(calls[0].body.sender, { name: 'Syllabus Management System', email: 'sender@example.edu.ph' });
+    assert.deepStrictEqual(calls[0].body.to, [{ email: 'fay@email.lcup.edu.ph' }]);
+    assert.match(calls[0].body.textContent, /Pw-Abc234xyz/);
+
+    global.fetch = async () => ({ ok: false, status: 401, json: async () => ({ message: 'Key not found' }) });
+    const badKey = await mailer.sendCredentials({ to: 'fay@email.lcup.edu.ph', name: 'Fay', password: 'Pw-Abc234xyz' });
+    assert.deepStrictEqual(badKey, { sent: false, reason: 'auth' });
+
+    global.fetch = async () => { throw new TypeError('fetch failed'); };
+    const offline = await mailer.sendNotice({ to: 'fay@email.lcup.edu.ph', name: 'Fay', subject: 'Notice', lines: ['Hello'] });
+    assert.deepStrictEqual(offline, { sent: false, reason: 'unreachable' });
+  } finally {
+    global.fetch = origFetch;
+    console.error = origErr;
+  }
+}));
