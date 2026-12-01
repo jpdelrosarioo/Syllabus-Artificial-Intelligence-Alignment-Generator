@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import StudentRegister from './StudentRegister';
 import GoogleSignInButton from './GoogleSignInButton';
 import ForgotPassword from './ForgotPassword';
+import TwoFactorModal from './TwoFactorModal';
 import LoginConstellation from './LoginConstellation';
 import { Icon } from './ui';
 
@@ -37,9 +38,10 @@ function removeRecentEmail(email) {
 export default function Login({ onLogin, onVerify2fa, onGoogleLogin }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ user: '', pass: '' });
-  const [twoFaCode, setTwoFaCode] = useState('');
+  const [twoFaOpen, setTwoFaOpen] = useState(false);
   const [twoFaEmail, setTwoFaEmail] = useState('');
   const [twoFaBusy, setTwoFaBusy] = useState(false);
+  const [twoFaError, setTwoFaError] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
   const [remember, setRemember] = useState(false);
@@ -104,8 +106,8 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin }) {
     const result = await onLogin(form.user, form.pass, remember);
     if (result && typeof result === 'object' && result.requires2fa) {
       setTwoFaEmail(result.email || form.user.trim());
-      setTwoFaCode('');
-      setMode('2fa');
+      setTwoFaError('');
+      setTwoFaOpen(true);
       return;
     }
     if (result) {
@@ -114,17 +116,17 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin }) {
       setRecent(saveRecentEmail(form.user));
     }
   };
-  const submit2fa = async (e) => {
-    e.preventDefault();
-    const clean = twoFaCode.trim();
-    if (!clean) { setError('Enter your 6-digit authenticator code or a backup code.'); return; }
+  const submit2fa = async (code) => {
+    const clean = String(code || '').trim();
+    if (!clean) { setTwoFaError('Enter your 6-digit authenticator code or a backup code.'); return; }
     setTwoFaBusy(true);
-    setError('');
+    setTwoFaError('');
     try {
       const err = await onVerify2fa(clean);
       if (err) {
-        setError(err);
+        setTwoFaError(err);
       } else {
+        setTwoFaOpen(false);
         setRecent(saveRecentEmail(twoFaEmail || form.user));
       }
     } finally {
@@ -150,26 +152,6 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin }) {
           <StudentRegister onBack={() => setMode('login')} />
         ) : mode === 'forgot' ? (
           <ForgotPassword onBack={() => setMode('login')} />
-        ) : mode === '2fa' ? (
-          <form className="login-card login-card-forgot" onSubmit={submit2fa} noValidate>
-            <h2>Two-Factor Authentication</h2>
-            <p className="muted">Enter the 6-digit code from your authenticator app for <strong>{twoFaEmail}</strong>, or use one of your 8-character backup codes.</p>
-            <label>
-              Authenticator or backup code
-              <input
-                type="text"
-                autoComplete="one-time-code"
-                value={twoFaCode}
-                disabled={twoFaBusy}
-                onChange={(e) => { setTwoFaCode(e.target.value); setError(''); }}
-                placeholder="123456 or XXXX-XXXX"
-                autoFocus
-              />
-            </label>
-            {error && <div className="form-error" role="alert">{tr(error)}</div>}
-            <StableButton className="btn primary wide" type="submit" disabled={twoFaBusy}>{twoFaBusy ? 'Verifying…' : 'Verify and sign in'}</StableButton>
-            <StableButton className="btn outline wide" type="button" disabled={twoFaBusy} onClick={() => { setMode('login'); setError(''); setTwoFaCode(''); }}>{translateUI("ui.back_to_sign_in_4da821")}</StableButton>
-          </form>
         ) : (
         <form className="login-card login-card-signin" autoComplete="off" onSubmit={submit}>
           <h2>{translateUI("ui.sign_in_to_login_7c41d8")}</h2>
@@ -233,6 +215,16 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin }) {
         </form>
         )}
       </section>
+      {twoFaOpen && (
+        <TwoFactorModal
+          email={twoFaEmail}
+          busy={twoFaBusy}
+          error={twoFaError}
+          onClearError={() => setTwoFaError('')}
+          onVerify={submit2fa}
+          onClose={() => { setTwoFaOpen(false); setTwoFaError(''); }}
+        />
+      )}
     </div>
   );
 }
