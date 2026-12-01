@@ -147,6 +147,9 @@ strong {
 .login-card {
 	@apply tw:[width:min(440px,_100%)] tw:flex tw:flex-col tw:[gap:14px];
 }
+.login-mobile-brand {
+	display: none;
+}
 .login-logo {
 	@apply tw:[width:84px];
 	@apply tw:[height:84px] tw:object-contain;
@@ -308,7 +311,7 @@ a:focus-visible {
 }
 .side-title {
 	@apply tw:[font:var(--fw-bold)_var(--text-lg)_var(--font-display)];
-	@apply tw:[line-height:1.3] tw:[transition:opacity_200ms_ease];
+	@apply tw:[line-height:1.3] tw:uppercase tw:[transition:opacity_200ms_ease];
 }
 .sidebar-nav-scroll {
 	@apply tw:flex-1 tw:[min-height:0];

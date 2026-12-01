@@ -116,6 +116,9 @@ export default function Login({ onLogin, onGoogleLogin }) {
         </div>
       </section>
       <section className="login-panel">
+        <div className="login-mobile-brand">
+          <img className="login-logo" src="/cite-logo.png" alt={translateUI("ui.college_logo_1df91f")} />
+        </div>
         {mode === 'register' ? (
           <StudentRegister onBack={() => setMode('login')} />
         ) : mode === 'forgot' ? (

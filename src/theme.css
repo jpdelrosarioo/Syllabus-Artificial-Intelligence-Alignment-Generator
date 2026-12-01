@@ -122,7 +122,7 @@ a:focus-visible { outline-color: var(--blue2); }
 .sidebar { padding-top: 16px; padding-bottom: 16px; background: var(--card); color: var(--ink); border-right: 1px solid var(--line); }
 .side-brand { height: 44px; padding-bottom: 16px; border-bottom: 0; }
 .side-title, .side-toggle { color: var(--ink); }
-.side-title { letter-spacing: -0.025em; font-weight: var(--fw-semibold); }
+.side-title { letter-spacing: 0.02em; font-weight: var(--fw-bold); text-transform: uppercase; }
 .side-toggle:hover { background: var(--side-hover); color: var(--ink); }
 .sidebar-nav-scroll { margin-top: 12px; scrollbar-color: rgba(23, 23, 23, 0.22) transparent; }
 /* Sidebar items: Geist clean neutral hover, preserved primary-blue active tint & blue icon (no scale jitter). */

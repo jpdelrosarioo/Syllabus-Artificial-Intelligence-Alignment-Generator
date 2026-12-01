@@ -166,14 +166,17 @@
 @media (max-width: 1279.98px) {
 	.login-panel { padding: 40px 28px; }
 }
-/* Tablet and phone: the blue brand side is dropped and the form takes the whole screen (the form already carries the logo and the title). */
+/* Tablet and phone: the blue brand side is dropped and the logo moves to the upper center of the login panel above the form. */
 @media (max-width: 1099.98px) {
 	.login-page { grid-template-columns: minmax(0, 1fr); min-height: 100dvh; overflow-x: clip; }
 	.login-brand { display: none; }
-	.login-panel { padding: 40px 24px; align-items: center; min-height: 100dvh; }
+	.login-panel { padding: 40px 24px; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 100dvh; }
+	.login-mobile-brand { display: flex; justify-content: center; align-items: center; }
+	.login-mobile-brand .login-logo { width: 96px; height: 96px; border-radius: 50%; object-fit: contain; }
 }
 @media (max-width: 639.98px) {
-	.login-panel { padding: 24px 16px; }
+	.login-panel { padding: 24px 16px; gap: 16px; }
+	.login-mobile-brand .login-logo { width: 84px; height: 84px; }
 	.login-card { gap: 12px; }
 }
 
