@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle,
+  List,
   Moon,
   Plus,
   SealCheck,
@@ -22,11 +23,38 @@ function currentResolvedTheme() {
 
 export default function LandingPage({ onSignIn, onStudentRegister }) {
   const [ribbonOpen, setRibbonOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [defOpen, setDefOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [activeScreen, setActiveScreen] = useState('dashboard');
   const [theme, setTheme] = useState(currentResolvedTheme);
   const rootRef = useRef(null);
+  const navWrapRef = useRef(null);
+  const defWrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !defOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setDefOpen(false);
+      }
+    };
+    const onPointerDown = (e) => {
+      if (mobileMenuOpen && navWrapRef.current && !navWrapRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+      if (defOpen && defWrapRef.current && !defWrapRef.current.contains(e.target)) {
+        setDefOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [mobileMenuOpen, defOpen]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -85,9 +113,9 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
       )}
 
       {/* 2. Dual-Pill Floating Frosted Sticky Navbar */}
-      <header className="lp-nav-wrap">
+      <header ref={navWrapRef} className="lp-nav-wrap">
         <div className="lp-nav-pill">
-          <a href="#overview" className="lp-brand">
+          <a href="#overview" className="lp-brand" onClick={() => setMobileMenuOpen(false)}>
             <img src="/cite-logo.png" alt={C.institution} />
             <span>{C.brand}</span>
           </a>
@@ -107,7 +135,55 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           >
             {theme === 'light' ? <Moon size={16} weight="bold" aria-hidden="true" /> : <Sun size={16} weight="bold" aria-hidden="true" />}
           </button>
+          <button
+            type="button"
+            className="lp-icon-pill lp-nav-menu-btn"
+            aria-label={C.nav.menuLabel}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+          >
+            {mobileMenuOpen ? <X size={16} weight="bold" aria-hidden="true" /> : <List size={16} weight="bold" aria-hidden="true" />}
+          </button>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="lp-mobile-menu" role="dialog" aria-label={C.brandTitle}>
+            <nav className="lp-mobile-links" aria-label={C.brandTitle}>
+              {C.nav.links.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="lp-mobile-actions">
+              <button
+                type="button"
+                className="lp-btn lp-btn-primary lp-btn-sm lp-btn-wide"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onSignIn();
+                }}
+              >
+                <span>{C.nav.signIn}</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="lp-btn lp-btn-outline lp-btn-sm lp-btn-wide"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onStudentRegister();
+                }}
+              >
+                {C.nav.studentRegister}
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="lp-main">
@@ -220,6 +296,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
               <h2 className="lp-h2">
                 {C.definition.headingPrefix}
                 <span
+                  ref={defWrapRef}
                   className="lp-highlight-wrap"
                   onMouseEnter={() => setDefOpen(true)}
                   onMouseLeave={() => setDefOpen(false)}
@@ -313,7 +390,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   <div key={bar.label} className="lp-bar-col">
                     <div className="lp-bar-stack">
                       <span className="lp-bar-val lp-mono">{bar.value}</span>
-                      <div className="lp-bar-fill" style={{ height: `${Math.round(bar.pct * 1.65)}px` }} />
+                      <div className="lp-bar-fill" style={{ '--bar-pct': bar.pct }} />
                     </div>
                     <span className="lp-bar-label">{bar.label}</span>
                   </div>

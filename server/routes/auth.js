@@ -110,6 +110,20 @@ router.post('/google', async (req, res) => {
 
     // Also start the cookie session so the existing session-based routes keep working. A verified sign-in is not counted against the address.
     googleFailures.give(ipKey);
+    if (user.role !== 'student') {
+      const totpRow = await readTotpRow(db, user.user_id);
+      if (totpRow && totpRow.totp_enabled_at && totpRow.totp_secret) {
+        req.session.pending2fa = {
+          userId: user.user_id,
+          remember: false,
+          viaTemp: false,
+          viaGoogle: true,
+          expiresAt: Date.now() + TOTP_CHALLENGE_TTL_MS,
+          attempts: 0,
+        };
+        return res.json({ requires2fa: true, email: user.email });
+      }
+    }
     const sessionUser = toSessionUser(user); // carries mustChangePassword: an account that still has its generated password chooses its own first
     await startSession(req, sessionUser);
     await accountActivity.record(db, { userId: user.user_id, action: 'login', notes: 'google', request: req }); // the account's Recent Activity (best effort)

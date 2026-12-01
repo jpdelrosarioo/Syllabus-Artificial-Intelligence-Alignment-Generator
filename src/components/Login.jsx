@@ -212,7 +212,20 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin, initialMode
           {error && <div className="form-error">{tr(error)}</div>}
           <StableButton className="btn primary wide" type="submit">{translateUI("ui.sign_in_f8492c")}</StableButton>
           <div className="or"><span />{translateUI("ui.or_175835")}<span /></div>
-          <GoogleSignInButton onCredential={async (idToken) => { setError(''); const err = await onGoogleLogin(idToken); if (err) setError(err); }} onError={setError} />
+          <GoogleSignInButton
+            onCredential={async (idToken) => {
+              setError('');
+              const result = await onGoogleLogin(idToken);
+              if (result && typeof result === 'object' && result.requires2fa) {
+                setTwoFaEmail(result.email || '');
+                setTwoFaError('');
+                setTwoFaOpen(true);
+                return;
+              }
+              if (result) setError(result);
+            }}
+            onError={setError}
+          />
           <div className="register-cta">
             <StableButton className="btn outline wide" type="button" onClick={() => setMode('register')}>{translateUI("ui.register_for_students_2f6e9d")}</StableButton>
           </div>

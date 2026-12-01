@@ -400,6 +400,9 @@ export default function App() {
   const handleGoogleLogin = async (idToken) => {
     try {
       const data = await auth.google(idToken);
+      if (data && data.requires2fa) {
+        return { requires2fa: true, email: data.email || '' };
+      }
       acceptUser(data.user);
       setPage('dashboard');
       return null;

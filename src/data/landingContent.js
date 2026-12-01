@@ -22,6 +22,7 @@ export const LANDING_COPY = {
     studentRegister: 'Student register',
     signIn: 'Sign in',
     themeLabel: 'Toggle color theme',
+    menuLabel: 'Toggle navigation menu',
   },
   hero: {
     avatars: [
