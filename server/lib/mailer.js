@@ -166,32 +166,52 @@ async function sendWithTimeout(t, message) {
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const loginUrl = () => (process.env.APP_URL || '').replace(/\/+$/, '');
 
+const FONT_SANS = "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const FONT_MONO = "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
 function renderEmailShell({ badge, heading, bodyHtml, ctaUrl, ctaLabel }) {
+  const baseUrl = loginUrl();
+  const logoImg = baseUrl
+    ? `<td width="44" valign="middle" style="padding-right:12px"><img src="${esc(baseUrl + '/cite-logo.png')}" width="36" height="36" alt="SyllBase" style="display:block;width:36px;height:36px;border-radius:50%;border:0" /></td>`
+    : '';
   const cta = ctaUrl
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:#1d4ed8;border-radius:8px"><a href="${esc(ctaUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">${esc(ctaLabel)}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:#1d4ed8;border-radius:8px"><a href="${esc(ctaUrl)}" style="display:inline-block;padding:11px 20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;font-family:${FONT_SANS}">${esc(ctaLabel)}</a></td></tr></table>`
     : '';
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:32px 16px">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:#fafafa;font-family:${FONT_SANS};color:#171717">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;padding:32px 16px">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #ebebeb;border-radius:10px;overflow:hidden">
         <tr>
-          <td style="background:#0f294a;padding:20px 28px">
-            <div style="font-size:18px;font-weight:700;color:#ffffff;letter-spacing:-0.01em">SyllBase</div>
-            <div style="font-size:12px;color:#cbd5e1;margin-top:2px">Syllabus Management System</div>
+          <td style="height:4px;background:#1d4ed8;font-size:0;line-height:0">&nbsp;</td>
+        </tr>
+        <tr>
+          <td style="padding:20px 28px;background:#ffffff;border-bottom:1px solid #ebebeb">
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                ${logoImg}
+                <td valign="middle">
+                  <div style="font-size:18px;font-weight:700;color:#171717;letter-spacing:-0.02em;line-height:1.2">SyllBase</div>
+                  <div style="font-size:12px;color:#666666;margin-top:2px;line-height:1.2">Syllabus Management System</div>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
         <tr>
           <td style="padding:28px">
-            ${badge ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;margin-bottom:12px">${esc(badge)}</div>` : ''}
-            <h1 style="margin:0 0 16px 0;font-size:20px;line-height:1.3;font-weight:700;color:#0f172a">${esc(heading)}</h1>
-            <div style="font-size:14px;line-height:1.65;color:#334155">${bodyHtml}</div>
+            ${badge ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #cce6ff;font-size:12px;font-weight:600;margin-bottom:12px">${esc(badge)}</div>` : ''}
+            <h1 style="margin:0 0 16px 0;font-size:20px;line-height:1.3;font-weight:700;color:#171717;letter-spacing:-0.01em">${esc(heading)}</h1>
+            <div style="font-size:14px;line-height:1.65;color:#262626">${bodyHtml}</div>
             ${cta}
           </td>
         </tr>
         <tr>
-          <td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.5;color:#64748b">
+          <td style="padding:16px 28px;background:#fafafa;border-top:1px solid #ebebeb;font-size:12px;line-height:1.5;color:#666666">
             This is an automated message from SyllBase. Please do not reply to this email.
           </td>
         </tr>
@@ -222,14 +242,14 @@ function compose({ to, name, password, reason }) {
   ].join('\n');
   const bodyHtml = `<p style="margin:0 0 12px 0">Hello <strong>${esc(first)}</strong>,</p>`
     + lines.map((l) => `<p style="margin:0 0 12px 0">${esc(l)}</p>`).join('')
-    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;background:#fafafa;border:1px solid #ebebeb;border-radius:8px">`
     + `<tr><td style="padding:14px 16px">`
-    + `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">Username</div>`
-    + `<div style="font-size:14px;font-weight:600;color:#0f172a;margin:2px 0 12px 0">${esc(to)}</div>`
-    + `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">Temporary password</div>`
-    + `<div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:700;color:#0f172a;letter-spacing:0.04em;margin-top:2px">${esc(password)}</div>`
+    + `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#666666;font-weight:600">Username</div>`
+    + `<div style="font-size:14px;font-weight:600;color:#171717;margin:2px 0 12px 0">${esc(to)}</div>`
+    + `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#666666;font-weight:600">Temporary password</div>`
+    + `<div style="font-family:${FONT_MONO};font-size:16px;font-weight:700;color:#1d4ed8;letter-spacing:0.04em;margin-top:2px">${esc(password)}</div>`
     + `</td></tr></table>`
-    + `<p style="margin:0;font-size:13px;color:#475569">You will be asked to choose your own password the first time you sign in.</p>`;
+    + `<p style="margin:0;font-size:13px;color:#666666">You will be asked to choose your own password the first time you sign in.</p>`;
   const html = renderEmailShell({
     badge: forgot ? 'Password Reset' : 'Account Credentials',
     heading: forgot ? 'Your temporary password' : 'Welcome to SyllBase',
