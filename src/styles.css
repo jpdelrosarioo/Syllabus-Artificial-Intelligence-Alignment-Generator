@@ -4666,6 +4666,24 @@ html { scrollbar-gutter: stable; }
 .student-email-row .user-input { flex: 1 1 auto; min-width: 0; }
 .student-code-box { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .student-code-input { max-width: 180px; font-family: var(--font-mono, monospace); font-size: var(--text-md); font-weight: var(--fw-bold); letter-spacing: 0.22em; text-align: center; }
+.tfa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tfa-head .badge { flex: none; margin-top: 2px; }
+.tfa-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tfa-setup { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tfa-setup-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.tfa-qr { width: 180px; height: 180px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 6px; flex: none; }
+.tfa-setup-steps { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; }
+.tfa-setup-steps p { margin: 0; font-size: var(--text-sm); }
+.tfa-secret { display: inline-block; align-self: flex-start; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); font-family: var(--font-mono, monospace); font-size: var(--text-xs); letter-spacing: 0.08em; word-break: break-all; }
+.tfa-verify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.tfa-verify-row .user-input { flex: 1 1 200px; max-width: 280px; }
+.tfa-disable { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.tfa-disable p { margin: 0; font-size: var(--text-xs); }
+.tfa-backups { margin-top: 14px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.tfa-backups-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tfa-backups p { margin: 0; font-size: var(--text-xs); }
+.tfa-code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.tfa-code-grid code { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); font-family: var(--font-mono, monospace); font-size: var(--text-xs); font-weight: var(--fw-semibold); text-align: center; letter-spacing: 0.06em; }
 .user-act { padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: var(--text-xs); font-weight: var(--fw-semibold); white-space: nowrap; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
 .user-act:hover:not(:disabled) { border-color: var(--btn-primary); background: var(--btn-primary-tint); color: var(--btn-primary-hover); }
 .user-act.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 28%, var(--line)); }

@@ -1,6 +1,7 @@
 import StableButton from '../components/StableButton';
 import AdministrativeSettings from '../components/AdministrativeSettings';
 import SignatureSettings from '../components/SignatureSettings';
+import TwoFactorSettings from '../components/TwoFactorSettings';
 import { tr } from "../i18n/index.js";
 import { t as translateUI } from "../i18n/index.js";
 import { useEffect, useId, useRef, useState } from 'react';
@@ -199,6 +200,7 @@ export default function Settings({ user, notify, onAvatarChange, onProfileChange
         {error && <div className="form-error" role="alert">{tr(error)}</div>}
       </section>
       {isStaff && <SignatureSettings user={user} notify={notify} />}
+      {isStaff && <TwoFactorSettings user={user} notify={notify} />}
       <section className="settings-card language-settings" aria-busy={languageBusy}>
         <h3>{translateUI("ui.language_89b86a")}</h3>
         <p className="muted">{translateUI("ui.choose_the_language_used_throughout_the_system_your_preference_is_312fa8")}</p>

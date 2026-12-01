@@ -344,11 +344,25 @@ export default function App() {
   const handleLogin = async (email, pass, remember) => {
     try {
       const data = await auth.login(email, pass, remember);
+      if (data && data.requires2fa) {
+        return { requires2fa: true, email: data.email || email };
+      }
       acceptUser(data.user);
       setPage('dashboard');
       return null;
     } catch (err) {
       return err.message || 'Invalid email or password.';
+    }
+  };
+
+  const handleVerify2fa = async (code) => {
+    try {
+      const data = await auth.verify2fa(code);
+      acceptUser(data.user);
+      setPage('dashboard');
+      return null;
+    } catch (err) {
+      return err.message || 'Invalid authenticator or backup code.';
     }
   };
 
@@ -543,7 +557,7 @@ export default function App() {
 
   if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.logging_out_3df779")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span><p>{translateUI("ui.logging_out_3df779")}</p></div>;
   if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
-  if (!user) return <Login onLogin={handleLogin} onGoogleLogin={handleGoogleLogin} />;
+  if (!user) return <Login onLogin={handleLogin} onVerify2fa={handleVerify2fa} onGoogleLogin={handleGoogleLogin} />;
   if (user.mustChangePassword) return <ChangePassword user={user} onDone={() => setUser((u) => ({ ...u, mustChangePassword: false }))} onLogout={handleLogout} />;
 
   return (

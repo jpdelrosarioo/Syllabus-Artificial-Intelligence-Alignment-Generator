@@ -115,6 +115,15 @@ export const auth = {
     if (data.token) tokenStore.set(data.token);
     return data;
   },
+  verify2fa: async (code) => {
+    const data = await request('/auth/login/2fa', { method: 'POST', body: JSON.stringify({ code }) });
+    if (data.token) tokenStore.set(data.token);
+    return data;
+  },
+  twoFactorStatus: () => request('/auth/2fa/status'),
+  twoFactorSetup: () => request('/auth/2fa/setup', { method: 'POST' }),
+  twoFactorEnable: (code) => request('/auth/2fa/enable', { method: 'POST', body: JSON.stringify({ code }) }),
+  twoFactorDisable: ({ password, code }) => request('/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ password, code }) }),
   google: async (idToken) => {
     const data = await request('/auth/google', { method: 'POST', body: JSON.stringify({ token: idToken }) });
     tokenStore.set(data.token);

@@ -28,6 +28,7 @@
     "migrate-comment-reads": "node db/migrate-comment-reads.js",
     "migrate-students": "node db/migrate-students.js",
     "migrate-student-email": "node db/migrate-student-email.js",
+    "migrate-totp-2fa": "node db/migrate-totp-2fa.js",
     "migrate-review-stages": "node db/migrate-review-stages.js",
     "migrate-passwords": "node db/migrate-passwords.js",
     "seed-outcomes": "node db/seed-outcomes.js",
@@ -70,6 +71,7 @@
     "mysql2": "^3.11.0",
     "nodemailer": "^10.1.1",
     "pdfjs-dist": "^6.4.299",
+    "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
     "tesseract.js": "^7.0.0"
   }

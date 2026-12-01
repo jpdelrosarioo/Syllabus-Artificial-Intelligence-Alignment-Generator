@@ -1,7 +1,8 @@
 const express = require('express');
 const { activeOnly, isDisabled, disabledBody } = require('../lib/accountStatus');
 const bcrypt = require('bcryptjs');
-const { issueRememberToken, revokeRememberToken, toSessionUser, requireSignedIn, REMEMBER_MS, startSession, endSessionsOf, sessionEnded } = require('../middleware/auth');
+const { issueRememberToken, revokeRememberToken, toSessionUser, requireAuth, requireSignedIn, REMEMBER_MS, startSession, endSessionsOf, sessionEnded } = require('../middleware/auth');
+const totp = require('../lib/totp');
 const { resolveSignInLimits } = require('../lib/signInLimits');
 const passwordExpiry = require('../lib/passwordExpiry'); // a generated password that was never replaced stops working (SEC-12)
 const { createLimiter } = require('../lib/rateLimit');
@@ -23,7 +24,22 @@ const LIMITS = resolveSignInLimits(process.env);
 const accountFailures = createLimiter({ max: LIMITS.perAccount, windowMs: LIMITS.windowMs });
 const ipFailures = createLimiter({ max: LIMITS.perIp, windowMs: LIMITS.windowMs });
 const googleFailures = createLimiter({ max: LIMITS.perIp, windowMs: LIMITS.windowMs });
-const signInLimiter = { reset() { accountFailures.reset(); ipFailures.reset(); googleFailures.reset(); } };
+const totpLimiter = createLimiter({ max: 15, windowMs: 15 * 60 * 1000 });
+const TOTP_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+const TOTP_SETUP_TTL_MS = 10 * 60 * 1000;
+const TOTP_MAX_ATTEMPTS = 5;
+
+async function readTotpRow(db, userId) {
+  try {
+    const [rows] = await db.query('SELECT totp_secret, totp_enabled_at, totp_backup_codes FROM users WHERE user_id = ?', [userId]);
+    return rows[0] || null;
+  } catch (err) {
+    if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054 || /unexpected query/i.test(err.message || ''))) return null;
+    throw err;
+  }
+}
+
+const signInLimiter = { reset() { accountFailures.reset(); ipFailures.reset(); googleFailures.reset(); totpLimiter.reset(); } };
 const TOO_MANY = 'Too many attempts. Try again later.';
 const tooMany = (res, slot) => { res.set('Retry-After', String(slot.retryAfterSec)); return res.status(429).json({ message: TOO_MANY, error: TOO_MANY, code: 'too_many_attempts' }); };
 // An unknown email costs the same work as a wrong password, so the time an answer takes does not say whether the account exists.
@@ -185,6 +201,20 @@ router.post('/login', async (req, res) => {
       await accountActivity.record(db, { userId: user.user_id, action: 'login_failed', notes: 'password_expired', request: req });
       return res.status(403).json({ message: passwordExpiry.EXPIRED, error: passwordExpiry.EXPIRED, code: 'password_expired' });
     } // only after the password is proven, so the answer reveals nothing to a guesser
+    if (user.role !== 'student') {
+      const totpRow = await readTotpRow(db, user.user_id);
+      if (totpRow && totpRow.totp_enabled_at && totpRow.totp_secret) {
+        req.session.pending2fa = {
+          userId: user.user_id,
+          remember: !!remember,
+          viaTemp: !!viaTemp,
+          expiresAt: Date.now() + TOTP_CHALLENGE_TTL_MS,
+          attempts: 0,
+        };
+        return res.json({ requires2fa: true, email: user.email });
+      }
+    }
+
     if (viaTemp) { // the current password stays valid until the new one is chosen
       await db.query('DELETE FROM password_temp WHERE user_id = ?', [user.user_id]).catch(() => {}); // a temporary password signs in once
       await db.query('UPDATE users SET must_change_password = 1 WHERE user_id = ?', [user.user_id]);
@@ -213,6 +243,197 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     fail(res, 500, 'Sign-in failed because of a server error. Please try again.');
+  }
+});
+
+router.post('/login/2fa', async (req, res) => {
+  try {
+    const slot = totpLimiter.take('totp:' + req.ip);
+    if (!slot.ok) return tooMany(res, slot);
+    const pending = req.session && req.session.pending2fa;
+    if (!pending || !pending.userId) return fail(res, 401, 'Your sign-in challenge expired. Sign in again.');
+    if (Date.now() > pending.expiresAt) {
+      req.session.pending2fa = null;
+      return fail(res, 401, 'Your sign-in challenge expired. Sign in again.');
+    }
+    if (pending.attempts >= TOTP_MAX_ATTEMPTS) {
+      req.session.pending2fa = null;
+      return fail(res, 429, 'Too many incorrect codes. Sign in again.');
+    }
+
+    const db = req.app.locals.db;
+    const totpRow = await readTotpRow(db, pending.userId);
+    if (!totpRow || !totpRow.totp_enabled_at || !totpRow.totp_secret) {
+      req.session.pending2fa = null;
+      return fail(res, 401, 'Two-factor authentication is no longer active. Sign in again.');
+    }
+    const secret = totp.decryptSecret(totpRow.totp_secret);
+    if (!secret) {
+      req.session.pending2fa = null;
+      return fail(res, 500, 'Could not verify two-factor authentication. Contact an administrator.');
+    }
+
+    const code = String((req.body && req.body.code) || '').trim();
+    let matched = totp.verifyTotp(secret, code);
+    let usedBackup = false;
+    let remainingBackupJson = totpRow.totp_backup_codes;
+    if (!matched) {
+      const backup = totp.consumeBackupCode(totpRow.totp_backup_codes, code);
+      if (backup.matched) {
+        matched = true;
+        usedBackup = true;
+        remainingBackupJson = backup.remainingJson;
+      }
+    }
+    if (!matched) {
+      pending.attempts += 1;
+      if (pending.attempts >= TOTP_MAX_ATTEMPTS) req.session.pending2fa = null;
+      await accountActivity.record(db, { userId: pending.userId, action: 'login_failed', notes: '2fa', request: req });
+      return fail(res, 401, 'Invalid authenticator or backup code.');
+    }
+
+    const [rows] = await activeOnly(db, 'SELECT user_id, email, role, first_name, last_name, avatar_path, must_change_password, preferred_language FROM users WHERE user_id = ?', [pending.userId]);
+    const user = rows[0];
+    if (!user) {
+      req.session.pending2fa = null;
+      return fail(res, 403, 'This account is no longer active.');
+    }
+
+    if (usedBackup) {
+      await db.query('UPDATE users SET totp_backup_codes = ? WHERE user_id = ?', [remainingBackupJson, user.user_id]);
+    }
+    if (pending.viaTemp) {
+      await db.query('DELETE FROM password_temp WHERE user_id = ?', [user.user_id]).catch(() => {});
+      await db.query('UPDATE users SET must_change_password = 1 WHERE user_id = ?', [user.user_id]);
+      user.must_change_password = 1;
+    }
+
+    const remember = !!pending.remember;
+    req.session.pending2fa = null;
+    const sessionUser = toSessionUser(user);
+    await startSession(req, sessionUser);
+    if (remember) {
+      req.session.cookie.maxAge = REMEMBER_MS;
+      await issueRememberToken(db, res, user.user_id);
+    } else {
+      req.session.cookie.expires = false;
+      await revokeRememberToken(db, req, res);
+    }
+    await accountActivity.record(db, { userId: user.user_id, action: 'login', notes: usedBackup ? '2fa_backup' : '2fa', request: req });
+    res.json({ user: sessionUser });
+  } catch (err) {
+    console.error('2FA LOGIN ERROR:', err);
+    fail(res, 500, 'Sign-in failed because of a server error. Please try again.');
+  }
+});
+
+router.get('/2fa/status', requireAuth, async (req, res) => {
+  try {
+    const me = req.session.user;
+    if (me.role === 'student') return res.json({ enabled: false, supported: false, enabledAt: null, backupCodesRemaining: 0 });
+    const db = req.app.locals.db;
+    let row = null;
+    let supported = true;
+    try {
+      const [rows] = await db.query('SELECT totp_enabled_at, totp_backup_codes FROM users WHERE user_id = ?', [me.id]);
+      row = rows[0] || null;
+    } catch (err) {
+      if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054)) supported = false;
+      else throw err;
+    }
+    const enabled = Boolean(row && row.totp_enabled_at);
+    res.json({
+      supported,
+      enabled,
+      enabledAt: enabled ? row.totp_enabled_at : null,
+      backupCodesRemaining: enabled ? totp.countBackupCodes(row.totp_backup_codes) : 0,
+    });
+  } catch (err) {
+    console.error('2FA STATUS ERROR:', err);
+    fail(res, 500, 'Could not load two-factor authentication status.');
+  }
+});
+
+router.post('/2fa/setup', requireAuth, async (req, res) => {
+  try {
+    const me = req.session.user;
+    if (me.role === 'student') return fail(res, 403, 'Two-factor authentication is available for staff accounts.');
+    const secret = totp.generateSecret();
+    const uri = totp.buildOtpAuthUri({ email: me.email, secret, issuer: 'SyllBase' });
+    const qrDataUrl = await totp.toQrDataUrl(uri);
+    req.session.pending2faSetup = { secret, expiresAt: Date.now() + TOTP_SETUP_TTL_MS };
+    res.json({ secret, qrDataUrl });
+  } catch (err) {
+    console.error('2FA SETUP ERROR:', err);
+    fail(res, 500, 'Could not start two-factor setup.');
+  }
+});
+
+router.post('/2fa/enable', requireAuth, async (req, res) => {
+  try {
+    const me = req.session.user;
+    if (me.role === 'student') return fail(res, 403, 'Two-factor authentication is available for staff accounts.');
+    const setup = req.session && req.session.pending2faSetup;
+    if (!setup || !setup.secret || Date.now() > setup.expiresAt) {
+      if (req.session) req.session.pending2faSetup = null;
+      return fail(res, 400, 'Your setup QR code expired. Generate a new QR code and try again.');
+    }
+    const code = String((req.body && req.body.code) || '').trim();
+    if (!totp.verifyTotp(setup.secret, code)) {
+      return fail(res, 400, 'That 6-digit code did not match. Check your authenticator app and try again.');
+    }
+    const encrypted = totp.encryptSecret(setup.secret);
+    const { plain, stored } = totp.generateBackupCodes(8);
+    const db = req.app.locals.db;
+    try {
+      await db.query(
+        'UPDATE users SET totp_secret = ?, totp_enabled_at = NOW(), totp_backup_codes = ? WHERE user_id = ?',
+        [encrypted, JSON.stringify(stored), me.id]
+      );
+    } catch (err) {
+      if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054)) {
+        return fail(res, 503, 'Two-factor authentication requires a database update (migrate-totp-2fa).');
+      }
+      throw err;
+    }
+    req.session.pending2faSetup = null;
+    await accountActivity.record(db, { userId: me.id, action: '2fa_enabled', request: req });
+    res.json({ enabled: true, backupCodes: plain });
+  } catch (err) {
+    console.error('2FA ENABLE ERROR:', err);
+    fail(res, 500, 'Could not enable two-factor authentication.');
+  }
+});
+
+router.post('/2fa/disable', requireAuth, async (req, res) => {
+  try {
+    const me = req.session.user;
+    if (me.role === 'student') return fail(res, 403, 'Two-factor authentication is available for staff accounts.');
+    const db = req.app.locals.db;
+    const [[u]] = await db.query('SELECT password_hash, totp_secret, totp_enabled_at, totp_backup_codes FROM users WHERE user_id = ?', [me.id]);
+    if (!u || !u.totp_enabled_at) return res.json({ enabled: false });
+
+    const password = String((req.body && req.body.password) || '');
+    const code = String((req.body && req.body.code) || '').trim();
+    let authorized = false;
+    if (password && u.password_hash) {
+      authorized = await bcrypt.compare(password, u.password_hash);
+    }
+    if (!authorized && code && u.totp_secret) {
+      const secret = totp.decryptSecret(u.totp_secret);
+      if (secret && totp.verifyTotp(secret, code)) authorized = true;
+      else if (totp.consumeBackupCode(u.totp_backup_codes, code).matched) authorized = true;
+    }
+    if (!authorized) {
+      return fail(res, 400, 'Enter your current password or a valid 6-digit authenticator code to disable 2FA.');
+    }
+
+    await db.query('UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_backup_codes = NULL WHERE user_id = ?', [me.id]);
+    await accountActivity.record(db, { userId: me.id, action: '2fa_disabled', request: req });
+    res.json({ enabled: false });
+  } catch (err) {
+    console.error('2FA DISABLE ERROR:', err);
+    fail(res, 500, 'Could not disable two-factor authentication.');
   }
 });
 
