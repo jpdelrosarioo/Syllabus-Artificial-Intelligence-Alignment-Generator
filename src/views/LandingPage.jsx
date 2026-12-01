@@ -125,8 +125,9 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
               <div>
                 <div className="lp-proof-row">
                   <span className="lp-seal-stack" aria-hidden="true">
-                    <img src="/lcup-logo.png" alt="" />
-                    <img src="/cite-logo.png" alt="" />
+                    {C.hero.avatars.map((av) => (
+                      <img key={av.src} src={av.src} alt="" />
+                    ))}
                   </span>
                   <span className="lp-count-pill">{C.hero.badgeCount}</span>
                   <span className="lp-proof-text">{C.hero.badgeLabel}</span>
@@ -140,10 +141,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
 
                 <p className="lp-hero-sub">
                   {C.hero.subPrefix}
-                  <span className="lp-inline-mark">
-                    <img src="/cite-logo.png" alt="" aria-hidden="true" />
-                    {C.brand}
-                  </span>
+                  <span className="lp-inline-mark">{C.brand}</span>
                   {C.hero.subSuffix}
                 </p>
 
@@ -294,8 +292,10 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   <div key={role.title} className="lp-role-col">
                     <h3>{role.title}</h3>
                     <p>{role.desc}</p>
-                    <div className="lp-role-primary">{role.primaryTags}</div>
-                    <div className="lp-role-secondary">{role.secondaryTags}</div>
+                    <div className="lp-role-meta">
+                      <div className="lp-role-primary">{role.primaryTags}</div>
+                      <div className="lp-role-secondary">{role.secondaryTags}</div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -678,7 +678,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
         <section className="lp-section-lg lp-reveal-item">
           <div className="lp-container">
             <div className="lp-final-cta">
-              <div>
+              <div className="lp-final-inner">
                 <span className="lp-final-pill">{C.finalCta.pill}</span>
                 <h2 className="lp-h2">{C.finalCta.heading}</h2>
 
@@ -699,24 +699,6 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="lp-portal-card">
-                <div className="lp-portal-brand">
-                  <img src="/cite-logo.png" alt={C.institution} />
-                  <h3>{C.finalCta.cardTitle}</h3>
-                </div>
-                <p>{C.finalCta.cardDesc}</p>
-                <div className="lp-portal-actions">
-                  <button type="button" className="lp-btn lp-btn-primary lp-btn-wide" onClick={onSignIn}>
-                    <span>{C.finalCta.primaryCta}</span>
-                    <ArrowRight size={16} weight="bold" aria-hidden="true" />
-                  </button>
-                  <button type="button" className="lp-btn lp-btn-outline lp-btn-wide" onClick={onStudentRegister}>
-                    {C.finalCta.secondaryCta}
-                  </button>
-                </div>
-                <p className="lp-portal-foot">{C.finalCta.cardFoot}</p>
               </div>
             </div>
           </div>

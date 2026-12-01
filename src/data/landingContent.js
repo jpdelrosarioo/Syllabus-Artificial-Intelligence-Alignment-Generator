@@ -24,6 +24,14 @@ export const LANDING_COPY = {
     themeLabel: 'Toggle color theme',
   },
   hero: {
+    avatars: [
+      { src: '/landing/avatar-1.jpg', role: 'Faculty' },
+      { src: '/landing/avatar-2.jpg', role: 'Dean' },
+      { src: '/landing/avatar-3.jpg', role: 'Asst. VPAA' },
+      { src: '/landing/avatar-4.jpg', role: 'LIC Director' },
+      { src: '/landing/avatar-5.jpg', role: 'VPAA' },
+      { src: '/landing/avatar-6.jpg', role: 'Student' },
+    ],
     badgeCount: '6 roles',
     badgeLabel: 'Built for LCUP CITE · BSIT · BSCPE · BSIE',
     headlineLine1: 'Align every syllabus',
@@ -110,7 +118,7 @@ export const LANDING_COPY = {
       },
       {
         title: 'Asst. VPAA & LIC',
-        desc: 'Review curriculum alignment and library/instructional resources in strict sequential order with inline comments.',
+        desc: 'Review curriculum alignment and library resources in strict sequential order with inline comments.',
         primaryTags: 'Stage 2 · Stage 3 Review',
         secondaryTags: 'Threaded Notes · Chat',
       },

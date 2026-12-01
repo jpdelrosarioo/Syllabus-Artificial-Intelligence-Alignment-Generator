@@ -137,13 +137,25 @@ export default function App() {
     return 'landing';
   };
   const [publicView, setPublicView] = useState(() => publicViewOf(window.location));
+  const [publicLeaving, setPublicLeaving] = useState(false);
+  const publicTimer = useRef(null);
+  useEffect(() => () => { if (publicTimer.current) clearTimeout(publicTimer.current); }, []);
   const openPublicView = (next) => {
-    setPublicView(next);
-    const target = next === 'login' ? '/login' : next === 'register' ? '/register' : '/';
-    if (window.location.pathname !== target || window.location.hash) {
-      try { window.history.pushState(null, '', target); } catch {}
-    }
-    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch {}
+    if (next === publicView) return;
+    const commit = () => {
+      setPublicView(next);
+      setPublicLeaving(false);
+      const target = next === 'login' ? '/login' : next === 'register' ? '/register' : '/';
+      if (window.location.pathname !== target || window.location.hash) {
+        try { window.history.pushState(null, '', target); } catch {}
+      }
+      try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch {}
+    };
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { commit(); return; }
+    if (publicTimer.current) clearTimeout(publicTimer.current);
+    setPublicLeaving(true);
+    publicTimer.current = setTimeout(commit, 150);
   };
   const clearUrlRoute = () => {
     const current = publicViewOf(window.location);
@@ -577,17 +589,20 @@ export default function App() {
   if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.logging_out_3df779")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span><p>{translateUI("ui.logging_out_3df779")}</p></div>;
   if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
   if (!user) {
-    if (publicView === 'landing') {
-      return <LandingPage onSignIn={() => openPublicView('login')} onStudentRegister={() => openPublicView('register')} />;
-    }
     return (
-      <Login
-        initialMode={publicView === 'register' ? 'register' : 'login'}
-        onBackToLanding={() => openPublicView('landing')}
-        onLogin={handleLogin}
-        onVerify2fa={handleVerify2fa}
-        onGoogleLogin={handleGoogleLogin}
-      />
+      <div key={publicView} className={`public-stage ${publicLeaving ? 'is-leaving' : 'is-entering'}`}>
+        {publicView === 'landing' ? (
+          <LandingPage onSignIn={() => openPublicView('login')} onStudentRegister={() => openPublicView('register')} />
+        ) : (
+          <Login
+            initialMode={publicView === 'register' ? 'register' : 'login'}
+            onBackToLanding={() => openPublicView('landing')}
+            onLogin={handleLogin}
+            onVerify2fa={handleVerify2fa}
+            onGoogleLogin={handleGoogleLogin}
+          />
+        )}
+      </div>
     );
   }
   if (user.mustChangePassword) return <ChangePassword user={user} onDone={() => setUser((u) => ({ ...u, mustChangePassword: false }))} onLogout={handleLogout} />;

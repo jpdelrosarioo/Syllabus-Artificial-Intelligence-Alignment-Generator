@@ -384,16 +384,18 @@ html {
 }
 
 .lp-seal-stack img {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 9999px;
-  background: var(--card);
+  background: var(--ds-gray-100);
   border: 2px solid var(--bg);
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center 20%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .lp-seal-stack img + img {
-  margin-left: -8px;
+  margin-left: -10px;
 }
 
 .lp-count-pill {
@@ -911,6 +913,12 @@ html {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
+  align-items: stretch;
+}
+
+.lp-role-col {
+  display: flex;
+  flex-direction: column;
 }
 
 .lp-role-col h3 {
@@ -921,10 +929,14 @@ html {
 }
 
 .lp-role-col p {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.lp-role-meta {
+  margin-top: auto;
 }
 
 .lp-role-primary {
@@ -1901,14 +1913,25 @@ html {
 
 /* ---- 13. Pre-Footer CTA Card ---- */
 .lp-final-cta {
-  padding: 48px 44px;
+  padding: 52px 44px;
   border-radius: 28px;
   background: var(--tint-cobalt);
   border: 1px solid color-mix(in srgb, var(--btn-primary) 22%, var(--line));
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 36px;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.lp-final-inner {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+}
+
+.lp-final-inner .lp-h2 {
+  max-width: 680px;
 }
 
 .lp-final-pill {
@@ -1923,14 +1946,16 @@ html {
 }
 
 .lp-stat-tiles {
+  width: 100%;
+  max-width: 560px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin: 24px 0;
+  gap: 12px;
+  margin: 28px 0;
 }
 
 .lp-stat-tile {
-  padding: 14px 10px;
+  padding: 16px 10px;
   border-radius: 14px;
   background: #111111;
   color: #ffffff;
@@ -1940,7 +1965,7 @@ html {
 
 .lp-stat-tile strong {
   display: block;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -1957,17 +1982,30 @@ html {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 24px;
 }
 
 .lp-trust-list li {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: 7px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .lp-trust-list {
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+  .lp-trust-list li {
+    white-space: normal;
+  }
 }
 
 .lp-trust-list svg {
@@ -2163,6 +2201,34 @@ html {
   white-space: nowrap;
 }
 
+/* ---- Smooth GPU-composited transition between Landing Page and Login ---- */
+.public-stage {
+  min-height: 100vh;
+  will-change: opacity, transform;
+}
+
+.public-stage.is-entering {
+  animation: public-stage-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.public-stage.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+  pointer-events: none;
+}
+
+@keyframes public-stage-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 /* ---- Back to overview button on Login ---- */
 .login-panel {
   position: relative;
@@ -2340,8 +2406,12 @@ html {
   .lp-hero,
   .lp-marquee-track,
   .lp-popover,
-  .lp-showcase-window img {
+  .lp-showcase-window img,
+  .public-stage.is-entering {
     animation: none;
+  }
+  .public-stage.is-leaving {
+    transition: none;
   }
   .lp-reveal-item {
     opacity: 1;
