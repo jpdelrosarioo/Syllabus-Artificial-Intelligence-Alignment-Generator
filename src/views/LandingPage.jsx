@@ -107,12 +107,6 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           >
             {theme === 'light' ? <Moon size={16} weight="bold" aria-hidden="true" /> : <Sun size={16} weight="bold" aria-hidden="true" />}
           </button>
-          <button type="button" className="lp-btn lp-btn-sm lp-btn-ghost" onClick={onStudentRegister}>
-            {C.nav.studentRegister}
-          </button>
-          <button type="button" className="lp-btn lp-btn-sm lp-btn-primary" onClick={onSignIn}>
-            {C.nav.signIn}
-          </button>
         </div>
       </header>
 
