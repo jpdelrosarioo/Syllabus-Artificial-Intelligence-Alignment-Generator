@@ -167,7 +167,7 @@ function makeDb() {
     // lib/reviewStages.js hiddenFromReviewers: the authors' roles; s.roles when a test sets them (otherwise unreadable here: nothing is hidden)
     if (sql.startsWith('SELECT user_id, role FROM users WHERE user_id IN (?)') && s.roles) return [p[0].map((id) => ({ user_id: id, role: s.roles[id] || 'faculty' }))];
     if (sql.includes("setting_key = 'administration'") && s.adminSettings) return [[{ setting_value: JSON.stringify(s.adminSettings) }]];
-    if (sql.startsWith('SELECT label FROM academic_years WHERE is_current = 1')) { if (sql.includes('LOCK IN SHARE MODE') && s.switchOnLock) { s.activeYear = s.switchOnLock; s.switchOnLock = null; } return [s.activeYear ? [{ label: s.activeYear }] : []]; }
+    if (sql.startsWith('SELECT label FROM academic_years WHERE is_current = 1')) { if (sql.includes('FOR UPDATE') && s.switchOnLock) { s.activeYear = s.switchOnLock; s.switchOnLock = null; } return [s.activeYear ? [{ label: s.activeYear }] : []]; }
     if (sql.startsWith('SELECT academic_year FROM syllabi')) return [[{ academic_year: null }]]; // lib/activeYearGate.js pastYearOf: no recorded year, so editable
     throw new Error('unexpected query: ' + sql);
   };

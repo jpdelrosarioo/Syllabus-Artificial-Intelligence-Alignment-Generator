@@ -1,8 +1,8 @@
 'use strict';
 // Institutional policy: the AI Checker performs NEW checks only for syllabi of the active academic year (the Admin chooses it: PUT /api/academic-years/current).
 // Viewing a syllabus and its saved reports is never restricted; only new checks, the AI steps that go with them, and the runs they store are.
-// The active year is read from academic_years every time (never cached), first before any AI request, then again under a shared lock in the transaction that
-// stores the result: switching the active year updates those rows, so a switch either waits for the store to commit or, if it committed first, makes it refuse.
+// The active year is read from academic_years every time (never cached), first before any AI request, then again under a row lock (FOR UPDATE, supported by both MySQL and TiDB)
+// in the transaction that stores the result: switching the active year updates those rows, so a switch either waits for the store to commit or, if it committed first, makes it refuse.
 const { httpError } = require('./http');
 
 const CODE = 'inactive_academic_year';
@@ -14,7 +14,7 @@ const MESSAGES = {
 
 async function activeYear(db, { lock = false } = {}) {
   try {
-    const [rows] = await db.query('SELECT label FROM academic_years WHERE is_current = 1' + (lock ? ' LOCK IN SHARE MODE' : ''));
+    const [rows] = await db.query('SELECT label FROM academic_years WHERE is_current = 1' + (lock ? ' FOR UPDATE' : ''));
     return rows.length === 1 ? rows[0].label : null;
   } catch (error) {
     if (error && (error.code === 'ER_NO_SUCH_TABLE' || error.code === 'ER_BAD_FIELD_ERROR')) return null; // years exist but none is marked current yet: none is active

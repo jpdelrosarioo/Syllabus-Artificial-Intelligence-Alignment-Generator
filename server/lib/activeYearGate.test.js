@@ -32,10 +32,10 @@ test('a database from before the academic-year scope (no academic_year column) i
   assert.equal(d.asked.length, 0);
 });
 
-test('the store re-reads the active year under a shared lock, so a year switch waits for it or is seen by it', async () => {
+test('the store re-reads the active year under a row lock, so a year switch waits for it or is seen by it', async () => {
   const d = db('2026–2027');
   await assertActiveYear(d, { academic_year: '2026–2027' }, { lock: true });
-  assert.match(d.asked[0], /LOCK IN SHARE MODE$/);
+  assert.match(d.asked[0], /FOR UPDATE$/);
   assert.equal(await activeYear(db('2026–2027')), '2026–2027');
 });
 
@@ -58,10 +58,10 @@ test('editing is not refused when nothing says the year is past: no recorded yea
   await assertEditableYear(noColumn, { syllabus_id: 1, status: 'draft' });
 });
 
-test('a row read without its year is looked up, and the save re-reads the active year under a shared lock', async () => {
+test('a row read without its year is looked up, and the save re-reads the active year under a row lock', async () => {
   const asked = [];
   const d = { query: async (sql) => { asked.push(sql); return sql.startsWith('SELECT academic_year FROM syllabi') ? [[{ academic_year: '2026–2027' }]] : [[{ label: '2028–2029' }]]; } };
   await assert.rejects(assertEditableYear(d, { syllabus_id: 7, status: 'draft' }, { lock: true }), (e) => e.body.code === PAST_CODE);
   assert.match(asked[0], /^SELECT academic_year FROM syllabi/);
-  assert.match(asked[1], /LOCK IN SHARE MODE$/);
+  assert.match(asked[1], /FOR UPDATE$/);
 });
