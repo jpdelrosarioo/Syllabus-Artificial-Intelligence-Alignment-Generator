@@ -15,7 +15,6 @@ import SyllabusCommentsModal from './components/SyllabusCommentsModal';
 import SyllabusViewModal from './components/SyllabusViewModal';
 import Topbar from './components/Topbar';
 import GeistToaster, { inferToastType } from './components/GeistToast';
-import GeistSpinner from './components/GeistSpinner';
 import MobileNav from './components/MobileNav';
 import { useMediaQuery, NARROW_QUERY } from './lib/useMediaQuery';
 import VersionHistoryModal from './components/VersionHistoryModal';
@@ -542,8 +541,8 @@ export default function App() {
   const studentPage = isStudent ? (String(page).startsWith('student-') ? page : 'student-dashboard') : page;
   const nav = navItems.filter(([, , , r]) => (isStudent ? r === 'student' : roleAllows(r, user?.role)));
 
-  if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true"><GeistSpinner size={28} color="blue" /><p>{translateUI("ui.logging_out_3df779")}</p></div>;
-  if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true"><GeistSpinner size={28} color="blue" /><p>{translateUI("ui.loading_b04ba4")}</p></div>;
+  if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.logging_out_3df779")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span><p>{translateUI("ui.logging_out_3df779")}</p></div>;
+  if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
   if (!user) return <Login onLogin={handleLogin} onGoogleLogin={handleGoogleLogin} />;
   if (user.mustChangePassword) return <ChangePassword user={user} onDone={() => setUser((u) => ({ ...u, mustChangePassword: false }))} onLogout={handleLogout} />;
 

@@ -2328,6 +2328,34 @@ html { scrollbar-gutter: auto; }
 .loading-screen .geist-spinner {
   color: var(--ds-blue-700);
 }
+.loading-wordmark {
+  display: inline-block;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    rgba(23, 23, 23, 0.16) 0%,
+    rgba(23, 23, 23, 0.16) 32%,
+    #171717 48%,
+    #171717 54%,
+    rgba(23, 23, 23, 0.16) 70%,
+    rgba(23, 23, 23, 0.16) 100%
+  );
+  background-size: 280% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: loading-wordmark-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes loading-wordmark-sweep {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
 @keyframes geist-spinner-fade {
   0% { opacity: 1; }
   100% { opacity: 0.15; }
@@ -2335,6 +2363,11 @@ html { scrollbar-gutter: auto; }
 @media (prefers-reduced-motion: reduce) {
   .geist-spinner-bar {
     animation-duration: 2.4s;
+  }
+  .loading-wordmark {
+    animation: none;
+    background-image: none;
+    color: var(--ink);
   }
 }
 
