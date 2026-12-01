@@ -1,13 +1,18 @@
 /* Modern Privy-inspired 2FA confirmation modal (imported directly by TwoFactorModal.jsx for instant HMR & clean specificity). */
 .modal.geist-modal.tfa-modal {
   width: min(400px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
   padding: 0;
   border-radius: 22px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink, var(--text));
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .modal.geist-modal.tfa-modal .geist-modal-body.tfa-modal-body {
