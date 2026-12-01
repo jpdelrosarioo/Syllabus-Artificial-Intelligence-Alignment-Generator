@@ -78,8 +78,6 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
     return () => io.disconnect();
   }, []);
 
-  const currentScreen = C.capabilities.screens.find((s) => s.id === activeScreen) || C.capabilities.screens[0];
-
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
     setAppearance(next);
@@ -381,7 +379,21 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                     <span className="lp-chrome-dot" />
                     <span className="lp-chrome-dot" />
                   </div>
-                  <img key={currentScreen.id} src={currentScreen.src} alt={currentScreen.alt} loading="lazy" />
+                  <div className="lp-showcase-stage">
+                    {C.capabilities.screens.map((scr) => {
+                      const isActive = scr.id === activeScreen;
+                      return (
+                        <img
+                          key={scr.id}
+                          src={scr.src}
+                          alt={scr.alt}
+                          aria-hidden={!isActive}
+                          decoding="async"
+                          className={`lp-showcase-img ${isActive ? 'is-active' : ''}`}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 

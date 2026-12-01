@@ -1431,11 +1431,31 @@ html {
   opacity: 0.45;
 }
 
-.lp-showcase-window img {
+.lp-showcase-stage {
+  display: grid;
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.lp-showcase-img {
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
   display: block;
-  animation: lp-fade-in 0.24s ease-out both;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.992);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.lp-showcase-img.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  z-index: 1;
 }
 
 @keyframes lp-fade-in {
@@ -2591,8 +2611,10 @@ html {
   .public-stage.is-entering {
     animation: none;
   }
-  .public-stage.is-leaving {
+  .public-stage.is-leaving,
+  .lp-showcase-img {
     transition: none;
+    transform: none;
   }
   .lp-reveal-item {
     opacity: 1;
