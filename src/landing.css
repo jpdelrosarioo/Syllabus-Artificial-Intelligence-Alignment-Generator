@@ -1081,6 +1081,14 @@ html {
   margin-bottom: 34px;
 }
 
+.lp-center-sub {
+  margin: 12px auto 0;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .lp-tracker-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.24fr) minmax(0, 0.88fr);
@@ -1588,6 +1596,42 @@ html {
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.lp-feature-tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--tint-cobalt);
+  color: var(--blue2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lp-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+
+.lp-feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.lp-feature-list svg {
+  color: var(--btn-primary);
+  flex: none;
 }
 
 .lp-bento-widget {
@@ -2334,6 +2378,10 @@ html {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .lp-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .lp-roles-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2414,6 +2462,7 @@ html {
   }
 
   .lp-roles-grid,
+  .lp-features-grid,
   .lp-footer-grid {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -7,7 +7,6 @@ import {
   Moon,
   Plus,
   SealCheck,
-  Sparkle,
   Sun,
   X,
 } from '@phosphor-icons/react';
@@ -80,12 +79,6 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
   }, []);
 
   const currentScreen = C.capabilities.screens.find((s) => s.id === activeScreen) || C.capabilities.screens[0];
-
-  const previewModule = (screenId) => {
-    setActiveScreen(screenId);
-    const el = document.getElementById('ai-check');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
@@ -187,7 +180,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
       </header>
 
       <main className="lp-main">
-        {/* 3. Hero Section (2-Column Split + Layered Collage) */}
+        {/* 3. Hero Section */}
         <section id="overview" className="lp-hero-wrap">
           <div className="lp-hero-wash" aria-hidden="true" />
           <div className="lp-container">
@@ -234,7 +227,6 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   <img src="/landing/hero-faculty.jpg" alt={C.hero.collage.photoAlt} />
                 </div>
 
-                {/* Top-Right Tinted Metric Card */}
                 <div className="lp-float-stat">
                   <div className="lp-float-head">{C.hero.collage.statTitle}</div>
                   <svg className="lp-sparkline" viewBox="0 0 200 44" fill="none" aria-hidden="true">
@@ -243,13 +235,12 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   </svg>
                   <div className="lp-float-metric">{C.hero.collage.statValue}</div>
                   <p className="lp-float-sub">{C.hero.collage.statCaption}</p>
-                  <a href="#ai-check" className="lp-float-link">
+                  <a href="#preview" className="lp-float-link" onClick={() => setActiveScreen('checker')}>
                     <span>{C.hero.collage.statCta}</span>
                     <ArrowRight size={13} weight="bold" aria-hidden="true" />
                   </a>
                 </div>
 
-                {/* Mid-Left Frosted Marquee Card */}
                 <div className="lp-float-marquee">
                   <div className="lp-float-head">{C.hero.collage.marqueeTitle}</div>
                   <div className="lp-marquee-viewport">
@@ -259,13 +250,12 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                       ))}
                     </div>
                   </div>
-                  <a href="#workflow" className="lp-float-link">
+                  <a href="#features" className="lp-float-link">
                     <span>{C.hero.collage.marqueeCta}</span>
                     <ArrowRight size={13} weight="bold" aria-hidden="true" />
                   </a>
                 </div>
 
-                {/* Bottom-Right High-Contrast Telemetry Card */}
                 <div className="lp-float-telemetry">
                   <div className="lp-telemetry-top lp-mono">
                     <span className="lp-telemetry-id">{C.hero.collage.telemetryId}</span>
@@ -289,7 +279,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           </div>
         </section>
 
-        {/* 4. Interactive Definition & Institutional Strip */}
+        {/* 4. Interactive Definition & Standards Strip */}
         <section className="lp-section lp-reveal-item">
           <div className="lp-container">
             <div className="lp-def-card">
@@ -332,173 +322,42 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           </div>
         </section>
 
-        {/* 5. Editorial Problem/Solution + 4-Column Role Matrix */}
-        <section className="lp-section lp-reveal-item">
+        {/* 5. Complete System Features (6 Non-Redundant Pillars) */}
+        <section id="features" className="lp-section-lg lp-reveal-item">
           <div className="lp-container">
-            <div className="lp-card lp-editorial">
-              <div className="lp-editorial-top">
-                <div className="lp-editorial-copy">
-                  <h2>{C.problem.heading}</h2>
-                  <p>{C.problem.p1}</p>
-                  <p>{C.problem.p2}</p>
-                </div>
-
-                <div className="lp-editorial-visual">
-                  <div className="lp-shot-frame">
-                    <img src="/landing/checker.png" alt={C.problem.previewAlt} loading="lazy" />
-                  </div>
-
-                  <div className="lp-speech-bubble">
-                    <Sparkle size={18} weight="fill" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }} />
-                    <span>{C.problem.bubble}</span>
-                  </div>
-                </div>
-              </div>
-
-              <hr className="lp-divider" />
-
-              <h3 className="lp-roles-head">{C.problem.rolesHeading}</h3>
-              <div className="lp-roles-grid">
-                {C.problem.roles.map((role) => (
-                  <div key={role.title} className="lp-role-col">
-                    <h3>{role.title}</h3>
-                    <p>{role.desc}</p>
-                    <div className="lp-role-meta">
-                      <div className="lp-role-primary">{role.primaryTags}</div>
-                      <div className="lp-role-secondary">{role.secondaryTags}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div className="lp-center-head">
+              <h2 className="lp-h2">
+                {C.features.headingLead}{' '}
+                <span className="lp-h2-accent">{C.features.headingHighlight}</span>
+              </h2>
+              <p className="lp-center-sub">{C.features.sub}</p>
             </div>
-          </div>
-        </section>
 
-        {/* 6. Compounding Readiness Bar-Chart Card */}
-        <section className="lp-section lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card-alt lp-bars-card">
-              <div>
-                <h2 className="lp-h2">
-                  {C.compounding.headingLead}{' '}
-                  <span className="lp-h2-accent">{C.compounding.headingAccent}</span>
-                </h2>
-              </div>
-
-              <div className="lp-bars-chart">
-                {C.compounding.bars.map((bar) => (
-                  <div key={bar.label} className="lp-bar-col">
-                    <div className="lp-bar-stack">
-                      <span className="lp-bar-val lp-mono">{bar.value}</span>
-                      <div className="lp-bar-fill" style={{ '--bar-pct': bar.pct }} />
-                    </div>
-                    <span className="lp-bar-label">{bar.label}</span>
+            <div className="lp-bento-grid lp-features-grid">
+              {C.features.cards.map((card) => (
+                <article key={card.title} className="lp-bento-card">
+                  <div>
+                    <span className="lp-feature-tag lp-mono">{card.tag}</span>
+                    <h3>{card.title}</h3>
+                    <p>{card.desc}</p>
                   </div>
-                ))}
-              </div>
 
-              <p className="lp-bars-foot">{C.compounding.footnote}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Syllabus Lifecycle Tracker Mockup Card */}
-        <section className="lp-section lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card lp-tracker-card">
-              <div className="lp-center-head">
-                <h2 className="lp-h2">{C.tracker.heading}</h2>
-              </div>
-
-              <div className="lp-tracker-grid">
-                <div className="lp-tracker-panel">
-                  <div className="lp-course-badge lp-mono">{C.tracker.courseCode}</div>
-                  <h3>{C.tracker.courseTitle}</h3>
-                  <p className="lp-tracker-meta">{C.tracker.courseMeta}</p>
-                  <span className="lp-chip-blue">{C.tracker.versionBadge}</span>
-                  <div className="lp-tracker-big">
-                    <strong>{C.tracker.scoreValue}</strong>
-                    <span>{C.tracker.scoreNote}</span>
-                    <div className="lp-tracker-rings">
-                      {C.tracker.rings.map((ring) => (
-                        <div key={ring.label} className="lp-mini-ring">
-                          <div className="lp-mini-ring-circle lp-mono">{ring.score}</div>
-                          <span>{ring.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lp-tracker-panel">
-                  <div className="lp-pill-group-title">{C.tracker.outcomesLabel}</div>
-                  <div className="lp-pill-grid">
-                    {C.tracker.outcomes.map((po) => (
-                      <span key={po} className="lp-skill-pill is-blue">{po}</span>
+                  <ul className="lp-feature-list">
+                    {card.highlights.map((item) => (
+                      <li key={item}>
+                        <Check size={14} weight="bold" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
                     ))}
-                  </div>
-                  <div className="lp-pill-group-title">{C.tracker.checksLabel}</div>
-                  <div className="lp-pill-grid">
-                    {C.tracker.checks.map((chk) => (
-                      <span key={chk} className="lp-skill-pill">{chk}</span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lp-tracker-stack">
-                  <div className="lp-mini-block">
-                    <small>{C.tracker.chainTitle}</small>
-                    <strong>{C.tracker.chainMetric}</strong>
-                    <div className="lp-stage-chips">
-                      {C.tracker.chainStages.map((st) => (
-                        <span key={st.label} className={`lp-stage-chip ${st.done ? 'is-done' : ''}`}>
-                          {st.label}
-                        </span>
-                      ))}
-                    </div>
-                    <p>{C.tracker.chainSub}</p>
-                  </div>
-                  <div className="lp-mini-block">
-                    <small>{C.tracker.queueTitle}</small>
-                    <strong>{C.tracker.queueMetric}</strong>
-                    <p>{C.tracker.queueSub}</p>
-                  </div>
-                </div>
-              </div>
+                  </ul>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 8. 3-Step Horizontal Timeline Card */}
-        <section id="workflow" className="lp-section lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card lp-steps-card">
-              <div className="lp-steps-photo">
-                <img src="/landing/workflow-banner.jpg" alt={C.steps.bannerAlt} loading="lazy" />
-                <div className="lp-steps-photo-overlay">
-                  <strong>{C.steps.bannerTag}</strong>
-                  <span className="lp-mono">{C.steps.bannerMeta}</span>
-                </div>
-              </div>
-              <div className="lp-steps-body">
-                <h2 className="lp-h2">{C.steps.heading}</h2>
-                <div className="lp-stepper">
-                  {C.steps.items.map((step) => (
-                    <div key={step.num} className="lp-step-node">
-                      <div className="lp-step-num lp-mono">{step.num}</div>
-                      <h3>{step.title}</h3>
-                      <p>{step.desc}</p>
-                    </div>
-                  ))}
-                  <div className="lp-step-end">{C.steps.endBadge}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. 5 Core Capabilities Split Card */}
-        <section id="ai-check" className="lp-section lp-reveal-item">
+        {/* 6. Interactive Live System Preview */}
+        <section id="preview" className="lp-section-lg lp-reveal-item">
           <div className="lp-container">
             <div className="lp-card-alt lp-cap-card">
               <div className="lp-showcase">
@@ -555,75 +414,51 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           </div>
         </section>
 
-        {/* 10. 3-Column Feature Bento Grid */}
-        <section className="lp-section-lg lp-reveal-item">
+        {/* 7. End-to-End Workflow & Academic Roles */}
+        <section id="workflow" className="lp-section-lg lp-reveal-item">
           <div className="lp-container">
-            <div className="lp-center-head">
-              <h2 className="lp-h2">
-                {C.bento.headingLead}{' '}
-                <span className="lp-highlight-pill" style={{ cursor: 'default' }}>
-                  {C.bento.headingHighlight}
-                </span>
-              </h2>
-            </div>
-
-            <div className="lp-bento-grid">
-              {C.bento.cards.map((card) => (
-                <div key={card.title} className="lp-bento-card">
-                  <div>
-                    <h3>{card.title}</h3>
-                    <p>{card.desc}</p>
-                  </div>
-
-                  <div className="lp-bento-widget">
-                    {card.kind === 'hint' && (
-                      <>
-                        <div className="lp-code-box lp-mono">
-                          <small>{card.codeLabel}</small>
-                          {card.codeText}
-                        </div>
-                        <div className="lp-hint-box">
-                          <strong>{card.hintLabel}</strong>
-                          {card.hintText}
-                        </div>
-                      </>
-                    )}
-
-                    {card.kind === 'chain' && (
-                      <div className="lp-mini-list">
-                        {card.rows.map((r) => (
-                          <div key={r.num} className="lp-mini-row">
-                            <span className="lp-mini-row-left">
-                              <span className="lp-circle-num lp-mono">{r.num}</span>
-                              <strong>{r.role}</strong>
-                            </span>
-                            <small>{r.status}</small>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {card.kind === 'repo' && (
-                      <div className="lp-mini-list">
-                        {card.rows.map((r) => (
-                          <div key={r.name} className="lp-mini-row">
-                            <span className="lp-mini-row-left">
-                              <span className="lp-circle-num lp-mono">{r.code}</span>
-                              <strong>{r.name}</strong>
-                            </span>
-                            <small>{r.meta}</small>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+            <div className="lp-card lp-steps-card">
+              <div className="lp-steps-photo">
+                <img src="/landing/workflow-banner.jpg" alt={C.steps.bannerAlt} loading="lazy" />
+                <div className="lp-steps-photo-overlay">
+                  <strong>{C.steps.bannerTag}</strong>
+                  <span className="lp-mono">{C.steps.bannerMeta}</span>
                 </div>
-              ))}
+              </div>
+              <div className="lp-steps-body">
+                <h2 className="lp-h2">{C.steps.heading}</h2>
+                <div className="lp-stepper">
+                  {C.steps.items.map((step) => (
+                    <div key={step.num} className="lp-step-node">
+                      <div className="lp-step-num lp-mono">{step.num}</div>
+                      <h3>{step.title}</h3>
+                      <p>{step.desc}</p>
+                    </div>
+                  ))}
+                  <div className="lp-step-end">{C.steps.endBadge}</div>
+                </div>
+
+                <hr className="lp-divider" />
+
+                <h3 className="lp-roles-head">{C.steps.rolesHeading}</h3>
+                <div className="lp-roles-grid">
+                  {C.steps.roles.map((role) => (
+                    <div key={role.title} className="lp-role-col">
+                      <h3>{role.title}</h3>
+                      <p>{role.desc}</p>
+                      <div className="lp-role-meta">
+                        <div className="lp-role-primary">{role.primaryTags}</div>
+                        <div className="lp-role-secondary">{role.secondaryTags}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 11. Verified Approval Record Showcase */}
+        {/* 8. Verified Approval Record Showcase */}
         <section id="approval-record" className="lp-section-lg lp-reveal-item">
           <div className="lp-container-narrow">
             <div className="lp-center-head">
@@ -658,65 +493,11 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   </div>
                 </div>
               </div>
-
-              <div className="lp-cert-cta">
-                <a href="#modules" className="lp-btn lp-btn-outline">
-                  <span>{C.certificate.cta}</span>
-                  <ArrowRight size={15} weight="bold" aria-hidden="true" />
-                </a>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* 12. The SyllBase Standard Banner Card */}
-        <section className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card lp-promise-card">
-              <div className="lp-corner-ribbon">
-                <Check size={14} weight="bold" aria-hidden="true" />
-                <span>{C.promise.ribbon}</span>
-              </div>
-              <h2 className="lp-promise-headline">{C.promise.headline}</h2>
-              <div className="lp-promise-grid">
-                {C.promise.points.map((pt) => (
-                  <div key={pt.num} className="lp-promise-item">
-                    <h3>
-                      <span className="lp-circle-num lp-mono">{pt.num}</span>
-                      <span>{pt.title}</span>
-                    </h3>
-                    <p>{pt.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 13. Solid Cobalt Core Modules Directory Card */}
-        <section id="modules" className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-directory-card">
-              <div>
-                <h2>{C.directory.heading}</h2>
-                <p>{C.directory.sub}</p>
-              </div>
-              <div className="lp-dir-list">
-                {C.directory.items.map((item) => (
-                  <button key={item.name} type="button" className="lp-dir-row" onClick={() => previewModule(item.screenId)}>
-                    <strong>{item.name}</strong>
-                    <span className="lp-dir-right">
-                      <span className="lp-mono">{item.meta}</span>
-                      <ArrowRight size={16} weight="bold" aria-hidden="true" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 14. FAQ Accordion */}
+        {/* 9. FAQ Accordion */}
         <section id="faq" className="lp-section-lg lp-reveal-item">
           <div className="lp-container-narrow">
             <div className="lp-faq-head">
@@ -745,7 +526,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
           </div>
         </section>
 
-        {/* 15. Pre-Footer Portal CTA Card */}
+        {/* 10. Pre-Footer Portal Summary */}
         <section className="lp-section-lg lp-reveal-item">
           <div className="lp-container">
             <div className="lp-final-cta">
@@ -776,7 +557,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
         </section>
       </main>
 
-      {/* 16. Dark Footer */}
+      {/* 11. Dark Footer */}
       <footer className="lp-footer">
         <div className="lp-footer-inner">
           <div className="lp-footer-grid">
