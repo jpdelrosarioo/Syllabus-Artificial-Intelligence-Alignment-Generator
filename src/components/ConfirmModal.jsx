@@ -3,7 +3,8 @@ import GeistModal from './GeistModal';
 import { Icon } from './ui';
 import { tr, t as translateUI } from '../i18n/index.js';
 
-export default function ConfirmModal({ title, message, label, onConfirm, onClose }) {
+// tone: 'danger' (default, red confirm button) or 'primary' for actions that are not destructive.
+export default function ConfirmModal({ title, message, label, onConfirm, onClose, tone = 'danger' }) {
   return (
     <GeistModal
       onClose={onClose}
@@ -23,7 +24,7 @@ export default function ConfirmModal({ title, message, label, onConfirm, onClose
       </GeistModal.Body>
       <GeistModal.Actions className="confirm-actions">
         <StableButton className="btn outline" onClick={onClose}>{translateUI("ui.cancel_77dfd2")}</StableButton>
-        <StableButton className="btn danger" onClick={() => { onConfirm(); onClose(); }}>{tr(label)}</StableButton>
+        <StableButton className={tone === 'primary' ? 'btn primary' : 'btn danger'} onClick={() => { onConfirm(); onClose(); }}>{tr(label)}</StableButton>
       </GeistModal.Actions>
     </GeistModal>
   );

@@ -3,6 +3,8 @@ import { t as translateUI } from "../i18n/index.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { courses as coursesApi, outcomes as outcomesApi, users as usersApi } from '../lib/api';
 import { hasUnsaved, mergeCatalog } from '../lib/assignmentSync';
+import ConfirmModal from '../components/ConfirmModal';
+import CatalogModalPortal from '../components/CatalogModalPortal';
 
 // Admin: choose the programs, then the subjects, a faculty member may create syllabi for. This panel only ASSIGNS what
 // already exists; subjects are created, edited and deleted in Program & Subjects.
@@ -20,6 +22,7 @@ export default function AssignmentsPanel({ person, onClose, notify, onManageSubj
   const [query, setQuery] = useState('');
   const [holders, setHolders] = useState(new Map());   // subject id -> { userId, name }: a subject has one faculty member
   const [state, setState] = useState({ loading: true, error: '', saving: false });
+  const [leaving, setLeaving] = useState(false); // "Leave without saving?" confirmation before opening Program & Subjects
   const saved = useRef({ progSel: new Set(), courseSel: new Set() }); // what is saved on the server: unsaved ticks are compared with it
   const latest = useRef({ progSel, courseSel, focusId }); // the current selection, for the refresh below
   latest.current = { progSel, courseSel, focusId };
@@ -61,10 +64,11 @@ export default function AssignmentsPanel({ person, onClose, notify, onManageSubj
   }, []);
 
   useEffect(() => {
-    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    // The in-app confirmation closes itself on Esc first (and marks the event handled); only then does Esc close this panel.
+    const key = (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !leaving) onClose(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+  }, [onClose, leaving]);
 
   const fp = programs.find((p) => p.id === focusId) || null;
   const programOn = !!fp && progSel.has(fp.id);
@@ -91,7 +95,10 @@ export default function AssignmentsPanel({ person, onClose, notify, onManageSubj
   };
 
   const goToSubjects = () => {
-    if (hasUnsaved(saved.current, { progSel, courseSel }) && !window.confirm(tr('Leave without saving your assignment changes?'))) return;
+    if (hasUnsaved(saved.current, { progSel, courseSel })) { setLeaving(true); return; }
+    leaveToSubjects();
+  };
+  const leaveToSubjects = () => {
     onClose();
     onManageSubjects();
   };
@@ -187,6 +194,17 @@ export default function AssignmentsPanel({ person, onClose, notify, onManageSubj
             <button type="button" className="asg-btn primary" disabled={state.loading || !!state.error || state.saving} onClick={save}>{state.saving ? translateUI("ui.saving_56a228") : translateUI("ui.save_assignments_710200")}</button>
           </div>
         </footer>
+        {leaving && (
+          <CatalogModalPortal>
+            <ConfirmModal
+              title={translateUI('assignments.leaveTitle')}
+              message={translateUI('assignments.leaveBody')}
+              label={translateUI('assignments.leaveConfirm')}
+              onConfirm={leaveToSubjects}
+              onClose={() => setLeaving(false)}
+            />
+          </CatalogModalPortal>
+        )}
       </div>
     </div>
   );

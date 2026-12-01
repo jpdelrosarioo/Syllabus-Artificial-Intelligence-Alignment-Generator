@@ -1,5 +1,6 @@
 import StableButton from '../components/StableButton';
 import GeistModal from '../components/GeistModal';
+import ConfirmModal from '../components/ConfirmModal';
 import { tr } from "../i18n/index.js";
 import { t as translateUI } from "../i18n/index.js";
 import { useState, useEffect, useMemo } from 'react';
@@ -50,6 +51,7 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
   const [roleFilter, setRoleFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState({});
+  const [pending, setPending] = useState(null); // in-app confirmation for resend / disable / remove (replaces the browser's confirm() popup)
 
   const fetchUsers = async () => {
     try {
@@ -148,9 +150,17 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
     finally { setSaving(false); }
   };
 
-  const resend = async (p) => {
+  const resend = (p) => {
     if (resendingId === p.id) return;
-    if (!window.confirm(tr('Send ' + p.firstName + ' ' + p.lastName + ' a new temporary password? It replaces their current password, and they must choose their own at the next sign-in.'))) return;
+    setPending({
+      title: translateUI('users.resendTitle'),
+      message: translateUI('users.confirmResend', { name: p.firstName + ' ' + p.lastName }),
+      label: translateUI('users.resendConfirm'),
+      tone: 'primary',
+      onConfirm: () => doResend(p),
+    });
+  };
+  const doResend = async (p) => {
     setResendingId(p.id);
     try {
       const r = await usersApi.resendCredentials(p.id);
@@ -159,16 +169,31 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
     finally { setResendingId(null); }
   };
 
-  const toggleDisabled = async (p) => {
-    if (!p.disabled && !window.confirm(translateUI('users.confirmDisable', { name: p.firstName + ' ' + p.lastName }))) return;
+  const toggleDisabled = (p) => {
+    if (p.disabled) { doToggleDisabled(p); return; }
+    setPending({
+      title: translateUI('users.disableTitle'),
+      message: translateUI('users.confirmDisable', { name: p.firstName + ' ' + p.lastName }),
+      label: translateUI('users.disable'),
+      onConfirm: () => doToggleDisabled(p),
+    });
+  };
+  const doToggleDisabled = async (p) => {
     try {
       await (p.disabled ? usersApi.enable(p.id) : usersApi.disable(p.id));
       await fetchUsers();
       notify(translateUI(p.disabled ? 'users.enabledDone' : 'users.disabledDone'));
     } catch (err) { notify(translateUI("ui.failed_9500be") + err.message); }
   };
-  const removeUser = async (p) => {
-    if (!window.confirm(tr('Remove ' + p.firstName + ' ' + p.lastName + '? They will no longer be able to sign in, and their syllabi will be deleted.'))) return;
+  const removeUser = (p) => {
+    setPending({
+      title: translateUI('users.removeTitle'),
+      message: translateUI('users.confirmRemove', { name: p.firstName + ' ' + p.lastName }),
+      label: translateUI("ui.remove_e96390"),
+      onConfirm: () => doRemoveUser(p),
+    });
+  };
+  const doRemoveUser = async (p) => {
     try {
       await usersApi.remove(p.id);
       await fetchUsers();
@@ -325,6 +350,7 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
         </div>
       )}
       {assigning && <AssignmentsPanel person={assigning} notify={notify} onManageSubjects={onManageSubjects} onClose={() => setAssigning(null)} />}
+      {pending && <ConfirmModal {...pending} onClose={() => setPending(null)} />}
       {transferTarget && (
         <GeistModal
           onClose={closeTransfer}

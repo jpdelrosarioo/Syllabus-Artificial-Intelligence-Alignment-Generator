@@ -1,5 +1,7 @@
 import { GeistToastCard, inferToastType } from '../../components/GeistToast';
 import StableButton from '../../components/StableButton';
+import ConfirmModal from '../../components/ConfirmModal';
+import CatalogModalPortal from '../../components/CatalogModalPortal';
 import { useInactiveYear } from '../../components/InactiveYearNotice';
 import { tr } from "../../i18n/index.js";
 import { t as translateUI } from "../../i18n/index.js";
@@ -57,6 +59,7 @@ export default function SyllabusBuilderV2({ editing, restore = null, user, notif
   const [visited, setVisited] = useState({ 0: 1 });
   const [filter, setFilter] = useState(null);
   const [toast, setToast] = useState(null);
+  const [pendingChange, setPendingChange] = useState(null); // { onConfirm }: waiting on "Change subject?"
   const toastTimer = useRef(null);
   const [note, setNote] = useState('');
   const [courseList, setCourseList] = useState([]);
@@ -181,8 +184,13 @@ export default function SyllabusBuilderV2({ editing, restore = null, user, notif
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
   const undo = (prev) => ({ label: 'Undo', fn: () => { set(prev); setToast(null); } });
-  const onChooseCourse = async (id) => {
-    if (draft.meta.courseId && id !== draft.meta.courseId && !window.confirm(translateUI('outcomes.changeSubject'))) return;
+  // Changing the subject or program of a draft that already has one asks first, in the app's own dialog.
+  const confirmSubjectChange = (proceed) => setPendingChange({ onConfirm: proceed });
+  const onChooseCourse = (id) => {
+    if (draft.meta.courseId && id !== draft.meta.courseId) { confirmSubjectChange(() => applyCourseChoice(id)); return; }
+    applyCourseChoice(id);
+  };
+  const applyCourseChoice = async (id) => {
     if (!id) { set(clearCourse(draft)); return; }
     try {
       const c = await coursesApi.get(id);
@@ -190,7 +198,10 @@ export default function SyllabusBuilderV2({ editing, restore = null, user, notif
     } catch (e) { notify(translateUI("ui.could_not_load_that_subject_8e9791") + e.message); }
   };
   const onChooseProgram = (code) => {
-    if (draft.meta.courseId && code !== draft.meta.program && !window.confirm(translateUI('outcomes.changeSubject'))) return;
+    if (draft.meta.courseId && code !== draft.meta.program) { confirmSubjectChange(() => applyProgramChoice(code)); return; }
+    applyProgramChoice(code);
+  };
+  const applyProgramChoice = (code) => {
     // The course belongs to a program: a different program means choosing the course again.
     set({ ...clearCourse(draft), meta: { ...clearCourse(draft).meta, program: code, prereq: draft.meta.prereq } });
   };
@@ -483,6 +494,17 @@ export default function SyllabusBuilderV2({ editing, restore = null, user, notif
             onDismiss={() => { clearTimeout(toastTimer.current); setToast(null); }}
           />
         </div>
+      )}
+      {pendingChange && (
+        <CatalogModalPortal>
+          <ConfirmModal
+            title={translateUI('outcomes.changeSubjectTitle')}
+            message={translateUI('outcomes.changeSubject')}
+            label={translateUI('outcomes.changeSubjectConfirm')}
+            onConfirm={pendingChange.onConfirm}
+            onClose={() => setPendingChange(null)}
+          />
+        </CatalogModalPortal>
       )}
     </>
   );
