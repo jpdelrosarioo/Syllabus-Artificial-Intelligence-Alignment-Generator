@@ -11,10 +11,15 @@ import CorTermsModal from './CorTermsModal';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-// Read-only: what the server read from the COR. The student confirms it or retakes the photo; nothing here can be typed.
+// Read-only: what the server read from the COR. The student confirms it, verifies their @email.lcup.edu.ph inbox with a 6-digit code, or retakes the photo.
 function ScanModal({ scan, busy, error, onConfirm, onRetake, onClose }) {
   const dialog = useRef(null);
-  useModalLayer(dialog, () => { if (!busy) onClose(); }); // Esc closes it, except while the account is being created
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sentEmail, setSentEmail] = useState('');
+  const [sendingCode, setSendingCode] = useState(false);
+  const [codeError, setCodeError] = useState('');
+  useModalLayer(dialog, () => { if (!busy && !sendingCode) onClose(); }); // Esc closes it, except while working
   const rows = [
     ['studentRegister.field.studentId', scan.studentId],
     ['studentRegister.field.name', scan.studentName],
@@ -28,12 +33,34 @@ function ScanModal({ scan, busy, error, onConfirm, onRetake, onClose }) {
   // An older server sends no list: the same rule here.
   const unclear = Array.isArray(scan.unclear) ? scan.unclear : [...(scan.programOk !== 'yes' ? ['program'] : []), ...(!scan.studentName ? ['name'] : []), ...(!scan.schoolYear || !scan.term ? ['term'] : [])];
   const sure = unclear.length === 0;
+  const cleanEmail = email.trim().toLowerCase();
+  const emailValid = /^[^@\s]+@email\.lcup\.edu\.ph$/i.test(cleanEmail);
+  const codeReady = sentEmail && sentEmail === cleanEmail && /^\d{6}$/.test(code.trim());
+
+  const handleSendCode = async () => {
+    if (!emailValid) {
+      setCodeError('Enter a valid institutional email ending in @email.lcup.edu.ph.');
+      return;
+    }
+    setSendingCode(true);
+    setCodeError('');
+    try {
+      await students.sendCode(cleanEmail);
+      setSentEmail(cleanEmail);
+      setCode('');
+    } catch (err) {
+      setCodeError(err.message || 'Could not send verification code.');
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
   return (
     <div className="overlay" role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="scan-title" tabIndex={-1} ref={dialog}>
         <div className="modal-head">
           <div><h3 id="scan-title">{translateUI("ui.is_this_your_cor_1d57c8")}</h3><small>{translateUI("ui.this_is_what_we_read_from_your_photo_it_can_t_be_edited_here_c24d4b")}</small></div>
-          <button type="button" className="icon-btn" aria-label={translateUI("ui.close_bbfa77")} title={translateUI("ui.close_bbfa77")} disabled={busy} onClick={onClose}>✕</button>
+          <button type="button" className="icon-btn" aria-label={translateUI("ui.close_bbfa77")} title={translateUI("ui.close_bbfa77")} disabled={busy || sendingCode} onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <dl className="scan-list">
@@ -50,11 +77,50 @@ function ScanModal({ scan, busy, error, onConfirm, onRetake, onClose }) {
               ? (scan.programCode ? translateUI('studentRegister.confirmedIn', { program: scan.programCode }) : translateUI("ui.your_enrollment_in_bsit_looks_confirmed_your_account_will_be_read_fa67fa")) /* an older server sends no code: it only took BSIT */
               : translateUI('studentRegister.unclear')}
           </div>
+          {sure && (
+            <div className="student-email-verify">
+              <h4 className="scan-subjects-title">Verify your institutional email</h4>
+              <p className="muted">Used for signing in and resetting your password if you ever forget it.</p>
+              <div className="student-email-row">
+                <input
+                  type="email"
+                  className="user-input"
+                  value={email}
+                  disabled={busy || sendingCode}
+                  onChange={(e) => { setEmail(e.target.value); setCodeError(''); }}
+                  placeholder="name@email.lcup.edu.ph"
+                  autoComplete="email"
+                  aria-label="Institutional email"
+                />
+                <StableButton type="button" className="btn outline" disabled={busy || sendingCode || !emailValid} onClick={handleSendCode}>
+                  {sendingCode ? 'Sending…' : sentEmail && sentEmail === cleanEmail ? 'Resend code' : 'Send code'}
+                </StableButton>
+              </div>
+              {sentEmail && sentEmail === cleanEmail && (
+                <div className="student-code-box">
+                  <small className="muted">Enter the 6-digit code sent to <strong>{sentEmail}</strong> (expires in 10 minutes).</small>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="user-input student-code-input"
+                    value={code}
+                    disabled={busy}
+                    onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setCodeError(''); }}
+                    placeholder="000000"
+                    autoComplete="one-time-code"
+                    aria-label="6-digit verification code"
+                  />
+                </div>
+              )}
+              {codeError && <div className="form-error">{tr(codeError)}</div>}
+            </div>
+          )}
           {error && <div className="form-error">{tr(error)}</div>}
         </div>
         <div className="modal-foot">
-          <StableButton type="button" className={sure ? 'btn outline' : 'btn primary'} disabled={busy} onClick={onRetake}>{translateUI("ui.retake_photo_4873d4")}</StableButton>
-          {sure && <StableButton type="button" className="btn primary" disabled={busy} onClick={onConfirm}>{busy ? translateUI("ui.creating_account_27b8a2") : translateUI("ui.confirm_and_register_558ffe")}</StableButton>}
+          <StableButton type="button" className={sure ? 'btn outline' : 'btn primary'} disabled={busy || sendingCode} onClick={onRetake}>{translateUI("ui.retake_photo_4873d4")}</StableButton>
+          {sure && <StableButton type="button" className="btn primary" disabled={busy || sendingCode || !codeReady} onClick={() => onConfirm(cleanEmail, code.trim())}>{busy ? translateUI("ui.creating_account_27b8a2") : translateUI("ui.confirm_and_register_558ffe")}</StableButton>}
         </div>
       </div>
     </div>
@@ -105,11 +171,11 @@ export default function StudentRegister({ onBack }) {
     }
   };
 
-  const confirm = async () => {
+  const confirm = async (email, code) => {
     setSaving(true);
     setModalError('');
     try {
-      setDone(await students.register(form.pass));
+      setDone(await students.register(form.pass, email, code));
       setScan(null);
     } catch (err) {
       setModalError(err.message);

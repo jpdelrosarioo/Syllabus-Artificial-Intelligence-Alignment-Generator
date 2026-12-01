@@ -47,7 +47,7 @@ function UserActionsMenu({ person, currentUserId, resendingId, onAssign, onTrans
   const isSelf = person.id === currentUserId;
   const canAssign = person.role === 'faculty' || person.role === 'admin';
   const canTransfer = STAFF_ROLES.includes(person.role) && person.role !== 'admin' && !person.disabled && !isSelf;
-  const canResend = Boolean(ROLE_LABELS[person.role]);
+  const canResend = Boolean(ROLE_LABELS[person.role]) || Boolean(person.role === 'student' && person.recoveryEmail);
   const hasPrimary = canAssign || canTransfer || canResend;
 
   useLayoutEffect(() => {
@@ -213,7 +213,7 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
     const known = new Set(ROLE_GROUPS.map(g => g.role));
     const matches = (p) => {
       if (!trimmedQuery) return true;
-      const hay = `${p.firstName || ''} ${p.lastName || ''} ${p.email || ''}`.toLowerCase();
+      const hay = `${p.firstName || ''} ${p.lastName || ''} ${p.email || ''} ${p.recoveryEmail || ''}`.toLowerCase();
       return hay.includes(trimmedQuery);
     };
     const buckets = ROLE_GROUPS.map(g => ({
@@ -465,7 +465,7 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
                               {p.id === user?.id && <span className="ur-you">{translateUI('users.youChip')}</span>}
                               {p.disabled && <span className="badge" data-testid="account-disabled">{translateUI('users.disabledChip')}</span>}
                             </strong>
-                            <small>{p.email}</small>
+                            <small>{p.email}{p.recoveryEmail ? ` · ${p.recoveryEmail}` : ''}</small>
                           </div>
                         </div>
                         <UserActionsMenu

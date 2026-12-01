@@ -99,7 +99,8 @@ export const students = {
     fd.append('cor', file);
     return requestForm('/students/scan', { method: 'POST', body: fd, fallbackLabel: 'Scan failed', timeoutMs: 70 * 1000 });
   },
-  register: (password) => request('/students/register', { method: 'POST', body: JSON.stringify({ password }) }),
+  sendCode: (email) => request('/students/send-code', { method: 'POST', body: JSON.stringify({ email }) }),
+  register: (password, email, code) => request('/students/register', { method: 'POST', body: JSON.stringify({ password, email, code }) }),
   me: () => request('/students/me'),
   // Read-only: the approved syllabi of the student's enrolled subjects, and one of them with its content.
   syllabi: () => request('/students/syllabi'),

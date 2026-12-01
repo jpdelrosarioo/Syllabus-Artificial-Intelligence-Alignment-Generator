@@ -13,6 +13,7 @@ const TABLES = {
   student_profiles: `CREATE TABLE IF NOT EXISTS student_profiles (
     user_id INT NOT NULL PRIMARY KEY,
     student_id VARCHAR(30) NOT NULL UNIQUE,
+    recovery_email VARCHAR(255) NULL UNIQUE,
     student_name VARCHAR(255) NOT NULL,
     program VARCHAR(255) NOT NULL,
     year_level TINYINT NULL,

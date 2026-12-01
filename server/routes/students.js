@@ -22,10 +22,36 @@ const { scanCor, MAX_SUBJECTS } = require('../lib/corClaude');
 const { createLimiter } = require('../lib/rateLimit');
 const { aiQuota, MESSAGES: AI_LIMIT } = require('../lib/aiQuota');
 const accountActivity = require('../lib/accountActivity');
+const mailer = require('../lib/mailer');
 const { TERMS_VERSION } = require('../../shared/corTerms.cjs'); // the registration Terms and Conditions (src/lib/corTerms.js)
 const router = express.Router();
 const TERMS_NEEDED = 'Please read and agree to the Terms and Conditions to continue.';
 const TERMS_CHANGED = 'The Terms and Conditions were updated. Reload the page, read them and agree again.';
+const INSTITUTIONAL_EMAIL_RE = /^[^@\s]+@email\.lcup\.edu\.ph$/i;
+const EMAIL_CODE_TTL_MS = 10 * 60 * 1000;
+const EMAIL_CODE_MAX_ATTEMPTS = 5;
+const EMAIL_CODE_WINDOW_MS = 15 * 60 * 1000;
+const emailCodeIpLimiter = createLimiter({ max: 30, windowMs: EMAIL_CODE_WINDOW_MS });
+const emailCodeAddrLimiter = createLimiter({ max: 5, windowMs: EMAIL_CODE_WINDOW_MS });
+const emailCodeSessionLimiter = createLimiter({ max: 8, windowMs: EMAIL_CODE_WINDOW_MS });
+
+const hashVerificationCode = (salt, code) => crypto.createHash('sha256').update(`${salt}:${code}`).digest('hex');
+const sameHash = (a, b) => {
+  const ba = Buffer.from(String(a || ''), 'hex');
+  const bb = Buffer.from(String(b || ''), 'hex');
+  return ba.length > 0 && ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+};
+async function isInstitutionalEmailTaken(conn, email) {
+  const [inUsers] = await conn.query('SELECT user_id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1', [email]);
+  if (inUsers.length > 0) return true;
+  try {
+    const [inProfiles] = await conn.query('SELECT user_id FROM student_profiles WHERE LOWER(recovery_email) = LOWER(?) LIMIT 1', [email]);
+    return inProfiles.length > 0;
+  } catch (err) {
+    if (err && (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054)) return false;
+    throw err;
+  }
+}
 
 const COR_DIR = path.join(PRIVATE_ROOT, 'cor');
 const SCAN_TTL_MS = 30 * 60 * 1000;
@@ -187,6 +213,51 @@ async function matchCourses(db, subjects) {
   return subjects.map((s) => byCode.get(key(s.code)) || byTitle.get(key(s.title)) || null);
 }
 
+router.post('/send-code', async (req, res) => {
+  const db = req.app.locals.db;
+  try {
+    const scan = req.session && req.session.corScan;
+    if (!scan || Date.now() - scan.at > SCAN_TTL_MS) {
+      throw httpError(400, 'Scan your COR again to continue.');
+    }
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    if (!INSTITUTIONAL_EMAIL_RE.test(email) || email.length > 254) {
+      throw httpError(400, 'Enter a valid institutional email ending in @email.lcup.edu.ph.');
+    }
+    const ipSlot = emailCodeIpLimiter.take('ip:' + req.ip);
+    if (!ipSlot.ok) return refuse(res, ipSlot);
+    const addrSlot = emailCodeAddrLimiter.take('email:' + email);
+    if (!addrSlot.ok) return refuse(res, addrSlot);
+    const sid = req.sessionID ? 'sid:' + req.sessionID : 'ip:' + req.ip;
+    const sessSlot = emailCodeSessionLimiter.take(sid);
+    if (!sessSlot.ok) return refuse(res, sessSlot);
+
+    if (await isInstitutionalEmailTaken(db, email)) {
+      throw httpError(409, 'This email address is already registered to another account.', { code: 'email_taken' });
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const salt = crypto.randomBytes(16).toString('hex');
+    const p = scan.parsed || {};
+    const firstName = p.studentName && p.studentName.includes(',') ? p.studentName.split(',')[1].trim() : (p.studentName || 'Student');
+
+    const mail = await mailer.sendVerificationCode({ to: email, name: firstName, code });
+    if (!mail.sent) {
+      req.session.studentEmailVerify = null;
+      throw httpError(503, 'We could not send the verification email right now. Please try again shortly.', { code: 'mail_failed', reason: mail.reason });
+    }
+
+    req.session.studentEmailVerify = {
+      email,
+      salt,
+      hash: hashVerificationCode(salt, code),
+      expiresAt: Date.now() + EMAIL_CODE_TTL_MS,
+      attempts: 0,
+    };
+    res.json({ sent: true, email, expiresInMinutes: 10 });
+  } catch (err) { sendError(res, err); }
+});
+
 router.post('/register', registerRate, async (req, res) => {
   const db = req.app.locals.db;
   try {
@@ -196,19 +267,51 @@ router.post('/register', registerRate, async (req, res) => {
     if (problem) throw httpError(400, problem);
     const scan = req.session.corScan;
     if (!scan || Date.now() - scan.at > SCAN_TTL_MS) throw httpError(400, 'Scan your COR again to continue.');
+
+    // Verify ownership of the student's @email.lcup.edu.ph address via the 6-digit code sent in /send-code.
+    const email = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').replace(/\s+/g, '');
+    if (!INSTITUTIONAL_EMAIL_RE.test(email) || email.length > 254) {
+      throw httpError(400, 'Enter a valid institutional email ending in @email.lcup.edu.ph.');
+    }
+    if (!/^\d{6}$/.test(code)) {
+      throw httpError(400, 'Enter the 6-digit verification code sent to your email.');
+    }
+    const verify = req.session.studentEmailVerify;
+    if (!verify || verify.email !== email) {
+      throw httpError(400, 'Send a verification code to this email address first.');
+    }
+    if (Date.now() > verify.expiresAt) {
+      req.session.studentEmailVerify = null;
+      throw httpError(400, 'That verification code has expired. Request a new code.');
+    }
+    if (verify.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
+      req.session.studentEmailVerify = null;
+      throw httpError(429, 'Too many incorrect codes. Request a new verification code.');
+    }
+    if (!sameHash(verify.hash, hashVerificationCode(verify.salt, code))) {
+      verify.attempts += 1;
+      if (verify.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
+        req.session.studentEmailVerify = null;
+        throw httpError(429, 'Too many incorrect codes. Request a new verification code.');
+      }
+      throw httpError(400, 'Invalid verification code. Please check your email and try again.');
+    }
+
     const p = scan.parsed;
 
     // Verified only when every check passes. Anything doubtful creates nothing: the photo is deleted and the student scans again (no administrator review).
     try { assertOfficialCor(p); }
-    catch (error) { await removeFile(scan.file); req.session.corScan = null; throw error; }
+    catch (error) { await removeFile(scan.file); req.session.corScan = null; req.session.studentEmailVerify = null; throw error; }
     const unclear = unclearParts(p);
     if (unclear.length) {
       await removeFile(scan.file);
       req.session.corScan = null;
+      req.session.studentEmailVerify = null;
       throw httpError(422, UNCLEAR, { code: 'cor_unclear', unclear });
     }
     try { await assertCurrentYear(db, p); } // checked again: the administrator may have switched the active year since the scan
-    catch (error) { await removeFile(scan.file); req.session.corScan = null; throw error; }
+    catch (error) { await removeFile(scan.file); req.session.corScan = null; req.session.studentEmailVerify = null; throw error; }
     const status = 'verified';
 
     // "INSULAR, RAYMOND LESTER" -> last name before the comma, the given names after it.
@@ -220,13 +323,26 @@ router.post('/register', registerRate, async (req, res) => {
     const userId = await inTransaction(db, async (conn) => {
       const [taken] = await conn.query('SELECT user_id FROM users WHERE LOWER(email) = LOWER(?)', [p.studentId]);
       if (taken.length) throw httpError(409, ALREADY_REGISTERED, { code: 'already_registered' }); // checked again: two registrations at once
+      if (await isInstitutionalEmailTaken(conn, email)) {
+        throw httpError(409, 'This email address is already registered to another account.', { code: 'email_taken' });
+      }
       const [u] = await conn.query("INSERT INTO users (email, password_hash, role, first_name, last_name) VALUES (?, ?, 'student', ?, ?)", [p.studentId, hash, given, last]);
-      await conn.query(
-        `INSERT INTO student_profiles (user_id, student_id, student_name, program, year_level, section, school_year, term, cor_image_path, verification_status, verification_note, verified_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [u.insertId, p.studentId, p.studentName || p.studentId, p.program || 'Unknown', p.yearLevel, p.section, p.schoolYear, p.term,
-         null, status, null, new Date()]
-      );
+      try {
+        await conn.query(
+          `INSERT INTO student_profiles (user_id, student_id, recovery_email, student_name, program, year_level, section, school_year, term, cor_image_path, verification_status, verification_note, verified_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [u.insertId, p.studentId, email, p.studentName || p.studentId, p.program || 'Unknown', p.yearLevel, p.section, p.schoolYear, p.term,
+           null, status, null, new Date()]
+        );
+      } catch (colErr) {
+        if (!colErr || (colErr.code !== 'ER_BAD_FIELD_ERROR' && colErr.errno !== 1054)) throw colErr;
+        await conn.query(
+          `INSERT INTO student_profiles (user_id, student_id, student_name, program, year_level, section, school_year, term, cor_image_path, verification_status, verification_note, verified_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [u.insertId, p.studentId, p.studentName || p.studentId, p.program || 'Unknown', p.yearLevel, p.section, p.schoolYear, p.term,
+           null, status, null, new Date()]
+        );
+      }
       for (let i = 0; i < subjects.length; i++) {
         const s = subjects[i];
         await conn.query('INSERT INTO student_enrollments (user_id, subject_code, subject_title, section, school_year, term, course_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -240,7 +356,8 @@ router.post('/register', registerRate, async (req, res) => {
 
     await removeFile(scan.file); // the extracted fields are enough; the photo is not kept
     req.session.corScan = null;
-    res.json({ status, message: 'Your account is ready. Sign in with your student ID and password.' });
+    req.session.studentEmailVerify = null;
+    res.json({ status, message: 'Your account is ready. Sign in with your student ID or institutional email and password.' });
   } catch (err) { sendError(res, err); }
 });
 
@@ -339,6 +456,9 @@ module.exports.scanLimiter = scanLimiter;
 module.exports.sessionScanLimiter = sessionScanLimiter;
 module.exports.anonScanLimiter = anonScanLimiter;
 module.exports.registerLimiter = registerLimiter;
+module.exports.emailCodeIpLimiter = emailCodeIpLimiter;
+module.exports.emailCodeAddrLimiter = emailCodeAddrLimiter;
+module.exports.emailCodeSessionLimiter = emailCodeSessionLimiter;
 module.exports.SCANS_PER_SESSION = SCANS_PER_SESSION;
 module.exports.ANON_SCANS_PER_HOUR = ANON_SCANS_PER_HOUR;
 module.exports.setReader = setReader;

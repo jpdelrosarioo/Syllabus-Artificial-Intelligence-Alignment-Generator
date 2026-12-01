@@ -315,4 +315,46 @@ async function sendNotice({ to, name, subject, lines, linkText }) {
   }
 }
 
-module.exports = { sendCredentials, sendNotice, setTransport, setSendTimeoutMs, compose, composeNotice, configured };
+// A 6-digit verification code for student registration: proves ownership of the @email.lcup.edu.ph inbox.
+function composeVerificationCode({ name, code }) {
+  const first = String(name || '').trim() || 'Student';
+  const subject = 'Your SyllBase verification code';
+  const text = [
+    'Hello ' + first + ',', '',
+    'Use this 6-digit verification code to complete your student registration in SyllBase:', '',
+    'Verification code: ' + code, '',
+    'This code expires in 10 minutes. If you did not request this, you can safely ignore this email.', '',
+    'Syllabus Management System',
+  ].join('\n');
+  const bodyHtml = `<p style="margin:0 0 12px 0">Hello <strong>${esc(first)}</strong>,</p>`
+    + `<p style="margin:0 0 12px 0">Use this 6-digit verification code to verify your institutional email and complete your student registration in SyllBase:</p>`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;background:#fafafa;border:1px solid #ebebeb;border-radius:8px">`
+    + `<tr><td style="padding:16px;text-align:center">`
+    + `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#666666;font-weight:600">Verification code</div>`
+    + `<div style="font-family:${FONT_MONO};font-size:28px;font-weight:700;color:#1d4ed8;letter-spacing:0.22em;margin-top:6px">${esc(code)}</div>`
+    + `</td></tr></table>`
+    + `<p style="margin:0;font-size:13px;color:#666666">This code expires in 10 minutes. If you did not request this, you can safely ignore this email.</p>`;
+  const html = renderEmailShell({
+    badge: 'Email Verification',
+    heading: 'Verify your email address',
+    bodyHtml,
+  });
+  return { subject, text, html };
+}
+
+async function sendVerificationCode({ to, name, code }) {
+  try {
+    const t = getTransport();
+    if (!t) {
+      console.warn('MAIL: SMTP is not configured (SMTP_HOST, MAIL_FROM), so no verification code was sent to ' + to);
+      return { sent: false, reason: 'not_configured' };
+    }
+    await sendWithTimeout(t, { from: process.env.MAIL_FROM || 'no-reply@localhost', to, ...composeVerificationCode({ name, code }) });
+    return { sent: true };
+  } catch (err) {
+    console.error('MAIL ERROR: could not send verification code to ' + to + ' (' + ((err && err.code) || 'no code') + '): ' + (err && err.message));
+    return { sent: false, reason: reasonOf(err) };
+  }
+}
+
+module.exports = { sendCredentials, sendNotice, sendVerificationCode, setTransport, setSendTimeoutMs, compose, composeNotice, composeVerificationCode, configured };

@@ -119,19 +119,48 @@ router.post('/login', async (req, res) => {
     const accountSlot = accountFailures.take(accountKey);
     if (!accountSlot.ok) return tooMany(res, accountSlot);
     const loginBaseCols = 'user_id, email, password_hash, role, first_name, last_name, avatar_path, must_change_password, preferred_language';
-    let rows;
-    try {
-      [rows] = await db.query(`SELECT ${loginBaseCols}, disabled_at, password_expires_at FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
-    } catch (colErr) {
-      if (!colErr || (colErr.code !== 'ER_BAD_FIELD_ERROR' && colErr.errno !== 1054)) throw colErr;
+    const loginJoinCols = 'u.user_id, u.email, u.password_hash, u.role, u.first_name, u.last_name, u.avatar_path, u.must_change_password, u.preferred_language';
+    async function findUserDirect(param) {
       try {
-        [rows] = await db.query(`SELECT ${loginBaseCols}, disabled_at FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
-      } catch (colErr2) {
-        if (!colErr2 || (colErr2.code !== 'ER_BAD_FIELD_ERROR' && colErr2.errno !== 1054)) throw colErr2;
-        [rows] = await db.query(`SELECT ${loginBaseCols} FROM users WHERE LOWER(email) = LOWER(?)`, [login]);
+        const [r] = await db.query(`SELECT ${loginBaseCols}, disabled_at, password_expires_at FROM users WHERE LOWER(email) = LOWER(?)`, [param]);
+        return r[0] || null;
+      } catch (colErr) {
+        if (!colErr || (colErr.code !== 'ER_BAD_FIELD_ERROR' && colErr.errno !== 1054)) throw colErr;
+        try {
+          const [r] = await db.query(`SELECT ${loginBaseCols}, disabled_at FROM users WHERE LOWER(email) = LOWER(?)`, [param]);
+          return r[0] || null;
+        } catch (colErr2) {
+          if (!colErr2 || (colErr2.code !== 'ER_BAD_FIELD_ERROR' && colErr2.errno !== 1054)) throw colErr2;
+          const [r] = await db.query(`SELECT ${loginBaseCols} FROM users WHERE LOWER(email) = LOWER(?)`, [param]);
+          return r[0] || null;
+        }
       }
     }
-    const user = rows[0];
+    async function findStudentByRecoveryEmail(param) {
+      const from = 'users u JOIN student_profiles sp ON sp.user_id = u.user_id WHERE LOWER(sp.recovery_email) = LOWER(?)';
+      try {
+        const [r] = await db.query(`SELECT ${loginJoinCols}, u.disabled_at, u.password_expires_at FROM ${from}`, [param]);
+        return r[0] || null;
+      } catch (colErr) {
+        if (!colErr || (colErr.code !== 'ER_BAD_FIELD_ERROR' && colErr.errno !== 1054)) throw colErr;
+        try {
+          const [r] = await db.query(`SELECT ${loginJoinCols}, u.disabled_at FROM ${from}`, [param]);
+          return r[0] || null;
+        } catch (colErr2) {
+          if (!colErr2 || (colErr2.code !== 'ER_BAD_FIELD_ERROR' && colErr2.errno !== 1054)) throw colErr2;
+          const [r] = await db.query(`SELECT ${loginJoinCols} FROM ${from}`, [param]);
+          return r[0] || null;
+        }
+      }
+    }
+    let user = await findUserDirect(login);
+    if (!user && login.includes('@')) {
+      try {
+        user = await findStudentByRecoveryEmail(login);
+      } catch (joinErr) {
+        if (joinErr && !['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(joinErr.code) && joinErr.errno !== 1054 && joinErr.errno !== 1146 && !/unexpected query/i.test(joinErr.message || '')) throw joinErr;
+      }
+    }
     // An unknown email gets the answer of a wrong password, after the same work: the reply does not say which emails are registered.
     if (!user) {
       await bcrypt.compare(String(password || ''), DUMMY_HASH);
@@ -208,15 +237,31 @@ router.post('/forgot-password', async (req, res) => {
   const db = req.app.locals.db;
   const job = (async () => {
     const [rows] = await activeOnly(db, 'SELECT user_id, email, first_name FROM users WHERE LOWER(email) = ?', [email]); // a disabled account gets no temporary password
-    const user = rows[0];
-    if (!user) return;
+    let user = rows[0];
+    let targetEmail = user ? user.email : null;
+    if (!user) {
+      try {
+        const [spRows] = await db.query('SELECT user_id, recovery_email FROM student_profiles WHERE LOWER(recovery_email) = ?', [email]);
+        const sp = spRows[0];
+        if (sp) {
+          const [uRows] = await activeOnly(db, 'SELECT user_id, first_name FROM users WHERE user_id = ?', [sp.user_id]);
+          if (uRows[0]) {
+            user = uRows[0];
+            targetEmail = sp.recovery_email;
+          }
+        }
+      } catch (spErr) {
+        if (spErr && !['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(spErr.code) && spErr.errno !== 1054 && spErr.errno !== 1146 && !/unexpected query/i.test(spErr.message || '')) throw spErr;
+      }
+    }
+    if (!user || !targetEmail) return;
     const password = generatePassword();
     const hash = await bcrypt.hash(password, 10);
     await db.query(
       'INSERT INTO password_temp (user_id, temp_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ' + TEMP_MINUTES + ' MINUTE)) ON DUPLICATE KEY UPDATE temp_hash = VALUES(temp_hash), expires_at = VALUES(expires_at), created_at = CURRENT_TIMESTAMP',
       [user.user_id, hash]
     );
-    await mailer.sendCredentials({ to: user.email, name: user.first_name, password, reason: 'forgot' });
+    await mailer.sendCredentials({ to: targetEmail, name: user.first_name, password, reason: 'forgot' });
   })().catch((err) => console.error('FORGOT PASSWORD ERROR:', err.message));
   pendingMail.add(job);
   job.finally(() => pendingMail.delete(job));

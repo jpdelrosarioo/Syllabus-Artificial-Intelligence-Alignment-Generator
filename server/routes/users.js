@@ -79,8 +79,19 @@ router.get('/', requireAdmin, async (req, res) => {
     const [rows] = await req.app.locals.db.query(
       'SELECT user_id, email, role, first_name, last_name, avatar_path, created_at FROM users ORDER BY created_at DESC'
     );
+    const recoveryByUser = new Map();
+    if (rows.some((r) => r.role === 'student')) {
+      try {
+        const [spRows] = await req.app.locals.db.query(
+          'SELECT user_id, recovery_email FROM student_profiles WHERE recovery_email IS NOT NULL'
+        );
+        for (const sp of spRows) recoveryByUser.set(Number(sp.user_id), sp.recovery_email);
+      } catch (colErr) {
+        if (colErr && !['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(colErr.code) && colErr.errno !== 1054 && colErr.errno !== 1146 && !/unexpected query/i.test(colErr.message || '')) throw colErr;
+      }
+    }
     const off = await accountStatus.disabledIds(req.app.locals.db);
-    res.json(rows.map((r) => ({ ...toUser(r), disabled: off.has(Number(r.user_id)) })));
+    res.json(rows.map((r) => ({ ...toUser(r), recoveryEmail: recoveryByUser.get(Number(r.user_id)) || null, disabled: off.has(Number(r.user_id)) })));
   } catch (err) {
     console.error('USERS ERROR:', err);
     fail(res, 500, SERVER_ERROR);
@@ -107,6 +118,12 @@ router.post('/', requireAdmin, async (req, res) => {
     const db = req.app.locals.db;
     const [existing] = await db.query('SELECT user_id FROM users WHERE LOWER(email) = ?', [email]);
     if (existing.length) return fail(res, 409, 'A user with this email is already registered');
+    try {
+      const [studentExisting] = await db.query('SELECT user_id FROM student_profiles WHERE LOWER(recovery_email) = ?', [email]);
+      if (studentExisting.length) return fail(res, 409, 'A user with this email is already registered');
+    } catch (colErr) {
+      if (colErr && !['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(colErr.code) && colErr.errno !== 1054 && colErr.errno !== 1146 && !/unexpected query/i.test(colErr.message || '')) throw colErr;
+    }
 
     const password = generatePassword();
     const hash = await bcrypt.hash(password, 10);
@@ -145,11 +162,23 @@ router.post('/:id/resend-credentials', requireAdmin, async (req, res) => {
     const user = rows[0];
     if (!user) return fail(res, 404, 'User not found');
     if (await accountStatus.isDisabled(db, id)) return res.status(409).json({ message: accountStatus.RESEND_DISABLED, error: accountStatus.RESEND_DISABLED, code: accountStatus.CODE });
-    if (user.role === 'student' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user.email)) return fail(res, 400, 'This account signs in with a student ID, not an email address.');
+    let targetEmail = user.email;
+    if (user.role === 'student') {
+      targetEmail = null;
+      try {
+        const [[sp]] = await db.query('SELECT recovery_email FROM student_profiles WHERE user_id = ?', [id]);
+        if (sp && sp.recovery_email) targetEmail = sp.recovery_email;
+      } catch (colErr) {
+        if (colErr && !['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(colErr.code) && colErr.errno !== 1054 && colErr.errno !== 1146 && !/unexpected query/i.test(colErr.message || '')) throw colErr;
+      }
+    }
+    if (!targetEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(targetEmail)) {
+      return fail(res, 400, 'This account signs in with a student ID and has no email address on file.');
+    }
 
     // Send first, change the password only if the email went out: a failed send must never leave someone with a password nobody has seen.
     const password = generatePassword();
-    const mail = await mailer.sendCredentials({ to: user.email, name: user.first_name, password, reason: 'welcome' });
+    const mail = await mailer.sendCredentials({ to: targetEmail, name: user.first_name, password, reason: 'welcome' });
     if (mail.sent) {
       await db.query('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE user_id = ?', [await bcrypt.hash(password, 10), id]);
       await passwordExpiry.setExpiry(db, id);
@@ -158,7 +187,7 @@ router.post('/:id/resend-credentials', requireAdmin, async (req, res) => {
       await endSessionsOf(id); // the account's open sessions end too: the new password is the only way back in
       await accountActivity.record(db, { userId: req.session.user.id, action: 'user_credentials', subject: await accountActivity.personOf(db, id) }); // only when the password was replaced
     }
-    res.json({ id, email: user.email, emailSent: mail.sent, ...(mail.sent ? {} : { emailReason: mail.reason }) });
+    res.json({ id, email: targetEmail, emailSent: mail.sent, ...(mail.sent ? {} : { emailReason: mail.reason }) });
   } catch (err) {
     console.error('USERS ERROR:', err);
     fail(res, 500, SERVER_ERROR);
