@@ -225,7 +225,7 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
           </div>
           <div className="user-field">
             <label htmlFor="user-role" className="user-label">{translateUI("ui.role_c3f104")}</label>
-            <Select id="user-role" className="user-input" value={form.role} disabled={saving} onChange={e => setForm({ ...form, role: e.target.value })}>{ROLE_ORDER.filter(r => STAFF_ROLES.includes(r)).map(r => <option key={r} value={r}>{tr(ROLE_LABELS[r])}</option>)}</Select>
+            <Select id="user-role" className="user-input" value={form.role} disabled={saving} onChange={e => setForm({ ...form, role: e.target.value })}>{ROLE_ORDER.filter(r => STAFF_ROLES.includes(r) && r !== 'admin').map(r => <option key={r} value={r}>{tr(ROLE_LABELS[r])}</option>)}</Select>
           </div>
           <div className="user-form-foot">
             <p className="pw-note">{translateUI("ui.a_temporary_password_is_generated_and_emailed_to_the_user_with_th_9bb144")}</p>

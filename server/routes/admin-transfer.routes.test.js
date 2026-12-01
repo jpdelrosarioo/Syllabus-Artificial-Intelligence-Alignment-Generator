@@ -186,6 +186,18 @@ test('refuses self-transfer, non-admin caller, student, disabled account, alread
   assert.equal(s.users.find((u) => u.user_id === 1).role, 'admin');
 }));
 
+test('refuses creating another admin directly via POST /api/users', () => withServer(async ({ signedIn }) => {
+  const admin = await signedIn('admin@x.ph');
+  const res = await admin('/users', 'POST', {
+    firstName: 'New',
+    lastName: 'Admin',
+    email: 'newadmin@email.lcup.edu.ph',
+    role: 'admin',
+  });
+  assert.equal(res.status, 400);
+  assert.match(res.body.error, /Transfer Admin/i);
+}));
+
 test('works cleanly on databases before the disabled_at migration', () => withServer(async ({ s, signedIn }) => {
   const admin = await signedIn('admin@x.ph');
   const res = await admin('/users/5/transfer-admin', 'POST');

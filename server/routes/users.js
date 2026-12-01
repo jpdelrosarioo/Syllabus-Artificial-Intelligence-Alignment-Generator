@@ -101,6 +101,7 @@ router.post('/', requireAdmin, async (req, res) => {
     if (!firstName || !lastName || !email) return fail(res, 400, 'first_name, last_name and email are required');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(res, 400, 'Invalid email address');
     if (!isSchoolEmail(email)) return fail(res, 400, 'Use an institutional email address ending in @' + domain() + '.');
+    if (role === 'admin') return fail(res, 400, 'Administrator accounts cannot be created directly. Use Transfer Admin to hand over ownership.');
     if (!ROLES.includes(role)) return fail(res, 400, 'Invalid role');
 
     const db = req.app.locals.db;
