@@ -3,7 +3,8 @@ import GeistModal from '../components/GeistModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { tr } from "../i18n/index.js";
 import { t as translateUI } from "../i18n/index.js";
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Avatar, Icon, PageHead } from '../components/ui';
 import { users as usersApi } from '../lib/api';
 import AssignmentsPanel from './AssignmentsPanel';
@@ -36,6 +37,142 @@ const ROLE_GROUPS = [
   { role: 'faculty', titleKey: 'users.group.faculty', subKey: 'users.group.facultySub', accent: 'faculty' },
   { role: 'student', titleKey: 'users.group.student', subKey: 'users.group.studentSub', accent: 'student' },
 ];
+
+function UserActionsMenu({ person, currentUserId, resendingId, onAssign, onTransfer, onResend, onToggleDisabled, onRemove }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+
+  const isSelf = person.id === currentUserId;
+  const canAssign = person.role === 'faculty' || person.role === 'admin';
+  const canTransfer = STAFF_ROLES.includes(person.role) && person.role !== 'admin' && !person.disabled && !isSelf;
+  const canResend = Boolean(ROLE_LABELS[person.role]);
+  const hasPrimary = canAssign || canTransfer || canResend;
+
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const menuWidth = 216;
+    const estHeight = 232;
+    const gap = 6;
+    const edge = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const left = Math.max(edge, Math.min(rect.right - menuWidth, vw - menuWidth - edge));
+    const next = { left, minWidth: menuWidth };
+    if (rect.bottom + gap + estHeight > vh && rect.top - gap - estHeight >= edge) {
+      next.bottom = Math.max(edge, vh - rect.top + gap);
+    } else {
+      next.top = rect.bottom + gap;
+    }
+    setPos(next);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (triggerRef.current?.contains(e.target) || menuRef.current?.contains(e.target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onViewportChange = () => setOpen(false);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onViewportChange, true);
+    window.addEventListener('resize', onViewportChange);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onViewportChange, true);
+      window.removeEventListener('resize', onViewportChange);
+    };
+  }, [open]);
+
+  const run = (fn) => {
+    setOpen(false);
+    fn();
+  };
+
+  return (
+    <div className="user-actions">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="ur-menu-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={translateUI("ui.actions_c3cd63")}
+        title={translateUI("ui.actions_c3cd63")}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75" />
+          <circle cx="12" cy="12" r="1.75" />
+          <circle cx="19" cy="12" r="1.75" />
+        </svg>
+      </button>
+      {open && pos && typeof document !== 'undefined' && createPortal(
+        <div
+          ref={menuRef}
+          className="ur-menu"
+          role="menu"
+          aria-label={translateUI("ui.actions_c3cd63")}
+          style={pos}
+        >
+          {canAssign && (
+            <button type="button" role="menuitem" className="ur-menu-item" onClick={() => run(() => onAssign(person))}>
+              <Icon name="subject" size={15} />
+              <span>{translateUI("ui.assignments_057d58")}</span>
+            </button>
+          )}
+          {canTransfer && (
+            <button type="button" role="menuitem" className="ur-menu-item" data-testid="transfer-admin" onClick={() => run(() => onTransfer(person))}>
+              <Icon name="shieldCheck" size={15} />
+              <span>{translateUI('users.transferAdmin')}</span>
+            </button>
+          )}
+          {canResend && (
+            <button type="button" role="menuitem" className="ur-menu-item" disabled={resendingId === person.id} onClick={() => run(() => onResend(person))}>
+              <Icon name="envelope" size={15} />
+              <span>{translateUI("ui.resend_credentials_1ba6fd")}</span>
+            </button>
+          )}
+          {hasPrimary && <div className="ur-menu-sep" role="separator" />}
+          <button
+            type="button"
+            role="menuitem"
+            className="ur-menu-item"
+            data-testid="account-toggle"
+            disabled={isSelf}
+            title={isSelf ? translateUI('account.cannotDisableSelf') : undefined}
+            onClick={() => run(() => onToggleDisabled(person))}
+          >
+            <Icon name={person.disabled ? 'checkCircle' : 'denied'} size={15} />
+            <span>{translateUI(person.disabled ? 'users.enable' : 'users.disable')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="ur-menu-item danger"
+            disabled={isSelf}
+            title={isSelf ? translateUI('system.you_cannot_remove_your_own_account_bd66f1') : undefined}
+            onClick={() => run(() => onRemove(person))}
+          >
+            <Icon name="trash" size={15} />
+            <span>{translateUI("ui.remove_e96390")}</span>
+          </button>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
 
 export default function UsersRoles({ user, notify, onManageSubjects, onOwnershipTransferred }) { // user: the signed-in administrator, whose own row cannot be disabled or removed
   const [people, setPeople] = useState([]);
@@ -331,15 +468,16 @@ export default function UsersRoles({ user, notify, onManageSubjects, onOwnership
                             <small>{p.email}</small>
                           </div>
                         </div>
-                        <div className="user-actions">
-                          {(p.role === 'faculty' || p.role === 'admin') && <StableButton className="user-act" onClick={() => setAssigning(p)}>{translateUI("ui.assignments_057d58")}</StableButton>}
-                          {STAFF_ROLES.includes(p.role) && p.role !== 'admin' && !p.disabled && p.id !== user?.id && (
-                            <StableButton className="user-act" data-testid="transfer-admin" onClick={() => openTransfer(p)}>{translateUI('users.transferAdmin')}</StableButton>
-                          )}
-                          {ROLE_LABELS[p.role] && <StableButton className="user-act" disabled={resendingId === p.id} onClick={() => resend(p)}>{translateUI("ui.resend_credentials_1ba6fd")}</StableButton>}
-                          <StableButton className="user-act" data-testid="account-toggle" disabled={p.id === user?.id} title={p.id === user?.id ? translateUI('account.cannotDisableSelf') : undefined} onClick={() => toggleDisabled(p)}>{translateUI(p.disabled ? 'users.enable' : 'users.disable')}</StableButton>
-                          <StableButton className="user-act danger" disabled={p.id === user?.id} title={p.id === user?.id ? translateUI('system.you_cannot_remove_your_own_account_bd66f1') : undefined} onClick={() => removeUser(p)}>{translateUI("ui.remove_e96390")}</StableButton>
-                        </div>
+                        <UserActionsMenu
+                          person={p}
+                          currentUserId={user?.id}
+                          resendingId={resendingId}
+                          onAssign={setAssigning}
+                          onTransfer={openTransfer}
+                          onResend={resend}
+                          onToggleDisabled={toggleDisabled}
+                          onRemove={removeUser}
+                        />
                       </div>
                     ))}
                   </div>
