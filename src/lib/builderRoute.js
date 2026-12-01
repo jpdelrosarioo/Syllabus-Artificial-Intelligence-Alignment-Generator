@@ -52,6 +52,7 @@ export function isKnownAppPath(pathname, knownPages) {
   if (!trimmed || trimmed.includes('/')) return false;
   let page = '';
   try { page = decodeURIComponent(trimmed); } catch { return false; }
+  if (page === 'login' || page === 'register') return true;
   return knownPages instanceof Set ? knownPages.has(page) : Array.isArray(knownPages) && knownPages.includes(page);
 }
 

@@ -10,6 +10,7 @@ import ChatModal from './components/ChatModal';
 import ConfirmModal from './components/ConfirmModal';
 import ChangePassword from './components/ChangePassword';
 import Login from './components/Login';
+import LandingPage from './views/LandingPage';
 import Sidebar from './components/Sidebar';
 import SyllabusCommentsModal from './components/SyllabusCommentsModal';
 import SyllabusViewModal from './components/SyllabusViewModal';
@@ -129,9 +130,26 @@ export default function App() {
     if (!user) return;
     if (!canOpenPage(page, user)) setPage(homeOf(user));
   }, [user, page]);
+  const publicViewOf = (loc) => {
+    const p = pageOfRoute(loc);
+    if (p === 'login') return 'login';
+    if (p === 'register') return 'register';
+    return 'landing';
+  };
+  const [publicView, setPublicView] = useState(() => publicViewOf(window.location));
+  const openPublicView = (next) => {
+    setPublicView(next);
+    const target = next === 'login' ? '/login' : next === 'register' ? '/register' : '/';
+    if (window.location.pathname !== target || window.location.hash) {
+      try { window.history.pushState(null, '', target); } catch {}
+    }
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch {}
+  };
   const clearUrlRoute = () => {
-    if (window.location.pathname === '/' && !window.location.hash) return;
-    try { window.history.replaceState(null, '', '/' + (window.location.search || '')); } catch {}
+    const current = publicViewOf(window.location);
+    const target = current === 'login' ? '/login' : current === 'register' ? '/register' : '/';
+    if (window.location.pathname === target && !window.location.hash) return;
+    try { window.history.replaceState(null, '', target + (window.location.search || '')); } catch {}
   };
   const setUrlPage = (nextPage, { replace = false } = {}) => {
     const target = pagePath(nextPage);
@@ -156,6 +174,7 @@ export default function App() {
       const next = pageFromUrl();
       const u = userRef.current;
       if (!u) {
+        setPublicView(publicViewOf(window.location));
         clearUrlRoute();
         return;
       }
@@ -557,7 +576,20 @@ export default function App() {
 
   if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.logging_out_3df779")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span><p>{translateUI("ui.logging_out_3df779")}</p></div>;
   if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
-  if (!user) return <Login onLogin={handleLogin} onVerify2fa={handleVerify2fa} onGoogleLogin={handleGoogleLogin} />;
+  if (!user) {
+    if (publicView === 'landing') {
+      return <LandingPage onSignIn={() => openPublicView('login')} onStudentRegister={() => openPublicView('register')} />;
+    }
+    return (
+      <Login
+        initialMode={publicView === 'register' ? 'register' : 'login'}
+        onBackToLanding={() => openPublicView('landing')}
+        onLogin={handleLogin}
+        onVerify2fa={handleVerify2fa}
+        onGoogleLogin={handleGoogleLogin}
+      />
+    );
+  }
   if (user.mustChangePassword) return <ChangePassword user={user} onDone={() => setUser((u) => ({ ...u, mustChangePassword: false }))} onLogout={handleLogout} />;
 
   return (
