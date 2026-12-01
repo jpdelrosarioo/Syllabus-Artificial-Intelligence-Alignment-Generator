@@ -2325,13 +2325,13 @@ html {
   .lp-cap-card,
   .lp-directory-card,
   .lp-final-cta {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lp-tracker-grid,
   .lp-bento-grid,
   .lp-promise-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lp-roles-grid {
@@ -2339,7 +2339,7 @@ html {
   }
 
   .lp-stepper {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lp-stepper::before {
@@ -2415,7 +2415,7 @@ html {
 
   .lp-roles-grid,
   .lp-footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lp-stat-tiles {
@@ -2501,7 +2501,7 @@ html {
   }
 
   .lp-pill-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lp-tracker-rings {
