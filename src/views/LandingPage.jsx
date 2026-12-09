@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight,
@@ -171,7 +171,15 @@ export function LandingSkeleton({ ariaLabel }) {
 export default function LandingPage({ onSignIn, onStudentRegister }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const [activeScreen, setActiveScreen] = useState('dashboard');
+  const [screenState, setScreenState] = useState({
+    active: 'dashboard',
+    prev: null,
+    dir: 1,
+  });
+  const activeScreen = screenState.active;
+  const prevScreen = screenState.prev;
+  const slideDir = screenState.dir;
+  const [indicator, setIndicator] = useState({ y: 0, h: 0, ready: false });
   const [legalDoc, setLegalDoc] = useState(null);
   const [videoPlaying, setVideoPlaying] = useState(true);
   const [videoMuted, setVideoMuted] = useState(true);
@@ -188,6 +196,57 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
   const navWrapRef = useRef(null);
   const videoRef = useRef(null);
   const screenImgRefs = useRef({});
+  const capListRef = useRef(null);
+  const tabRefs = useRef({});
+
+  const selectScreen = useCallback((nextId) => {
+    if (capListRef.current) {
+      capListRef.current
+        .querySelectorAll('[data-lp-reveal]')
+        .forEach((el) => el.setAttribute('data-lp-visible', 'true'));
+    }
+    setScreenState((curr) => {
+      if (curr.active === nextId) return curr;
+      const screens = C.capabilities.screens;
+      const prevIdx = screens.findIndex((s) => s.id === curr.active);
+      const nextIdx = screens.findIndex((s) => s.id === nextId);
+      return {
+        active: nextId,
+        prev: curr.active,
+        dir: nextIdx >= prevIdx ? 1 : -1,
+      };
+    });
+  }, []);
+
+  const syncIndicator = useCallback(() => {
+    const btn = tabRefs.current[activeScreen];
+    if (!btn || btn.offsetHeight <= 0) return;
+    const y = btn.offsetTop;
+    const h = btn.offsetHeight;
+    setIndicator((prev) => (
+      prev.ready && prev.y === y && prev.h === h ? prev : { y, h, ready: true }
+    ));
+  }, [activeScreen]);
+
+  useLayoutEffect(() => {
+    syncIndicator();
+  }, [syncIndicator]);
+
+  useEffect(() => {
+    const listEl = capListRef.current;
+    if (!listEl) return undefined;
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => syncIndicator());
+      ro.observe(listEl);
+    }
+    document.fonts?.ready?.then(syncIndicator).catch(() => {});
+    window.addEventListener('resize', syncIndicator, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncIndicator);
+    };
+  }, [syncIndicator]);
 
   const markScreenLoaded = useCallback((id) => {
     setLoadedScreens((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -216,15 +275,15 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
     const root = rootRef.current;
     if (!root) return undefined;
 
+    const revealNow = (el) => {
+      el.setAttribute('data-lp-visible', 'true');
+    };
+
     const nodes = Array.from(root.querySelectorAll('[data-lp-reveal]'));
     if (!motionEnabled) {
-      nodes.forEach((el) => el.classList.add('is-visible'));
+      nodes.forEach(revealNow);
       return undefined;
     }
-
-    const revealNow = (el) => {
-      el.classList.add('is-visible');
-    };
 
     const viewportH = window.innerHeight || document.documentElement.clientHeight || 900;
     const observer = new IntersectionObserver(
@@ -428,7 +487,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                 <div className="lp-hero-actions lp-enter" style={{ '--lp-delay': '155ms' }}>
                   <button type="button" className="lp-btn lp-btn-primary" onClick={onSignIn}>
                     <span>{C.hero.primaryCta}</span>
-                    <ArrowRight size={17} weight="bold" aria-hidden="true" />
+                    <ArrowRight size={15} weight="bold" aria-hidden="true" />
                   </button>
                   <button type="button" className="lp-btn lp-btn-secondary" onClick={onStudentRegister}>
                     {C.hero.secondaryCta}
@@ -496,7 +555,14 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   <WorkspacePreviewSkeleton hidden={activeScreenReady} />
                   {C.capabilities.screens.map((scr) => {
                     const isActive = scr.id === activeScreen;
+                    const isLeaving = prevScreen !== null && scr.id === prevScreen && !isActive;
                     const isLoaded = Boolean(loadedScreens[scr.id]);
+                    const dirClass = prevScreen !== null ? (slideDir > 0 ? 'is-dir-down' : 'is-dir-up') : '';
+                    const stateClass = isActive && isLoaded
+                      ? `is-active ${dirClass}`
+                      : isLeaving && isLoaded
+                        ? `is-leaving ${dirClass}`
+                        : '';
                     return (
                       <img
                         key={scr.id}
@@ -507,7 +573,7 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                         decoding="async"
                         onLoad={() => markScreenLoaded(scr.id)}
                         onError={() => markScreenLoaded(scr.id)}
-                        className={`lp-showcase-img ${isActive && isLoaded ? 'is-active' : ''}`}
+                        className={`lp-showcase-img ${stateClass}`.trim()}
                       />
                     );
                   })}
@@ -524,19 +590,35 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                   {C.capabilities.sub}
                 </p>
 
-                <div className="lp-cap-list" role="tablist" aria-label={C.capabilities.headingAccent}>
+                <div
+                  ref={capListRef}
+                  className={`lp-cap-list ${indicator.ready ? 'has-indicator' : ''} ${prevScreen !== null ? 'has-switched' : ''}`.trim()}
+                  role="tablist"
+                  aria-label={C.capabilities.headingAccent}
+                >
+                  <span
+                    className="lp-cap-indicator"
+                    aria-hidden="true"
+                    data-lp-reveal="indicator"
+                    style={{
+                      '--lp-delay': '150ms',
+                      '--ind-y': `${indicator.y}px`,
+                      '--ind-h': `${indicator.h}px`,
+                    }}
+                  />
                   {C.capabilities.pills.map((pill, idx) => {
                     const isActive = activeScreen === pill.screenId;
                     return (
                       <button
                         key={pill.title}
+                        ref={(el) => { tabRefs.current[pill.screenId] = el; }}
                         type="button"
                         role="tab"
                         aria-selected={isActive}
                         data-lp-reveal="up"
                         style={{ '--lp-delay': `${150 + idx * 55}ms` }}
                         className={`lp-cap-row ${isActive ? 'is-active' : ''}`}
-                        onClick={() => setActiveScreen(pill.screenId)}
+                        onClick={() => selectScreen(pill.screenId)}
                       >
                         <span className="lp-cap-dot" aria-hidden="true">
                           <Check size={12} weight="bold" />
