@@ -139,7 +139,7 @@ export const LANDING_COPY = {
     contactNote: 'For account access, allowlist, and support',
     privacyLabel: 'Privacy Policy',
     termsLabel: 'Terms of Use',
-    copyright: '© 2026 SyllBase · LCUP CITE',
+    copyright: '© 2026 SyllBase',
   },
   legal: {
     closeLabel: 'Close dialog',
