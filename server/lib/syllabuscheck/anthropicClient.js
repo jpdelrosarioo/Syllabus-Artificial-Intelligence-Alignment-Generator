@@ -14,6 +14,7 @@
 //     and neither is a spend limit or an exhausted credit balance (kind provider_budget), whatever its status.
 //   - A schema Anthropic's structured outputs would refuse is refused here (anthropicSchema.js), before anything is sent.
 //   - No error that leaves this file carries the key.
+const crypto = require('node:crypto');
 const { schemaProblems } = require('./anthropicSchema');
 const API = 'https://api.anthropic.com';
 const MODEL_ID = /^claude-[a-z0-9][a-z0-9.-]*$/;
@@ -132,6 +133,16 @@ function waitOf(error, retry) {
 const sameModel = (got, model) => got === model || (got.startsWith(model + '-') && /^\d{8}$/.test(got.slice(model.length + 1)));
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let sdk; // loaded on first use: a server that never selects Anthropic never loads the SDK
+let cachedClient = null, cachedClientKey = '';
+function getClient(key, customOff, send) {
+  if (send) return new sdk.Anthropic({ apiKey: key, baseURL: API, maxRetries: 0, logLevel: 'off', openTelemetry: { traces: false, propagation: false }, defaultHeaders: customOff, fetch: send });
+  const sig = crypto.createHash('sha256').update(`${key}\0${JSON.stringify(customOff)}`).digest('hex');
+  if (!cachedClient || cachedClientKey !== sig) {
+    cachedClient = new sdk.Anthropic({ apiKey: key, baseURL: API, maxRetries: 0, logLevel: 'off', openTelemetry: { traces: false, propagation: false }, defaultHeaders: customOff });
+    cachedClientKey = sig;
+  }
+  return cachedClient;
+}
 function failureOf(error, status, key, tail, usage) {
   if (status) {
     const detail = redact(error.error?.error?.message, key);
@@ -144,11 +155,15 @@ function failureOf(error, status, key, tail, usage) {
 // what is not evaluated when it fails (for example 're-planned judge'). options.transport replaces fetch (tests); options.sleep and options.timeoutMs are for
 // tests too. Returns { text, stopReason, stopCategory, model, requestId, latencyMs, usage }. Every error it throws after a request was sent carries
 // `usage`: a refused or cut-off answer was billed all the same.
-async function anthropicMessage({ model, system, user, schema, subject = '' }, { env = process.env, transport, sleep = pause, timeoutMs, signal, onRequest, maxTokens } = {}) {
+async function anthropicMessage({ model, system, user, schema, subject = '' }, { env = process.env, transport, sleep = pause, timeoutMs, signal, onRequest, maxTokens, effort } = {}) {
   const key = env.ANTHROPIC_API_KEY;
   if (!KEY_FORMAT.test(key || '') || !MODEL_ID.test(model || '')) throw Error('Anthropic requires ANTHROPIC_API_KEY and a claude-* ANTHROPIC_MODEL');
   if (signal?.aborted) throw Object.assign(Error('AI checking was cancelled before all relationships were evaluated.'), { kind: 'request_cancelled', retryable: false, cause: signal.reason });
-  const settings = anthropicSettings(env), config = requestConfigOf(model, settings);
+  const baseSettings = anthropicSettings(env);
+  const overrideEffort = typeof effort === 'string' && EFFORTS.includes(effort.trim().toLowerCase()) ? effort.trim().toLowerCase() : null;
+  const candidate = overrideEffort ? { ...baseSettings, effort: overrideEffort } : baseSettings;
+  const settings = overrideEffort && !requestConfigOf(model, candidate).problem ? candidate : baseSettings;
+  const config = requestConfigOf(model, settings);
   if (config.problem) throw Object.assign(Error(`Anthropic is not configured: ${config.problem}`), { kind: 'not_configured' });
   const limit = timeoutMs || settings.timeoutMs, tail = subject ? `; ${subject} not evaluated` : '';
   // Refused here as the API would refuse it (HTTP 400, provider_rejected), but without sending it.
@@ -159,7 +174,7 @@ async function anthropicMessage({ model, system, user, schema, subject = '' }, {
   // never retried, and never reported as a timeout or a failed connection, which is what the SDK would make of it.
   let refused = null;
   const send = transport ? async (url, init) => { try { return await transport(url, init); } catch (error) { if (error?.refused) refused = error; throw error; } } : null;
-  const client = new sdk.Anthropic({ apiKey: key, baseURL: API, maxRetries: 0, logLevel: 'off', openTelemetry: { traces: false, propagation: false }, defaultHeaders: customHeadersOff(), ...(send ? { fetch: send } : {}) });
+  const client = getClient(key, customHeadersOff(), send);
   // options.maxTokens (a planned output ceiling, costPlan.js) can only lower the configured ANTHROPIC_MAX_TOKENS, never raise it, and never below 1024.
   const outputLimit = Number.isInteger(maxTokens) && maxTokens > 0 ? Math.max(1024, Math.min(settings.maxTokens, maxTokens)) : settings.maxTokens;
   const body = { model, max_tokens: outputLimit, thinking: config.thinking,

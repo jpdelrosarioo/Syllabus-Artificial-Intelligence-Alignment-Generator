@@ -35,8 +35,9 @@ test('generator: the Filipino rule is sent for a Filipino subject only; every ot
   assert.ok(G.SYSTEM_FIL.startsWith(G.SYSTEM), 'the Filipino prompt is the English one with the rule added at the end');
   assert.match(G.SYSTEM_FIL, /formal academic Filipino/);
   const fil = G.subjectOf({ meta: FIL }, {}, ''), eng = G.subjectOf({ meta: ENG }, {}, '');
-  assert.equal(G.closMessage({ subject: fil, standards: { pos: [], egas: [] } }).system, G.SYSTEM_FIL);
-  assert.equal(G.closMessage({ subject: eng, standards: { pos: [], egas: [] } }).system, G.SYSTEM);
+  const flat = s => (Array.isArray(s) ? s.join('\n\n') : s);
+  assert.equal(flat(G.closMessage({ subject: fil, standards: { pos: [], egas: [] } }).system), G.SYSTEM_FIL);
+  assert.equal(flat(G.closMessage({ subject: eng, standards: { pos: [], egas: [] } }).system), G.SYSTEM);
   assert.doesNotMatch(G.closMessage({ subject: eng, standards: { pos: [], egas: [] } }).user, /writeIn/);
 });
 
@@ -56,12 +57,13 @@ test('checker: English prompts and versions are unchanged; a Filipino syllabus g
 
 test('checker messages: the judge and the rewrite pick the prompt by the course', () => {
   const q = { id: 'q1', relationship: 'ILO-CLO', from: { field: 'ilo', label: 'W2 ILO', text: 'x' }, to: [{ field: 'clo', label: 'CLO 1', text: 'y' }] };
+  const flat = s => (Array.isArray(s) ? s.join('\n\n') : s);
   const eng = P.judgeMessage({ course: ENG, questions: [q] }), fil = P.judgeMessage({ course: FIL, questions: [q] });
-  assert.equal(eng.system, P.JUDGE_SYSTEM); assert.equal(eng.promptVersion, P.PROMPT_VERSION);
-  assert.equal(fil.system, P.JUDGE_SYSTEM_FIL); assert.equal(fil.promptVersion, P.PROMPT_VERSION_FIL);
+  assert.equal(flat(eng.system), P.JUDGE_SYSTEM); assert.equal(eng.promptVersion, P.PROMPT_VERSION);
+  assert.equal(flat(fil.system), P.JUDGE_SYSTEM_FIL); assert.equal(fil.promptVersion, P.PROMPT_VERSION_FIL);
   const job = { course: ENG, field: 'ilo', label: 'W2 ILO', text: 'x', parents: [], failures: [], children: [] };
-  assert.equal(P.rewriteMessage(job).system, P.REWRITE_SYSTEM);
-  assert.equal(P.rewriteMessage({ ...job, course: FIL }).system, P.REWRITE_SYSTEM_FIL);
+  assert.equal(flat(P.rewriteMessage(job).system), P.REWRITE_SYSTEM);
+  assert.equal(flat(P.rewriteMessage({ ...job, course: FIL }).system), P.REWRITE_SYSTEM_FIL);
 });
 
 test('stored answers: an English syllabus keeps its old keys; a Filipino one gets new keys', () => {

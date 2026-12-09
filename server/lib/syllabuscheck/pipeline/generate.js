@@ -106,10 +106,13 @@ const GENERATE_RULES = [
 const SYSTEM = [P.RULES_TEXT, '', GENERATE_RULES].join('\n');
 // A Filipino-language subject (rules.isFilipinoSubject, subject.writeIn): the same prompt with the language rule added at the end. Every other subject
 // gets SYSTEM, unchanged.
-const SYSTEM_FIL = [SYSTEM, '',
-  'LANGUAGE: this is a Filipino-language subject (writeIn "Filipino"). Write EVERY text in formal academic Filipino: CLOs, course content, ILOs, activities, tasks, values notes, description, requirements and grading labels. This replaces "in plain English" and "in English" above. ILOs and CLOs still open with ONE measurable verb, in Filipino (for example Natutukoy, Nasusuri, Nakabubuo, Naipaliliwanag). Core values keep their exact names. Use English only for a proper name or a technical term with no common Filipino word.',
-].join('\n');
+const FILIPINO_GEN_RULE = 'LANGUAGE: this is a Filipino-language subject (writeIn "Filipino"). Write EVERY text in formal academic Filipino: CLOs, course content, ILOs, activities, tasks, values notes, description, requirements and grading labels. This replaces "in plain English" and "in English" above. ILOs and CLOs still open with ONE measurable verb, in Filipino (for example Natutukoy, Nasusuri, Nakabubuo, Naipaliliwanag). Core values keep their exact names. Use English only for a proper name or a technical term with no common Filipino word.';
+const SYSTEM_FIL = [SYSTEM, '', FILIPINO_GEN_RULE].join('\n');
 const systemFor = subject => (subject && subject.writeIn === 'Filipino' ? SYSTEM_FIL : SYSTEM);
+// Separate cached blocks so Anthropic's prompt cache shares P.RULES_TEXT across generator, judge and rewriter.
+const systemBlocksFor = subject => (subject && subject.writeIn === 'Filipino'
+  ? [P.RULES_TEXT, GENERATE_RULES, FILIPINO_GEN_RULE]
+  : [P.RULES_TEXT, GENERATE_RULES]);
 
 const jsonOf = value => JSON.stringify(value);
 // What the generator knows about the subject: the syllabus's own course information, the program's subjects as the administrator set them up (the subjects of
@@ -152,7 +155,7 @@ const cloFacts = () => R.CLO_LEVELS.map(l => ({ no: l.no, classification: l.leve
 
 // ---- the messages ----
 function closMessage({ subject, standards }, problems = []) {
-  return { system: systemFor(subject), schema: SCHEMAS.clos, user: jsonOf({
+  return { system: systemBlocksFor(subject), schema: SCHEMAS.clos, maxTokens: 6144, user: jsonOf({
     task: 'Write the 4 course learning outcomes (CLOs) for the subject. The course description is written later, from the finished plan.',
     subject, classifications: cloFacts(), programOutcomes: standards.pos, graduateAttributes: standards.egas,
     format: { clos: 'Exactly 4, in order CLO 1 to CLO 4. Each: "statement" (one sentence, one observable verb at its classification\'s levels, on the subject but not ending with the course title), "pos" (the numbers of the program outcomes it supports, at least one), "egas" (the numbers of the graduate attributes it supports, at least one; use the attributes those program outcomes belong to).' },
@@ -182,7 +185,7 @@ function resolveSchedule(weekSchedule, guidance = '') {
 function outlineMessage({ subject, clos, slots = null }, problems = []) {
   const custom = Array.isArray(slots) && slots.length > 0;
   if (!custom) {
-    return { system: systemFor(subject), schema: SCHEMAS.outline, user: jsonOf({
+    return { system: systemBlocksFor(subject), schema: SCHEMAS.outline, maxTokens: 8192, user: jsonOf({
       task: 'Write the course content of every lesson week and say which CLO each week builds. Content comes first: topics only, no outcomes and no activities.',
       subject, clos: clos.map((c, i) => ({ no: i + 1, classification: c.level, statement: c.statement })),
       weeks: LESSON_WEEKS, notLessonWeeks: { 1: 'orientation (fixed)', ...Object.fromEntries(EXAMS.map(e => [e.week, e.name.toLowerCase() + ' (fixed)'])) },
@@ -191,7 +194,7 @@ function outlineMessage({ subject, clos, slots = null }, problems = []) {
       ...(problems.length ? { fixThese: problems } : {}),
     }) };
   }
-  return { system: systemFor(subject), schema: SCHEMAS.outlineSlots, user: jsonOf({
+  return { system: systemBlocksFor(subject), schema: SCHEMAS.outlineSlots, maxTokens: 8192, user: jsonOf({
     task: 'Write the course content of every listed lesson week or multi-week block and say which CLO(s) each block builds. Content comes first: topics only, no outcomes and no activities.',
     subject, clos: clos.map((c, i) => ({ no: i + 1, classification: c.level, statement: c.statement })),
     weeks: slots.map(s => ({ week: s.week, span: s.span, ...(s.topicNote ? { requiredTopics: s.topicNote } : {}) })),
@@ -214,7 +217,7 @@ function weeksMessage({ subject, clos, outline, weeks, before, slots = null }, p
     return { no: i + 1, classification: c.level, ...(spec.bloom ? { bloom: spec.bloom } : {}), ...(spec.affective ? { affective: spec.affective } : {}), statement: c.statement };
   });
   if (!custom) {
-    return { system: systemFor(subject), schema: SCHEMAS.weeks, user: jsonOf({
+    return { system: systemBlocksFor(subject), schema: SCHEMAS.weeks, maxTokens: 12288, user: jsonOf({
       task: 'For each listed week write the ILO, learning activities, assessment tasks and values, from that week\'s content.',
       subject, clos: cloSpecs,
       weeks: weeks.map(w => ({ week: w, clo: outline.get(w).clo, ...(outline.get(w).alsoClo ? { alsoClo: outline.get(w).alsoClo } : {}), contents: outline.get(w).contents })),
@@ -223,7 +226,7 @@ function weeksMessage({ subject, clos, outline, weeks, before, slots = null }, p
       ...(problems.length ? { fixThese: problems } : {}),
     }) };
   }
-  return { system: systemFor(subject), schema: SCHEMAS.weeksSlots, user: jsonOf({
+  return { system: systemBlocksFor(subject), schema: SCHEMAS.weeksSlots, maxTokens: 12288, user: jsonOf({
     task: 'For each listed week or multi-week block write the ILO(s), learning activities, assessment tasks and values, from that block\'s content.',
     subject, clos: cloSpecs,
     weeks: slots.map(s => {
@@ -249,7 +252,7 @@ function weeksMessage({ subject, clos, outline, weeks, before, slots = null }, p
   }) };
 }
 function adminMessage({ subject, tasks, clos = [], topics = [] }, problems = []) {
-  return { system: systemFor(subject), schema: SCHEMAS.admin, user: jsonOf({
+  return { system: systemBlocksFor(subject), schema: SCHEMAS.admin, maxTokens: 6144, user: jsonOf({
     task: 'Write the course requirements, the grading components and the course description. The description comes last on purpose: it describes the finished plan below.',
     subject, clos: clos.map((c, i) => ({ no: i + 1, statement: c.statement })), weeklyTopics: topics, assessmentTasksInThePlan: tasks,
     format: { description: '1 to 3 short paragraphs (60 to 180 words in all) written from the finished plan above: what the course is about, the topics it covers in order, how students learn (the kinds of activities) and are assessed, and how it fits the program. Say only what the plan contains: never a topic, activity or assessment it does not have. Do not list the outcomes.', requirements: '4 to 10 short requirements students must complete (attendance, quizzes, projects, examinations ...), drawn from the assessment tasks; when labUnits > 0, include required laboratory tools, software or equipment (omit lab equipment when labUnits is 0)', grading: '3 to 6 components: "label", "abbr" (up to 8 characters), "pct" (whole number). They must total exactly 100. The course has a Prelim, a Midterm and a Final examination: include them either as one component called "Periodic Examinations" or as three, each named (Prelim, Midterm, Final). Never name only some of them. When labUnits > 0, include a Laboratory component (e.g., Laboratory Exercises / Practical Outputs); when labUnits is 0, do not include a separate Laboratory component.' },
@@ -546,37 +549,44 @@ async function generateInner({ content, masters, env = process.env, transport, p
   const outlineOut = await stage('course outline', ask, problems => outlineMessage({ subject, clos, slots: customSlots }, problems), (raw, lenient) => readOutline(raw, lenient, customSlots));
   const outline = outlineOut.map;
   soft(outlineOut);
+  const keysInOrder = customSlots ? customSlots.map(s => s.week) : LESSON_WEEKS;
+  // Start reference discovery in parallel right after outline completes (it only needs subject + outline topics, never the weekly plan or admin sections).
+  const hasRefs = Object.values(content.refs || {}).some(g => g && Array.isArray(g.items) && g.items.some(i => clean(i && i.t)));
+  const refsAbort = new AbortController();
+  const refsPromise = (!hasRefs && String(env.SYLLABUS_CHECK_GENERATE_REFERENCES ?? 'on').trim().toLowerCase() !== 'off')
+    ? suggestReferences({ ask, system: systemBlocksFor(subject), subject, topics: keysInOrder.map(k => clean(outline.get(k).contents).slice(0, 90)), year: year || new Date().getFullYear(), ...(fetchImpl ? { fetchImpl } : {}), newId, signal: refsAbort.signal })
+    : Promise.resolve({ items: [], articles: [], tooOld: 0 });
   // 3. weekly plan, in two chunks, the second knowing the ILOs of the first
   const weekly = new Map();
-  const activeChunks = customSlots ? WS.chunkSlots(customSlots) : CHUNKS;
-  for (const [chunk, items] of activeChunks.entries()) {
-    tick(3 + chunk, 'weeks' + (chunk + 1));
-    const before = [...weekly.entries()].flatMap(([week, v]) => [{ week, ilo: v.ilo }, ...(v.ilo2 ? [{ week, ilo: v.ilo2 }] : []), ...(v.ilo3 ? [{ week, ilo: v.ilo3 }] : [])]);
-    const rangeLabel = customSlots ? `${items[0].week} to ${items[items.length - 1].week}` : `${items[0]} to ${items[items.length - 1]}`;
-    const { map } = await stage(
-      `weekly plan (weeks ${rangeLabel})`,
-      ask,
-      problems => weeksMessage({ subject, clos, outline, ...(customSlots ? { slots: items } : { weeks: items }), before }, problems),
-      (raw, lenient) => readWeeks(raw, items, before.map(b => b.ilo), outline, lenient),
-    );
-    for (const [week, v] of map) weekly.set(week, v);
+  let plan, admin = null;
+  try {
+    const activeChunks = customSlots ? WS.chunkSlots(customSlots) : CHUNKS;
+    for (const [chunk, items] of activeChunks.entries()) {
+      tick(3 + chunk, 'weeks' + (chunk + 1));
+      const before = [...weekly.entries()].flatMap(([week, v]) => [{ week, ilo: v.ilo }, ...(v.ilo2 ? [{ week, ilo: v.ilo2 }] : []), ...(v.ilo3 ? [{ week, ilo: v.ilo3 }] : [])]);
+      const rangeLabel = customSlots ? `${items[0].week} to ${items[items.length - 1].week}` : `${items[0]} to ${items[items.length - 1]}`;
+      const { map } = await stage(
+        `weekly plan (weeks ${rangeLabel})`,
+        ask,
+        problems => weeksMessage({ subject, clos, outline, ...(customSlots ? { slots: items } : { weeks: items }), before }, problems),
+        (raw, lenient) => readWeeks(raw, items, before.map(b => b.ilo), outline, lenient),
+      );
+      for (const [week, v] of map) weekly.set(week, v);
+    }
+    plan = planRows({ clos, outline, weeks: weekly, slots: customSlots });
+    // 4. requirements and grading
+    tick(5, 'admin');
+    const tasks = keysInOrder.flatMap(k => itemsOf(weekly.get(k).tasks)).slice(0, 40);
+    try { admin = await stage('description, requirements and grading', ask, problems => adminMessage({ subject, tasks, clos, topics: keysInOrder.map(k => ({ week: k, contents: clean(outline.get(k).contents).slice(0, 160) })) }, problems), readAdmin); }
+    catch (error) { if (error.status === 429) throw error; warnings.push('The description, requirements and grading could not be written (' + error.message + ' ); add them in Steps 1, 4 and 6.'); }
+  } catch (error) {
+    refsAbort.abort();
+    throw error;
   }
-  const plan = planRows({ clos, outline, weeks: weekly, slots: customSlots });
-  // 4. requirements and grading
-  tick(5, 'admin');
-  const keysInOrder = customSlots ? customSlots.map(s => s.week) : LESSON_WEEKS;
-  const tasks = keysInOrder.flatMap(k => itemsOf(weekly.get(k).tasks)).slice(0, 40);
-  let admin = null;
-  try { admin = await stage('description, requirements and grading', ask, problems => adminMessage({ subject, tasks, clos, topics: keysInOrder.map(k => ({ week: k, contents: clean(outline.get(k).contents).slice(0, 160) })) }, problems), readAdmin); }
-  catch (error) { if (error.status === 429) throw error; warnings.push('The description, requirements and grading could not be written (' + error.message + ' ); add them in Steps 1, 4 and 6.'); }
 
-  // 5. references: the AI names candidate books, only those the Open Library catalogue confirms are kept (referenceSuggest.js). Skipped when the author already has references.
+  // 5. references: await the parallel catalogue lookup started after outline
   tick(6, 'references');
-  const hasRefs = Object.values(content.refs || {}).some(g => g && Array.isArray(g.items) && g.items.some(i => clean(i && i.t)));
-  let found = { items: [], articles: [], tooOld: 0 };
-  if (!hasRefs && String(env.SYLLABUS_CHECK_GENERATE_REFERENCES ?? 'on').trim().toLowerCase() !== 'off') {
-    found = await suggestReferences({ ask, system: systemFor(subject), subject, topics: keysInOrder.map(k => clean(outline.get(k).contents).slice(0, 90)), year: year || new Date().getFullYear(), ...(fetchImpl ? { fetchImpl } : {}), newId });
-  }
+  const found = await refsPromise;
 
   // the content as the checker will read it
   let draft = structuredClone(content);
@@ -596,7 +606,7 @@ async function generateInner({ content, masters, env = process.env, transport, p
   let report;
   tick(7, 'check');
   try {
-    const opts = { ask: provider.ask, rewrite: provider.rewrite, store, model: provider.model, year, maxRounds: 2, concurrency: 1 };
+    const opts = { ask: provider.ask, rewrite: provider.rewrite, store, model: provider.model, year, maxRounds: 2, concurrency: 6 };
     const planned = await buildPlan(draft, masters || {}, opts);
     const verified = planned.changes.filter(c => c.status === STATUS.VERIFIED).map(c => c.key);
     draft = applyPlan(draft, planned, verified);
@@ -613,7 +623,12 @@ async function generateInner({ content, masters, env = process.env, transport, p
   }
   // 6. the score the AI Checker would give this draft (expectedScore): its no-AI rules and the answers this run already has, no new request
   if (report.status !== 'not_checked') {
-    try { report.expected = await expectedScore({ content: draft, masters, store, model: provider.model, year, env, linkChecker }); }
+    try {
+      // Reuse Crossref-confirmed DOI links from Step 6 so expectedScore skips redundant network fetches on live runs.
+      const confirmedDois = new Set([...found.items, ...found.articles].flatMap(r => [...String(r.t || '').matchAll(/https:\/\/doi\.org\/[^\s<>"\]]+/gi)].map(m => m[0].replace(/[.,;)]*$/, ''))));
+      const effectiveLinkChecker = linkChecker || (confirmedDois.size ? async url => (confirmedDois.has(url) ? { url, status: 'ok', httpStatus: 200, reason: 'HTTP 200' } : require('../links').checkUrl(url)) : undefined);
+      report.expected = await expectedScore({ content: draft, masters, store, model: provider.model, year, env, ...(effectiveLinkChecker ? { linkChecker: effectiveLinkChecker } : {}) });
+    }
     catch (error) { report.expected = { status: 'not_scored', reason: String(error && error.message || error).slice(0, 240) }; }
   }
   if (report.status === 'clean' && !draft.refs?.books?.items?.length && !Object.values(draft.refs || {}).some(g => g && g.items && g.items.length)) report.status = 'needs_review';

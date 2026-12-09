@@ -64,7 +64,10 @@ function claudeProvider({ env = process.env, maxCostUsd, maxRequests = 80, trans
     let reserved = 0; // the worst cases of the attempts actually sent (a retry reserves again)
     const onRequest = (body, maxTokens) => { reserved += cap.reserve(body, maxTokens); };
     try {
-      const reply = await send({ model, system: message.system, user: message.user, schema: message.schema, subject: 're-planned ' + kind }, { env, transport, onRequest, ...(signal ? { signal } : {}) });
+      const reply = await send(
+        { model, system: message.system, user: message.user, schema: message.schema, subject: 're-planned ' + kind },
+        { env, transport, onRequest, ...(signal ? { signal } : {}), ...(Number.isInteger(message.maxTokens) ? { maxTokens: message.maxTokens } : {}), ...(kind !== 'judge' && message.effort ? { effort: message.effort } : {}) }
+      );
       record(reply.usage);
       cap.settle(reserved, reply.usage);
       return reply.text;

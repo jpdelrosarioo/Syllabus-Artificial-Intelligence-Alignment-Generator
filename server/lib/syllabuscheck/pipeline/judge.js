@@ -20,7 +20,7 @@ const crypto = require('node:crypto');
 const { clean } = require('./extract');
 
 const MAX_QUESTIONS_PER_REQUEST = 25;
-const DEFAULT_CONCURRENCY = 3;
+const DEFAULT_CONCURRENCY = 6;
 const RANK = { ALIGNED: 0, PARTIALLY_ALIGNED: 1, NOT_ALIGNED: 2, INSUFFICIENT_EVIDENCE: 3 };
 
 // Fixed-rule findings that are a problem of a field's own text, so the repair plan can rewrite that field (tags, counts and the schedule are the
@@ -120,6 +120,35 @@ const keyOf = (q, course, model, promptVersion = P.PROMPT_VERSION) => crypto.cre
 
 function chunk(list, size) { const out = []; for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size)); return out; }
 
+// Pack pending questions into request batches up to MAX_QUESTIONS_PER_REQUEST. Every question of a week travels together,
+// and adjacent week groups are packed into the same batch until the limit is reached (cutting ~18 small week requests to ~5).
+function packParts(pending, maxPerRequest = MAX_QUESTIONS_PER_REQUEST) {
+  const groups = new Map();
+  for (const q of pending) {
+    if (!groups.has(q.group)) groups.set(q.group, []);
+    groups.get(q.group).push(q);
+  }
+  const parts = [];
+  let weekBatch = null;
+  const flushWeeks = () => { if (weekBatch) { parts.push(weekBatch); weekBatch = null; } };
+  for (const [group, list] of groups) {
+    if (group.startsWith('week:') && list.length <= maxPerRequest) {
+      if (weekBatch && weekBatch.part.length + list.length <= maxPerRequest) {
+        weekBatch.part.push(...list);
+        weekBatch.group = `${weekBatch.group}+${group.slice(5)}`;
+      } else {
+        flushWeeks();
+        weekBatch = { group, part: [...list] };
+      }
+    } else {
+      flushWeeks();
+      for (const part of chunk(list, maxPerRequest)) parts.push({ group, part });
+    }
+  }
+  flushWeeks();
+  return parts;
+}
+
 async function askGroup(request, ask, usage, context) {
   usage.requests++;
   let raw;
@@ -153,10 +182,7 @@ async function judge(map, fixed, { ask, store = new Map(), model = '', retries =
   usage.asked = pending.length;
   // One SYLLABUS CONTEXT for every request of this check (prompt.js syllabusContext): cached by the provider after the first request.
   const context = P.syllabusContext(questions.flatMap(q => q.to));
-  const groups = new Map();
-  for (const q of pending) { if (!groups.has(q.group)) groups.set(q.group, []); groups.get(q.group).push(q); }
-  const parts = [];
-  for (const [group, list] of groups) for (const part of chunk(list, MAX_QUESTIONS_PER_REQUEST)) parts.push({ group, part });
+  const parts = packParts(pending);
   const runPart = async ({ group, part }) => {
     if (typeof ask !== 'function') { for (const q of part) reasons.set(q.id, 'no provider'); return; }
     let request = { id: group, course: { ...map.course }, questions: part };
@@ -226,4 +252,4 @@ function setStatuses(results, fixed) {
   return results;
 }
 
-module.exports = { questionsOf, judge, setStatuses, keyOf, fieldKeyOfFinding, FIXED_TEXT_RULES, MAX_QUESTIONS_PER_REQUEST };
+module.exports = { questionsOf, judge, setStatuses, keyOf, fieldKeyOfFinding, packParts, FIXED_TEXT_RULES, MAX_QUESTIONS_PER_REQUEST, DEFAULT_CONCURRENCY };

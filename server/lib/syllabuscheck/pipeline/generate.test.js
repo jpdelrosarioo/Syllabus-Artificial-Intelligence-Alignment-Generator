@@ -84,8 +84,10 @@ test('a whole syllabus: fixed schedule, 4 classified CLOs, content first, every 
   const map = extract({ ...draft(), ...s }, mastersOf(draft()));
   const findings = fixedRules.check(map, { year: 2026 }).findings.filter(f => f.severity === 'finding').map(f => f.rule);
   assert.deepEqual([...new Set(findings)], ['REF-NONE']);
-  // 1 CLO request, 1 outline, 2 weekly chunks, 1 admin = 5 generation requests before any repair
-  assert.deepEqual(log.slice(0, 5).map(t => t.slice(0, 12)), ['Write the 4 ', 'Write the co', 'For each lis', 'For each lis', 'Write the co']);
+  // 1 CLO request, 1 outline, 2 sequential weekly chunks, 1 admin (with reference candidates overlapped after outline)
+  const writing = log.filter(t => !/^Name candidate/.test(t));
+  assert.deepEqual(writing.slice(0, 5).map(t => t.slice(0, 12)), ['Write the 4 ', 'Write the co', 'For each lis', 'For each lis', 'Write the co']);
+  assert.ok(log.indexOf(log.find(t => /^Name candidate/.test(t))) >= 2, 'reference discovery starts only after outline');
 });
 
 test('the check ran with the checker\'s own rules and one repair plan; nothing was saved or approved', async () => {

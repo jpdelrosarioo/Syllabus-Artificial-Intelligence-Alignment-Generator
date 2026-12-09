@@ -85,11 +85,26 @@ function urlsOf(content) {
   return [...new Set(Object.values(content.refs || {}).flatMap(group => (group.items || []).flatMap(item =>
     [...String(item.t || '').matchAll(/https?:\/\/[^\s<>"\]]+/gi)].map(m => m[0].replace(/[.,;)]*$/, '')))))];
 }
+const LINK_CACHE_TTL_MS = 10 * 60 * 1000, LINK_CACHE_MAX = 500;
+const linkCache = new Map();
+async function checkUrlCached(url) {
+  const hit = linkCache.get(url);
+  if (hit && Date.now() <= hit.expiresAt) return hit.value;
+  if (hit) linkCache.delete(url);
+  const result = await checkUrl(url);
+  // Only cache confirmed working links so fixing a broken/redirected URL re-checks live immediately.
+  if (result && result.status === 'ok') {
+    linkCache.set(url, { value: result, expiresAt: Date.now() + LINK_CACHE_TTL_MS });
+    while (linkCache.size > LINK_CACHE_MAX) linkCache.delete(linkCache.keys().next().value);
+  }
+  return result;
+}
 async function checkLinks(content, checker = checkUrl) {
   const urls = urlsOf(content);
   const results = [];
+  const fn = checker === checkUrl ? checkUrlCached : checker;
   // Bounded concurrency and count; a truncated check cannot enable submission.
-  for (let i = 0; i < Math.min(urls.length, 60); i += 4) results.push(...await Promise.all(urls.slice(i, Math.min(i + 4, 60)).map(url => checker(url))));
+  for (let i = 0; i < Math.min(urls.length, 60); i += 8) results.push(...await Promise.all(urls.slice(i, Math.min(i + 8, 60)).map(url => fn(url))));
   if (urls.length > 60) results.push({ status: 'unverifiable', reason: 'More than 60 unique reference URLs; reduce the list or review the remaining URLs.' });
   return results;
 }

@@ -27,14 +27,15 @@ async function check(content, masters, opts = {}) {
   if (!Number.isFinite(opts.year)) opts = { ...opts, year: yearOfSyllabus(content) };
   const map = extract(uniqueIds(content), masters);
   const fixed = fixedRules.check(map, { year: opts.year });
-  // Reference lookups (Crossref, Open Library, links) only when the caller asks: opts.lookup = {} or { fetchImpl, urlChecker }.
-  let lookups = null;
-  if (opts.lookup) {
-    lookups = await lookupReferences(map, { year: opts.year, ...opts.lookup });
+  // Reference lookups (Crossref, Open Library, links) run in parallel with AI judging since REF-LINK / REF-EXISTS do not affect judge statuses.
+  const [lookups, judged] = await Promise.all([
+    opts.lookup ? lookupReferences(map, { year: opts.year, ...opts.lookup }) : Promise.resolve(null),
+    judge(map, fixed, opts),
+  ]);
+  if (lookups) {
     fixed.findings.push(...findingsOf(lookups));
     fixed.summary = { finding: fixed.findings.filter(f => f.severity === 'finding').length, review: fixed.findings.filter(f => f.severity === 'review').length };
   }
-  const judged = await judge(map, fixed, opts);
   const misalignments = misalignmentsOf(fixed, judged);
   return {
     map, fixed, judged, lookups, misalignments,

@@ -78,3 +78,29 @@ test('check() runs the lookups only when asked, and a broken link becomes a misa
   const looked = await check(c, null, { ask: T.scriptedJudge(), year: YEAR, lookup: { fetchImpl: fakeFetch([]), urlChecker: async u => ({ url: u, status: 'broken' }) } });
   assert.ok(looked.misalignments.some(m => m.rule === 'REF-LINK'));
 });
+
+test('knownLinks reuses already-verified URLs without re-fetching, and check() overlaps reference lookups with AI judging', async () => {
+  const url = 'https://docs.oracle.com/javase/tutorial/';
+  const c = withRefs([`Oracle. (2024). The Java tutorials. ${url}`]);
+  let urlCalls = 0;
+  const known = new Map([[url, { url, status: 'ok', httpStatus: 200 }]]);
+  const res = await lookupReferences(extract(c), { fetchImpl: fakeFetch([]), urlChecker: async u => { urlCalls++; return { url: u, status: 'ok' }; }, knownLinks: known, year: YEAR });
+  assert.equal(urlCalls, 0);
+  assert.equal(res[0].status, 'verified');
+
+  let lookupInFlight = false, judgeOverlappedLookup = false;
+  const slowUrl = async u => {
+    lookupInFlight = true;
+    await new Promise(r => setTimeout(r, 40));
+    lookupInFlight = false;
+    return { url: u, status: 'ok' };
+  };
+  const scripted = T.scriptedJudge();
+  const ask = async m => {
+    if (lookupInFlight) judgeOverlappedLookup = true;
+    await new Promise(r => setTimeout(r, 5));
+    return scripted(m);
+  };
+  await check(c, null, { ask, year: YEAR, lookup: { fetchImpl: fakeFetch([]), urlChecker: slowUrl } });
+  assert.equal(judgeOverlappedLookup, true, 'judge ran concurrently while reference lookup was in flight');
+});

@@ -194,3 +194,26 @@ test('without a rewrite provider the plan only reports', async () => {
   assert.equal(result.clean, false);
   assert.ok(result.unresolved.length > 0);
 });
+
+test('independent root rewrites run in parallel while preserving deterministic change order, and initialResult skips the duplicate initial check', async () => {
+  const c = T.conforming();
+  c.plan[3].activities = 'Lecture only';
+  c.plan[4].values = '';
+  c.plan[6].tasks = '- Quiz 7 WEAK';
+  const store = new Map();
+  const initial = await check(c, null, { ask: T.scriptedJudge(), store, year: YEAR });
+  let inFlight = 0, maxInFlight = 0;
+  const scripted = T.scriptedRewriter();
+  const slowRewrite = async message => {
+    inFlight++; maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise(r => setTimeout(r, 15));
+    const reply = await scripted(message);
+    inFlight--;
+    return reply;
+  };
+  const result = await buildPlan(c, null, { ask: T.scriptedJudge(), rewrite: slowRewrite, store, year: YEAR, initialResult: initial });
+  assert.ok(maxInFlight >= 2, `expected parallel rewrites across independent weeks, got maxInFlight=${maxInFlight}`);
+  assert.equal(result.clean, true);
+  assert.equal(result.usage.checks, 1, 'initial check was reused; only the post-round verification check ran');
+  assert.deepEqual(result.changes.map(ch => ch.key), ['activities:r4', 'tasks:r7', 'values:r5']);
+});

@@ -167,7 +167,7 @@ async function buildPlan(content, masters, opts = {}) {
     changes.set(key, { key, field, label, before, after, explanation, source });
   };
 
-  const initial = await run();
+  const initial = opts.initialResult || await run();
   // mechanical fixes: fixed CLO classification, APA repairs from the reference's own characters
   let mechanical = 0;
   for (const f of initial.fixed.findings) {
@@ -175,21 +175,51 @@ async function buildPlan(content, masters, opts = {}) {
     if (f.rule === 'REF-APA' && f.fix?.text) { const key = `ref:${f.where.group}:${f.where.ref}`; setField(state, key, f.fix.text); record(key, 'references', `Reference (${f.where.group})`, f.fix.text, f.message, 'mechanical'); mechanical++; }
   }
   let current = mechanical ? await run() : initial;
+  // Sibling lane key: fields that share a lane run sequentially so siblingsOf() sees what an earlier sibling wrote (CLOs together, ILOs of the same week together); all other roots run in parallel.
+  const laneOf = key => {
+    const [kind, id] = String(key).split(':');
+    if (kind === 'clo') return 'clo';
+    if (kind === 'ilo') { const row = (state.plan || []).find(r => (r.ilos || []).some(i => i.id === id)); return row ? `ilo:${row.id}` : key; }
+    return key;
+  };
+  const rewriteWidth = Math.max(1, Math.min(6, Number.isInteger(opts.concurrency) ? opts.concurrency : 6));
   let rounds = 0;
   for (; rounds < maxRounds; rounds++) {
     const roots = rootsOf(current, attempts, maxAttempts);
     if (!roots.length || typeof rewrite !== 'function') break;
-    for (const root of roots) {
-      const job = { ...jobOf(root, current), siblings: siblingsOf(state, root.key) };
-      attempts.set(root.key, (attempts.get(root.key) || 0) + 1);
-      usage.rewriteRequests++;
-      let raw;
-      try { raw = await rewrite(P.rewriteMessage(job)); } catch (error) { rejections.set(root.key, 'provider failed: ' + clean(error && error.message).slice(0, 200)); continue; }
-      const out = P.validateRewrite(job, raw);
-      if (out.rejected) { rejections.set(root.key, out.rejected); continue; }
-      setField(state, root.key, out.text);
-      record(root.key, root.field, root.label, out.text, out.explanation, 'ai');
+    const laneMap = new Map();
+    for (let idx = 0; idx < roots.length; idx++) {
+      const root = roots[idx], lane = laneOf(root.key);
+      if (!laneMap.has(lane)) laneMap.set(lane, []);
+      laneMap.get(lane).push({ idx, root });
     }
+    const lanes = [...laneMap.values()];
+    const roundApplied = new Array(roots.length).fill(null);
+    let nextLane = 0, stopped = false;
+    const stopKinds = new Set(['aborted', 'request_cancelled', 'request_budget']);
+    const runLane = async () => {
+      while (!stopped && nextLane < lanes.length) {
+        const items = lanes[nextLane++];
+        for (const { idx, root } of items) {
+          if (stopped) break;
+          const job = { ...jobOf(root, current), siblings: siblingsOf(state, root.key) };
+          attempts.set(root.key, (attempts.get(root.key) || 0) + 1);
+          usage.rewriteRequests++;
+          let raw;
+          try { raw = await rewrite(P.rewriteMessage(job)); } catch (error) {
+            rejections.set(root.key, 'provider failed: ' + clean(error && error.message).slice(0, 200));
+            if (error && stopKinds.has(error.kind)) { stopped = true; break; }
+            continue;
+          }
+          const out = P.validateRewrite(job, raw);
+          if (out.rejected) { rejections.set(root.key, out.rejected); continue; }
+          setField(state, root.key, out.text);
+          roundApplied[idx] = { root, out };
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(rewriteWidth, lanes.length) }, runLane));
+    for (const entry of roundApplied) if (entry) record(entry.root.key, entry.root.field, entry.root.label, entry.out.text, entry.out.explanation, 'ai');
     current = await run();
   }
 

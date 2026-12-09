@@ -61,8 +61,9 @@ describe('CHED Diverse Learners & Differentiated Assessment Tasks (Checker + Gen
       weeks: [2],
       before: [],
     });
-    assert.match(msg.system, /\*\*Diverse Needs:\*\*/);
-    assert.match(msg.system, /\*\*Foundational:\*\*.*\*\*Application:\*\*.*\*\*Diverse:\*\*/);
+    const sysText = Array.isArray(msg.system) ? msg.system.join('\n\n') : msg.system;
+    assert.match(sysText, /\*\*Diverse Needs:\*\*/);
+    assert.match(sysText, /\*\*Foundational:\*\*.*\*\*Application:\*\*.*\*\*Diverse:\*\*/);
     assert.match(msg.user, /\*\*Foundational:\*\*.*\*\*Application:\*\*.*\*\*Diverse:\*\*/);
     assert.match(msg.user, /\*\*Support Provided:\*\*/);
   });

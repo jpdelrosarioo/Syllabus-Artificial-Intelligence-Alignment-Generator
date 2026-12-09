@@ -20,11 +20,14 @@ const cleanPublisher = text => clean(text).replace(/,\s*The$/i, '').replace(/[.]
 const gluedPlace = text => /(Press|Publishing|Publishers|Books|Inc|Ltd|LLC|Verlag)[A-Z][a-z]/.test(String(text));
 const OLD_AFTER = REFERENCE_RECENCY_YEARS; // a catalogue edition older than this triggers the Crossref look for a newer one
 const SCHOOL_LIMIT_YEARS = 10; // the school's compliance standard (standard-v4.json referenceMaxAgeYears)
-const MAX_BOOKS = 8, MAX_ARTICLES = 5, KEEP_BOOKS = 5, KEEP_ARTICLES = 3, CONCURRENCY = 4, MAX_EDITIONS = 8;
-const REQUEST_MS = 20000, BUDGET_MS = 90000; // each request may take 20 s (Open Library answers in 4 to 5 s on a good day), and no new candidate starts after 90 s
+const MAX_BOOKS = 8, MAX_ARTICLES = 5, KEEP_BOOKS = 5, KEEP_ARTICLES = 3, CONCURRENCY = 8, MAX_EDITIONS = 8;
+const REQUEST_MS = 12000, BUDGET_MS = 45000; // each request may take 12 s, and no new candidate starts after 45 s
 // The only addresses a lookup may call: Open Library's search, one work's editions and one edition by ISBN, and Crossref's work search.
 const ALLOWED = [/^https:\/\/openlibrary\.org\/search\.json\?/, /^https:\/\/openlibrary\.org\/works\/OL\d+W\/editions\.json\?/, /^https:\/\/openlibrary\.org\/isbn\/[0-9Xx]+\.json$/, /^https:\/\/api\.crossref\.org\/works\?/];
-const patient = (impl) => (url, init = {}) => impl(url, { ...init, signal: AbortSignal.timeout(REQUEST_MS) });
+const patient = (impl, signal = null) => (url, init = {}) => {
+  const timeout = AbortSignal.timeout(REQUEST_MS);
+  return impl(url, { ...init, signal: signal ? AbortSignal.any([timeout, signal]) : timeout });
+};
 async function getJson(url, fetchImpl) {
   if (!ALLOWED.some(re => re.test(url))) throw new Error('this lookup address is not allowed');
   const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error' });
@@ -38,7 +41,7 @@ const SCHEMA = { type: 'object', additionalProperties: false, required: ['books'
 const CASE_SCHEMA = { type: 'object', additionalProperties: false, required: ['titles'], properties: { titles: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['n', 'sentenceCase'], properties: { n: { type: 'integer' }, sentenceCase: { type: 'string' } } } } } };
 
 function candidateMessage({ system, subject, topics }) {
-  return { system, schema: SCHEMA, user: JSON.stringify({
+  return { system, schema: SCHEMA, maxTokens: 4096, user: JSON.stringify({
     task: 'Name candidate reference books and journal articles for the references of this course. A library catalogue will confirm each one, so you only name them.',
     subject, weeklyTopics: topics,
     format: {
@@ -167,10 +170,10 @@ function textOf({ kind, parts }) {
 }
 
 // APA sentence case, by the AI, as a change of capital letters ONLY: a title that differs in any letter from the catalogue's keeps the catalogue's spelling. One request for all titles; never throws.
-async function sentenceCase(entries, { ask, system }) {
-  if (!entries.length || typeof ask !== 'function') return;
+async function sentenceCase(entries, { ask, system, signal } = {}) {
+  if (!entries.length || typeof ask !== 'function' || signal?.aborted) return;
   try {
-    const message = { system, schema: CASE_SCHEMA, user: JSON.stringify({
+    const message = { system, schema: CASE_SCHEMA, maxTokens: 2048, effort: 'low', user: JSON.stringify({
       task: 'Rewrite each title in APA 7 sentence case.',
       titles: entries.map((e, i) => ({ n: i, title: e.parts.title })),
       rules: ['Capitalize only the first word, the first word after a colon, and proper nouns, names of languages and tools, and acronyms (Java, Python, SQL, Fourier, Philippine).', 'Change only capitalization: every letter, word and punctuation mark stays exactly as given. Do not add, remove, translate or correct anything.'],
@@ -186,8 +189,10 @@ async function sentenceCase(entries, { ask, system }) {
 
 // opts: ask (the generator's provider call), system, subject, topics (the weekly topics), fetchImpl, year, newId.
 // -> { items: [{ id, t }] (books), articles: [{ id, t }], checked, kept, rejected: [{ title, reason }] }. Never throws.
-async function suggestReferences({ ask, system, subject, topics = [], fetchImpl = patient(fetch), year = new Date().getFullYear(), newId = (p) => p + Math.random().toString(36).slice(2, 10) } = {}) {
+async function suggestReferences({ ask, system, subject, topics = [], fetchImpl, year = new Date().getFullYear(), newId = (p) => p + Math.random().toString(36).slice(2, 10), signal = null } = {}) {
   const none = (note) => ({ items: [], articles: [], tooOld: 0, checked: 0, kept: 0, rejected: [], note });
+  if (signal?.aborted) return none('cancelled');
+  const httpFetch = fetchImpl || patient(fetch, signal);
   let books = [], articles = [];
   try {
     const body = JSON.parse(await ask(candidateMessage({ system, subject, topics })));
@@ -195,20 +200,23 @@ async function suggestReferences({ ask, system, subject, topics = [], fetchImpl 
     books = (Array.isArray(body.books) ? body.books : []).filter(ok).map(c => ({ ...c, kind: 'book' }));
     articles = (Array.isArray(body.articles) ? body.articles : []).filter(ok).map(c => ({ ...c, kind: 'article' }));
   } catch (error) { return none('the AI could not name candidates: ' + clean(error && error.message).slice(0, 120)); }
+  if (signal?.aborted) return none('cancelled');
   const seen = new Set(), unique = [];
   for (const c of [...books, ...articles]) { const key = c.kind + ':' + clean(c.title).toLowerCase(); if (!seen.has(key)) { seen.add(key); unique.push(c); } }
   const list = [...unique.filter(c => c.kind === 'book').slice(0, MAX_BOOKS), ...unique.filter(c => c.kind === 'article').slice(0, MAX_ARTICLES)];
   const results = [], started = Date.now(), languages = languagesFor(subject);
   for (let i = 0; i < list.length; i += CONCURRENCY) {
+    if (signal?.aborted) return none('cancelled');
     if (i > 0 && Date.now() - started > BUDGET_MS) { results.push(...list.slice(i).map(c => ({ c, rejected: 'not looked up: the time for this step ran out' }))); break; }
     results.push(...await Promise.all(list.slice(i, i + CONCURRENCY).map(async c => {
-      try { return { c, ...(await (c.kind === 'article' ? verifyArticle : verifyBook)(c, { fetchImpl, year, languages })) }; } catch (error) { return { c, rejected: 'lookup failed: ' + clean(error && error.message).slice(0, 100) }; }
+      try { return { c, ...(await (c.kind === 'article' ? verifyArticle : verifyBook)(c, { fetchImpl: httpFetch, year, languages })) }; } catch (error) { return { c, rejected: 'lookup failed: ' + clean(error && error.message).slice(0, 100) }; }
     })));
   }
+  if (signal?.aborted) return none('cancelled');
   const confirmed = results.filter(r => r.parts);
   const pick = (kind, limit) => confirmed.filter(r => r.kind === kind).sort((a, b) => b.year - a.year).slice(0, limit);
   const chosen = [...pick('book', KEEP_BOOKS), ...pick('article', KEEP_ARTICLES)];
-  await sentenceCase(chosen, { ask, system });
+  await sentenceCase(chosen, { ask, system, signal });
   // the checker's own APA rule has the last word on every text
   const build = (kind) => { const seenText = new Set(); return chosen.filter(r => r.kind === kind).map(r => textOf(r)).filter(t => !seenText.has(t) && seenText.add(t)).filter(t => parseReference(t, { year }).format.status !== 'FAIL').map(t => ({ id: newId(kind === 'book' ? 'b' : 'o'), t })); };
   const items = build('book'), articlesOut = build('article');

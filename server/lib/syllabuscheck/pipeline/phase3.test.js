@@ -67,9 +67,9 @@ test('provider: worst cases are released when a request settles, so a $2 cap is 
   const send = fakeSend({ costPerRequest: 0.01 });
   const provider = claudeProvider({ env: ENV, maxCostUsd: 2, send });
   const result = await pipeline.check(T.conforming(), null, { ask: provider.ask, model: provider.model, year: 2026 });
-  assert.equal(send.calls.length, 20);
+  assert.equal(send.calls.length, 8);
   assert.equal(result.summary.complete, true);
-  assert.equal(provider.usage().budget.spentUsd, 0.2);
+  assert.equal(provider.usage().budget.spentUsd, 0.08);
 });
 
 test('provider: a timed-out request (it may have been billed) settles at its worst case', () => {
@@ -88,10 +88,10 @@ test('provider: a failed request is counted, its usage kept, and the error passe
   const result = await pipeline.check(T.conforming(), null, { ask: provider.ask, model: provider.model, year: 2026 });
   assert.equal(result.summary.complete, false);
   assert.ok(result.judged.results.every(r => r.status === 'not_checked'));
-  assert.equal(provider.usage().failures, 20);
+  assert.equal(provider.usage().failures, 8);
 });
 
-test('through the real Claude client: rules and syllabus context go as two cached system blocks, identical for every request of a check', async () => {
+test('through the real Claude client: rules, checklists, examples and syllabus context go as four cached system blocks, identical for every request of a check', async () => {
   const calls = [];
   const transport = async (url, init) => {
     const body = JSON.parse(init.body);
@@ -104,10 +104,10 @@ test('through the real Claude client: rules and syllabus context go as two cache
   const provider = claudeProvider({ env: ENV, maxCostUsd: 2, transport });
   const result = await pipeline.check(T.conforming(), null, { ask: provider.ask, model: provider.model, year: 2026 });
   assert.equal(result.summary.misalignments, 0);
-  assert.equal(calls.length, 20);
-  assert.ok(calls.every(b => b.system.length === 2 && b.system.every(block => block.cache_control?.type === 'ephemeral')));
+  assert.equal(calls.length, 8);
+  assert.ok(calls.every(b => b.system.length === 4 && b.system.every(block => block.cache_control?.type === 'ephemeral')));
   assert.equal(new Set(calls.map(b => JSON.stringify(b.system))).size, 1);
-  assert.equal(provider.usage().cacheReadInputTokens, 30000);
+  assert.equal(provider.usage().cacheReadInputTokens, 12000);
 });
 
 test('the Claude client still sends a single text system prompt exactly as before', async () => {
@@ -165,12 +165,12 @@ test('paid-run script: dry run by default; a live run needs --confirm-paid, a ca
   assert.ok(script.outDir.includes(path.join('docs', 'ai-checker-replan-run')));
 });
 
-test('synthetic syllabus: the fixed rules find the 4 planted problems that need no AI, and 20 requests check the rest', async () => {
+test('synthetic syllabus: the fixed rules find the 4 planted problems that need no AI, and 8 packed requests check the rest', async () => {
   const content = syntheticSyllabus();
   const result = await pipeline.check(content, MASTERS, { year: 2026 });
   const found = plantedReport(result).filter(p => p.found).map(p => p.id);
   assert.deepEqual(found, ['P2', 'P4', 'P5', 'P7']);
-  assert.equal(script.requestsOf(require('./extract').extract(content, MASTERS)).requests, 20);
+  assert.equal(script.requestsOf(require('./extract').extract(content, MASTERS)).requests, 8);
   assert.ok(JSON.stringify(content).includes('synthetic'));
 });
 

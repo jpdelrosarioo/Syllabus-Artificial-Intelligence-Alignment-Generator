@@ -278,10 +278,12 @@ async function officialize({ noAi, content, masters, env = process.env, db, tran
     return provider.rewrite(...args);
   } : undefined;
   // Verify references against Open Library & Crossref on live checks (unless SYLLABUS_CHECK_REFERENCE_LOOKUP=off); offline tests with injected providers skip live lookups unless `lookup` is passed.
-  const lookupOpt = lookup !== undefined ? lookup : (!injectedProvider && String(env.SYLLABUS_CHECK_REFERENCE_LOOKUP ?? 'on').trim().toLowerCase() !== 'off' ? {} : null);
+  const baseLookup = lookup !== undefined ? lookup : (!injectedProvider && String(env.SYLLABUS_CHECK_REFERENCE_LOOKUP ?? 'on').trim().toLowerCase() !== 'off' ? {} : null);
+  const knownLinks = Array.isArray(h.links) && h.links.length ? new Map(h.links.filter(l => l && l.url).map(l => [l.url, l])) : null;
+  const lookupOpt = baseLookup ? (baseLookup.knownLinks || !knownLinks ? baseLookup : { ...baseLookup, knownLinks }) : null;
   const opts = { ask, store, model: provider.model, year, ...(concurrency ? { concurrency } : {}), ...(lookupOpt ? { lookup: lookupOpt } : {}) };
   const result = await check(content, masters, opts);
-  const plan = result.summary.complete && !(signal && signal.aborted) ? await buildPlan(content, masters, { ...opts, rewrite }) : null;
+  const plan = result.summary.complete && !(signal && signal.aborted) ? await buildPlan(content, masters, { ...opts, rewrite, initialResult: result }) : null;
   if (out && typeof out === 'object') Object.assign(out, { result, plan });
   const parts = officialParts(content, result, plan);
   const complete = result.summary.complete;

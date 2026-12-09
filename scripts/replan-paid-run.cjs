@@ -24,16 +24,15 @@ const registerFile = path.join(root, 'docs', 'ai-eval-anthropic', 'spend-registe
 const MAX_COST_LIMIT = 5;
 
 const pipeline = require('../server/lib/syllabuscheck/pipeline');
-const { questionsOf, MAX_QUESTIONS_PER_REQUEST } = require('../server/lib/syllabuscheck/pipeline/judge');
+const { questionsOf, packParts } = require('../server/lib/syllabuscheck/pipeline/judge');
 const { extract } = require('../server/lib/syllabuscheck/pipeline/extract');
 const P = require('../server/lib/syllabuscheck/pipeline/prompt');
 const { syntheticSyllabus, MASTERS, PLANTED, plantedReport } = require('../server/lib/syllabuscheck/pipeline/eval/synthetic');
 const { schemaProblems } = require('../server/lib/syllabuscheck/anthropicSchema');
 
 function requestsOf(map) {
-  const groups = {};
-  for (const q of questionsOf(map)) groups[q.group] = (groups[q.group] || 0) + 1;
-  return { questions: Object.values(groups).reduce((a, b) => a + b, 0), requests: Object.values(groups).reduce((n, size) => n + Math.ceil(size / MAX_QUESTIONS_PER_REQUEST), 0) };
+  const qs = questionsOf(map);
+  return { questions: qs.length, requests: packParts(qs).length };
 }
 
 function parseOptions() {
