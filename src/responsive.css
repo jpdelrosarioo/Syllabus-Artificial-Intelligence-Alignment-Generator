@@ -166,6 +166,13 @@
 @media (max-width: 1279.98px) {
 	.login-panel { padding: 40px 28px; }
 }
+/* Desktop split-screen: keep the left brand panel locked to the viewport so toggling to taller forms scrolls only the right panel. */
+@media (min-width: 1100px) and (min-height: 600px) {
+	.login-page { min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+	.login-brand { height: 100%; }
+	.login-panel { height: 100%; overflow-y: auto; scrollbar-gutter: stable; flex-direction: column; justify-content: flex-start; }
+	.login-panel > .login-card { margin-top: auto; margin-bottom: auto; }
+}
 /* Tablet and phone: the blue brand side is dropped and the logo moves to the upper center of the login panel above the form. */
 @media (max-width: 1099.98px) {
 	.login-page { grid-template-columns: minmax(0, 1fr); min-height: 100dvh; overflow-x: clip; }

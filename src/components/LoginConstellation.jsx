@@ -51,36 +51,68 @@ export default function LoginConstellation() {
 
     let palette = getPalette();
 
-    const seedNodes = () => {
-      const area = width * height;
-      const count = Math.max(28, Math.min(64, Math.round(area / 13500)));
-      const next = [];
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 0.14 + Math.random() * 0.24;
-        next.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: 1.5 + Math.random() * 1.5,
-        });
+    const EDGE_MARGIN = 8;
+
+    const makeNode = (w, h) => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.14 + Math.random() * 0.24;
+      const margin = Math.min(EDGE_MARGIN, Math.floor(Math.min(w, h) / 2));
+      return {
+        x: margin + Math.random() * Math.max(0, w - margin * 2),
+        y: margin + Math.random() * Math.max(0, h - margin * 2),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 1.5 + Math.random() * 1.5,
+      };
+    };
+
+    const resizeNodes = (prevW, prevH, nextW, nextH) => {
+      const area = nextW * nextH;
+      const targetCount = Math.max(28, Math.min(64, Math.round(area / 13500)));
+
+      if (nodes.length === 0 || prevW <= 0 || prevH <= 0) {
+        nodes = Array.from({ length: targetCount }, () => makeNode(nextW, nextH));
+        return;
       }
-      nodes = next;
+
+      const margin = Math.min(EDGE_MARGIN, Math.floor(Math.min(nextW, nextH) / 2));
+      const scaleX = nextW / prevW;
+      const scaleY = nextH / prevH;
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].x = Math.min(nextW - margin, Math.max(margin, nodes[i].x * scaleX));
+        nodes[i].y = Math.min(nextH - margin, Math.max(margin, nodes[i].y * scaleY));
+      }
+
+      if (nodes.length < targetCount) {
+        for (let i = nodes.length; i < targetCount; i++) {
+          nodes.push(makeNode(nextW, nextH));
+        }
+      } else if (nodes.length > targetCount) {
+        nodes.length = targetCount;
+      }
     };
 
     const resize = () => {
       const rect = host.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (rect.width < 1 || rect.height < 1) return;
+
+      const nextW = Math.round(rect.width);
+      const nextH = Math.round(rect.height);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (nextW === width && nextH === height && nextDpr === dpr && nodes.length > 0) return;
+
+      const prevW = width;
+      const prevH = height;
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seedNodes();
-      if (reducedMotion) drawFrame(false);
+      resizeNodes(prevW, prevH, width, height);
+      drawFrame(false);
     };
 
     const drawFrame = (advance) => {
@@ -88,16 +120,17 @@ export default function LoginConstellation() {
       const linkDist = 138;
       const cursorDist = 185;
 
-      if (advance) {
+      if (advance && width > 0 && height > 0) {
+        const margin = Math.min(EDGE_MARGIN, Math.floor(Math.min(width, height) / 2));
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
           n.x += n.vx;
           n.y += n.vy;
 
-          if (n.x < 8) { n.x = 8; n.vx = Math.abs(n.vx); }
-          else if (n.x > width - 8) { n.x = width - 8; n.vx = -Math.abs(n.vx); }
-          if (n.y < 8) { n.y = 8; n.vy = Math.abs(n.vy); }
-          else if (n.y > height - 8) { n.y = height - 8; n.vy = -Math.abs(n.vy); }
+          if (n.x < margin) { n.x = margin; n.vx = Math.abs(n.vx); }
+          else if (n.x > width - margin) { n.x = width - margin; n.vx = -Math.abs(n.vx); }
+          if (n.y < margin) { n.y = margin; n.vy = Math.abs(n.vy); }
+          else if (n.y > height - margin) { n.y = height - margin; n.vy = -Math.abs(n.vy); }
 
           if (pointer.active) {
             const dx = pointer.x - n.x;
