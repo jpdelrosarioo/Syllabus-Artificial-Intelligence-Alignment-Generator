@@ -1,50 +1,316 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Check,
-  CheckCircle,
   List,
-  Moon,
+  Play,
   Plus,
-  SealCheck,
-  Sun,
+  SpeakerHigh,
+  SpeakerSlash,
   X,
 } from '@phosphor-icons/react';
 import { LANDING_COPY as C } from '../data/landingContent';
-import { getAppearance, resolveAppearance, setAppearance } from '../lib/appearance';
 import '../landing.css';
 
-function currentResolvedTheme() {
-  const pref = getAppearance();
-  const sysDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return resolveAppearance(pref, sysDark);
+function HeroMediaSkeleton({ hidden = false }) {
+  return (
+    <div
+      className={`lp-media-skeleton ${hidden ? 'is-hidden' : ''}`}
+      aria-hidden="true"
+    >
+      <div className="lp-mskel-top">
+        <span className="lp-skel lp-skel-pill lp-mskel-brand" />
+        <span className="lp-skel lp-mskel-sound" />
+      </div>
+      <div className="lp-mskel-body">
+        <div className="lp-mskel-gauge">
+          <span className="lp-skel lp-mskel-ring" />
+          <span className="lp-skel lp-mskel-caption" />
+        </div>
+        <div className="lp-mskel-card">
+          <span className="lp-skel lp-mskel-line-sm" />
+          <span className="lp-skel lp-mskel-bar" />
+          <span className="lp-skel lp-mskel-bar is-mid" />
+          <span className="lp-skel lp-mskel-bar is-short" />
+        </div>
+      </div>
+      <div className="lp-mskel-foot">
+        <span className="lp-skel lp-skel-pill lp-mskel-subtitle" />
+      </div>
+    </div>
+  );
+}
+
+function WorkspacePreviewSkeleton({ hidden = false }) {
+  return (
+    <div
+      className={`lp-stage-skeleton ${hidden ? 'is-hidden' : ''}`}
+      aria-hidden="true"
+    >
+      <div className="lp-wskel-sidebar">
+        <span className="lp-skel lp-wskel-logo" />
+        <span className="lp-skel lp-wskel-nav is-active" />
+        <span className="lp-skel lp-wskel-nav" />
+        <span className="lp-skel lp-wskel-nav" />
+        <span className="lp-skel lp-wskel-nav is-short" />
+        <span className="lp-skel lp-wskel-nav" />
+      </div>
+      <div className="lp-wskel-main">
+        <div className="lp-wskel-topbar">
+          <span className="lp-skel lp-wskel-title" />
+          <span className="lp-skel lp-skel-pill lp-wskel-chip" />
+        </div>
+        <div className="lp-wskel-metrics">
+          <div className="lp-wskel-stat">
+            <span className="lp-skel lp-wskel-stat-label" />
+            <span className="lp-skel lp-wskel-stat-val" />
+          </div>
+          <div className="lp-wskel-stat">
+            <span className="lp-skel lp-wskel-stat-label" />
+            <span className="lp-skel lp-wskel-stat-val" />
+          </div>
+          <div className="lp-wskel-stat">
+            <span className="lp-skel lp-wskel-stat-label" />
+            <span className="lp-skel lp-wskel-stat-val" />
+          </div>
+        </div>
+        <div className="lp-wskel-table">
+          <span className="lp-skel lp-wskel-row" />
+          <span className="lp-skel lp-wskel-row" />
+          <span className="lp-skel lp-wskel-row is-short" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LandingSkeleton({ ariaLabel }) {
+  return (
+    <div
+      className="lp-root lp-skeleton-page"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label={ariaLabel}
+    >
+      <header className="lp-nav-wrap" aria-hidden="true">
+        <div className="lp-nav-island lp-skel-nav-left">
+          <span className="lp-skel lp-skel-avatar" />
+          <span className="lp-skel lp-skel-wordmark" />
+          <div className="lp-nav-links lp-skel-nav-links">
+            <span className="lp-skel lp-skel-link" />
+            <span className="lp-skel lp-skel-link is-wide" />
+            <span className="lp-skel lp-skel-link is-wide" />
+            <span className="lp-skel lp-skel-link is-narrow" />
+          </div>
+        </div>
+        <div className="lp-nav-island lp-nav-island-tools">
+          <span className="lp-skel lp-skel-login-btn" />
+        </div>
+      </header>
+
+      <main className="lp-main" aria-hidden="true">
+        <section className="lp-hero-wrap">
+          <div className="lp-container">
+            <div className="lp-hero">
+              <div className="lp-hero-copy">
+                <div className="lp-skel-headline">
+                  <span className="lp-skel lp-skel-h1 is-l1" />
+                  <span className="lp-skel lp-skel-h1 is-l2" />
+                  <span className="lp-skel lp-skel-h1 is-l3" />
+                </div>
+                <div className="lp-skel-subcopy">
+                  <span className="lp-skel lp-skel-p is-p1" />
+                  <span className="lp-skel lp-skel-p is-p2" />
+                  <span className="lp-skel lp-skel-p is-p3" />
+                </div>
+                <div className="lp-hero-actions">
+                  <span className="lp-skel lp-skel-cta is-primary" />
+                  <span className="lp-skel lp-skel-cta is-secondary" />
+                </div>
+              </div>
+
+              <div className="lp-collage">
+                <div className="lp-collage-photo lp-collage-photo-skel">
+                  <HeroMediaSkeleton />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section">
+          <div className="lp-container">
+            <div className="lp-sheet lp-cap-card">
+              <div className="lp-showcase-window">
+                <div className="lp-showcase-stage">
+                  <WorkspacePreviewSkeleton />
+                </div>
+              </div>
+
+              <div className="lp-cap-right">
+                <span className="lp-skel lp-skel-h2 is-first" />
+                <span className="lp-skel lp-skel-h2 is-second" />
+                <span className="lp-skel lp-skel-p lp-skel-cap-sub" />
+                <div className="lp-cap-list">
+                  <span className="lp-skel lp-skel-cap-row" />
+                  <span className="lp-skel lp-skel-cap-row" />
+                  <span className="lp-skel lp-skel-cap-row" />
+                  <span className="lp-skel lp-skel-cap-row" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
 }
 
 export default function LandingPage({ onSignIn, onStudentRegister }) {
-  const [ribbonOpen, setRibbonOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [defOpen, setDefOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [activeScreen, setActiveScreen] = useState('dashboard');
-  const [theme, setTheme] = useState(currentResolvedTheme);
+  const [legalDoc, setLegalDoc] = useState(null);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoReady, setVideoReady] = useState(false);
+  const [loadedScreens, setLoadedScreens] = useState({});
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeNav, setActiveNav] = useState('overview');
+  const [motionEnabled, setMotionEnabled] = useState(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return false;
+    return !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  });
+
   const rootRef = useRef(null);
   const navWrapRef = useRef(null);
-  const defWrapRef = useRef(null);
+  const videoRef = useRef(null);
+  const screenImgRefs = useRef({});
+
+  const markScreenLoaded = useCallback((id) => {
+    setLoadedScreens((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
+
+  // Detect already-cached video or preview images on mount so skeletons clear immediately.
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (vid && vid.readyState >= 2) {
+      setVideoReady(true);
+    }
+    const readyIds = {};
+    for (const scr of C.capabilities.screens) {
+      const img = screenImgRefs.current[scr.id];
+      if (img && img.complete && img.naturalWidth > 0) {
+        readyIds[scr.id] = true;
+      }
+    }
+    if (Object.keys(readyIds).length > 0) {
+      setLoadedScreens((prev) => ({ ...prev, ...readyIds }));
+    }
+  }, []);
+
+  // Scroll-triggered reveal animations via IntersectionObserver (respects prefers-reduced-motion).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+
+    const nodes = Array.from(root.querySelectorAll('[data-lp-reveal]'));
+    if (!motionEnabled) {
+      nodes.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const revealNow = (el) => {
+      el.classList.add('is-visible');
+    };
+
+    const viewportH = window.innerHeight || document.documentElement.clientHeight || 900;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            revealNow(entry.target);
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -6% 0px',
+      },
+    );
+
+    for (const el of nodes) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportH * 0.94) {
+        revealNow(el);
+      } else {
+        observer.observe(el);
+      }
+    }
+
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const onReduceChange = (e) => {
+      if (e.matches) {
+        setMotionEnabled(false);
+        nodes.forEach(revealNow);
+        observer.disconnect();
+      }
+    };
+    media?.addEventListener?.('change', onReduceChange);
+
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener?.('change', onReduceChange);
+    };
+  }, [motionEnabled]);
+
+  // Subtle floating navbar elevation & active section indicator while scrolling.
+  useEffect(() => {
+    let rafId = 0;
+    const sectionIds = C.nav.links.map((item) => item.id);
+
+    const updateScrollState = () => {
+      rafId = 0;
+      const y = window.scrollY || window.pageYOffset || 0;
+      setIsScrolled(y > 24);
+
+      const probe = y + 180;
+      let current = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probe) {
+          current = id;
+        }
+      }
+      setActiveNav(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScrollState);
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen && !defOpen) return undefined;
+    if (!mobileMenuOpen && !legalDoc) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
-        setDefOpen(false);
+        setLegalDoc(null);
       }
     };
     const onPointerDown = (e) => {
       if (mobileMenuOpen && navWrapRef.current && !navWrapRef.current.contains(e.target)) {
         setMobileMenuOpen(false);
-      }
-      if (defOpen && defWrapRef.current && !defWrapRef.current.contains(e.target)) {
-        setDefOpen(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -53,87 +319,69 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [mobileMenuOpen, defOpen]);
+  }, [mobileMenuOpen, legalDoc]);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-    const nodes = root.querySelectorAll('.lp-reveal-item');
-    if (typeof IntersectionObserver === 'undefined') {
-      nodes.forEach((n) => n.classList.add('is-in'));
-      return undefined;
+  const toggleVideoPlay = () => {
+    const el = videoRef.current;
+    if (!el || !videoReady) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+      setVideoPlaying(true);
+    } else {
+      el.pause();
+      setVideoPlaying(false);
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in');
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -48px 0px', threshold: 0.05 },
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setAppearance(next);
-    setTheme(next);
   };
 
-  const marqueeLoop = [...C.hero.collage.marqueeItems, ...C.hero.collage.marqueeItems];
+  const toggleVideoMute = (e) => {
+    e.stopPropagation();
+    const el = videoRef.current;
+    if (!el) return;
+    const nextMuted = !el.muted;
+    el.muted = nextMuted;
+    setVideoMuted(nextMuted);
+    if (!nextMuted && el.paused) {
+      el.play().catch(() => {});
+      setVideoPlaying(true);
+    }
+  };
+
+  const activeScreenReady = Boolean(loadedScreens[activeScreen]);
 
   return (
-    <div ref={rootRef} className="lp-root">
-      {/* 1. Top Announcement Ribbon */}
-      {ribbonOpen && (
-        <div className="lp-ribbon" role="region">
-          <span>{C.ribbon.text}</span>
-          <button
-            type="button"
-            className="lp-ribbon-close"
-            aria-label={C.ribbon.dismissLabel}
-            onClick={() => setRibbonOpen(false)}
-          >
-            <X size={15} weight="bold" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      {/* 2. Dual-Pill Floating Frosted Sticky Navbar */}
-      <header ref={navWrapRef} className="lp-nav-wrap">
-        <div className="lp-nav-pill">
+    <div ref={rootRef} className={`lp-root ${motionEnabled ? 'lp-motion-ready' : ''}`}>
+      {/* 1. Larpr-Style Floating Split Translucent Navbar (slightly-rounded square) */}
+      <header ref={navWrapRef} className={`lp-nav-wrap ${isScrolled ? 'is-scrolled' : ''}`}>
+        <div className="lp-nav-island">
           <a href="#overview" className="lp-brand" onClick={() => setMobileMenuOpen(false)}>
             <img src="/cite-logo.png" alt={C.institution} />
             <span>{C.brand}</span>
           </a>
           <nav className="lp-nav-links" aria-label={C.brandTitle}>
             {C.nav.links.map((item) => (
-              <a key={item.id} href={`#${item.id}`}>{item.label}</a>
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeNav === item.id ? 'is-active' : undefined}
+              >
+                {item.label}
+              </a>
             ))}
           </nav>
         </div>
 
-        <div className="lp-nav-pill">
-          <button
-            type="button"
-            className="lp-icon-pill"
-            aria-label={C.nav.themeLabel}
-            onClick={toggleTheme}
-          >
-            {theme === 'light' ? <Moon size={16} weight="bold" aria-hidden="true" /> : <Sun size={16} weight="bold" aria-hidden="true" />}
+        <div className="lp-nav-island lp-nav-island-tools">
+          <button type="button" className="lp-nav-login" onClick={onSignIn}>
+            {C.nav.logIn}
           </button>
           <button
             type="button"
-            className="lp-icon-pill lp-nav-menu-btn"
+            className="lp-icon-btn lp-nav-menu-btn"
             aria-label={C.nav.menuLabel}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((v) => !v)}
           >
-            {mobileMenuOpen ? <X size={16} weight="bold" aria-hidden="true" /> : <List size={16} weight="bold" aria-hidden="true" />}
+            {mobileMenuOpen ? <X size={18} weight="bold" aria-hidden="true" /> : <List size={18} weight="bold" aria-hidden="true" />}
           </button>
         </div>
 
@@ -150,377 +398,237 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                 </a>
               ))}
             </nav>
-            <div className="lp-mobile-actions">
-              <button
-                type="button"
-                className="lp-btn lp-btn-primary lp-btn-sm lp-btn-wide"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onSignIn();
-                }}
-              >
-                <span>{C.nav.signIn}</span>
-                <ArrowRight size={14} weight="bold" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="lp-btn lp-btn-outline lp-btn-sm lp-btn-wide"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onStudentRegister();
-                }}
-              >
-                {C.nav.studentRegister}
-              </button>
-            </div>
           </div>
         )}
       </header>
 
       <main className="lp-main">
-        {/* 3. Hero Section */}
+        {/* 2. Hero Section */}
         <section id="overview" className="lp-hero-wrap">
-          <div className="lp-hero-wash" aria-hidden="true" />
           <div className="lp-container">
             <div className="lp-hero">
-              <div>
-                <div className="lp-proof-row">
-                  <span className="lp-seal-stack" aria-hidden="true">
-                    {C.hero.avatars.map((av) => (
-                      <img key={av.src} src={av.src} alt="" />
-                    ))}
-                  </span>
-                  <span className="lp-count-pill">{C.hero.badgeCount}</span>
-                  <span className="lp-proof-text">{C.hero.badgeLabel}</span>
-                </div>
-
-                <h1 className="lp-h1">
+              <div className="lp-hero-copy">
+                <h1 className="lp-h1 lp-enter" style={{ '--lp-delay': '0ms' }}>
                   {C.hero.headlineLine1}
                   <br />
                   {C.hero.headlineLine2}
                 </h1>
 
-                <p className="lp-hero-sub">
+                <p className="lp-hero-sub lp-enter" style={{ '--lp-delay': '80ms' }}>
                   {C.hero.subPrefix}
-                  <span className="lp-inline-mark">{C.brand}</span>
+                  {' '}
+                  <span className="lp-inline-mark">
+                    <img src="/cite-logo.png" alt="" aria-hidden="true" />
+                    {C.brand}
+                  </span>
+                  {' '}
                   {C.hero.subSuffix}
                 </p>
 
-                <div className="lp-hero-actions">
+                <div className="lp-hero-actions lp-enter" style={{ '--lp-delay': '155ms' }}>
                   <button type="button" className="lp-btn lp-btn-primary" onClick={onSignIn}>
                     <span>{C.hero.primaryCta}</span>
-                    <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                    <ArrowRight size={17} weight="bold" aria-hidden="true" />
                   </button>
-                  <button type="button" className="lp-btn lp-btn-outline" onClick={onStudentRegister}>
+                  <button type="button" className="lp-btn lp-btn-secondary" onClick={onStudentRegister}>
                     {C.hero.secondaryCta}
                   </button>
                 </div>
-
-                <p className="lp-hero-caption">{C.hero.caption}</p>
               </div>
 
-              {/* Right Layered Collage */}
-              <div className="lp-collage">
-                <div className="lp-collage-photo">
-                  <img src="/landing/hero-faculty.jpg" alt={C.hero.collage.photoAlt} />
-                </div>
-
-                <div className="lp-float-stat">
-                  <div className="lp-float-head">{C.hero.collage.statTitle}</div>
-                  <svg className="lp-sparkline" viewBox="0 0 200 44" fill="none" aria-hidden="true">
-                    <path d="M4 38 L44 31 L84 26 L124 17 L162 12 L196 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--btn-primary)' }} />
-                    <circle cx="196" cy="5" r="4" style={{ fill: 'var(--btn-primary)' }} />
-                  </svg>
-                  <div className="lp-float-metric">{C.hero.collage.statValue}</div>
-                  <p className="lp-float-sub">{C.hero.collage.statCaption}</p>
-                  <a href="#preview" className="lp-float-link" onClick={() => setActiveScreen('checker')}>
-                    <span>{C.hero.collage.statCta}</span>
-                    <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                  </a>
-                </div>
-
-                <div className="lp-float-marquee">
-                  <div className="lp-float-head">{C.hero.collage.marqueeTitle}</div>
-                  <div className="lp-marquee-viewport">
-                    <div className="lp-marquee-track">
-                      {marqueeLoop.map((item, idx) => (
-                        <span key={`${item}-${idx}`} className="lp-marquee-chip">{item}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <a href="#features" className="lp-float-link">
-                    <span>{C.hero.collage.marqueeCta}</span>
-                    <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                  </a>
-                </div>
-
-                <div className="lp-float-telemetry">
-                  <div className="lp-telemetry-top lp-mono">
-                    <span className="lp-telemetry-id">{C.hero.collage.telemetryId}</span>
-                    <span className="lp-telemetry-badge">{C.hero.collage.telemetryStatus}</span>
-                  </div>
-                  <div className="lp-telemetry-lines lp-mono">
-                    {C.hero.collage.telemetryLines.map((line) => (
-                      <div key={line.left} className="lp-telemetry-line">
-                        <span>{line.left}</span>
-                        <span>{line.right}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <a href="#approval-record" className="lp-telemetry-link">
-                    <span>{C.hero.collage.telemetryCta}</span>
-                    <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                  </a>
+              {/* Clean Larger 16:9 MP4 Video Frame (with loading skeleton container) */}
+              <div className="lp-collage lp-enter lp-enter-media" style={{ '--lp-delay': '120ms' }}>
+                <div
+                  className={`lp-collage-photo ${videoReady ? 'is-ready' : 'is-loading'}`}
+                  aria-busy={!videoReady}
+                  aria-label={!videoReady ? C.hero.video.loadingLabel : undefined}
+                >
+                  <HeroMediaSkeleton hidden={videoReady} />
+                  <video
+                    ref={videoRef}
+                    className={`lp-hero-video ${videoReady ? 'is-ready' : ''}`}
+                    src={C.hero.video.src}
+                    poster={C.hero.video.poster}
+                    aria-label={C.hero.video.ariaLabel}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedData={() => setVideoReady(true)}
+                    onCanPlay={() => setVideoReady(true)}
+                    onError={() => setVideoReady(true)}
+                    onClick={toggleVideoPlay}
+                    onPlay={() => setVideoPlaying(true)}
+                    onPause={() => setVideoPlaying(false)}
+                  />
+                  {videoReady && !videoPlaying && (
+                    <span className="lp-video-paused-badge" aria-hidden="true">
+                      <Play size={26} weight="fill" />
+                    </span>
+                  )}
+                  {videoReady && (
+                    <button
+                      type="button"
+                      className={`lp-video-sound-btn ${!videoMuted ? 'is-unmuted' : ''}`}
+                      aria-label={videoMuted ? C.hero.video.unmuteLabel : C.hero.video.muteLabel}
+                      onClick={toggleVideoMute}
+                    >
+                      {videoMuted ? <SpeakerSlash size={18} weight="bold" aria-hidden="true" /> : <SpeakerHigh size={18} weight="bold" aria-hidden="true" />}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. Interactive Definition & Standards Strip */}
-        <section className="lp-section lp-reveal-item">
+        {/* 3. Live Workspace Preview (White Borderless Card + Warm Cream Rows) */}
+        <section id="preview" className="lp-section">
           <div className="lp-container">
-            <div className="lp-def-card">
-              <h2 className="lp-h2">
-                {C.definition.headingPrefix}
-                <span
-                  ref={defWrapRef}
-                  className="lp-highlight-wrap"
-                  onMouseEnter={() => setDefOpen(true)}
-                  onMouseLeave={() => setDefOpen(false)}
+            <div className="lp-sheet lp-cap-card" data-lp-reveal="sheet">
+              <div className="lp-showcase-window" data-lp-reveal="media" style={{ '--lp-delay': '90ms' }}>
+                <div
+                  className="lp-showcase-stage"
+                  aria-busy={!activeScreenReady}
+                  aria-label={!activeScreenReady ? C.capabilities.loadingLabel : undefined}
                 >
-                  <button
-                    type="button"
-                    className="lp-highlight-pill"
-                    aria-expanded={defOpen}
-                    onClick={() => setDefOpen((v) => !v)}
-                  >
-                    {C.definition.highlightTerm}
-                  </button>
-                  {defOpen && (
-                    <div className="lp-popover" role="tooltip">
-                      <div className="lp-popover-word">{C.definition.popover.word}</div>
-                      <div className="lp-popover-phonetic lp-mono">{C.definition.popover.phonetic}</div>
-                      <p>{C.definition.popover.def1}</p>
-                      <p>{C.definition.popover.def2}</p>
-                      <blockquote>{C.definition.popover.example}</blockquote>
-                    </div>
-                  )}
-                </span>
-                {C.definition.headingSuffix}
+                  <WorkspacePreviewSkeleton hidden={activeScreenReady} />
+                  {C.capabilities.screens.map((scr) => {
+                    const isActive = scr.id === activeScreen;
+                    const isLoaded = Boolean(loadedScreens[scr.id]);
+                    return (
+                      <img
+                        key={scr.id}
+                        ref={(el) => { screenImgRefs.current[scr.id] = el; }}
+                        src={scr.src}
+                        alt={scr.alt}
+                        aria-hidden={!isActive}
+                        decoding="async"
+                        onLoad={() => markScreenLoaded(scr.id)}
+                        onError={() => markScreenLoaded(scr.id)}
+                        className={`lp-showcase-img ${isActive && isLoaded ? 'is-active' : ''}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lp-cap-right">
+                <h2 className="lp-h2" data-lp-reveal="up" style={{ '--lp-delay': '60ms' }}>
+                  {C.capabilities.headingLead}
+                  <br />
+                  <span className="lp-h2-accent">{C.capabilities.headingAccent}</span>
+                </h2>
+                <p className="lp-cap-sub" data-lp-reveal="up" style={{ '--lp-delay': '120ms' }}>
+                  {C.capabilities.sub}
+                </p>
+
+                <div className="lp-cap-list" role="tablist" aria-label={C.capabilities.headingAccent}>
+                  {C.capabilities.pills.map((pill, idx) => {
+                    const isActive = activeScreen === pill.screenId;
+                    return (
+                      <button
+                        key={pill.title}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        data-lp-reveal="up"
+                        style={{ '--lp-delay': `${150 + idx * 55}ms` }}
+                        className={`lp-cap-row ${isActive ? 'is-active' : ''}`}
+                        onClick={() => setActiveScreen(pill.screenId)}
+                      >
+                        <span className="lp-cap-dot" aria-hidden="true">
+                          <Check size={12} weight="bold" />
+                        </span>
+                        <span className="lp-cap-text">
+                          <strong>{pill.title}</strong>
+                          <small>{pill.detail}</small>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. How It Works (3-Step Timeline + 4-Column Roles on White Borderless Sheet) */}
+        <section id="workflow" className="lp-section">
+          <div className="lp-container">
+            <div className="lp-sheet lp-steps-card" data-lp-reveal="sheet">
+              <h2 className="lp-h2 lp-steps-heading" data-lp-reveal="up">
+                {C.steps.headingLine1}
+                <br />
+                {C.steps.headingLine2}
               </h2>
 
-              <p className="lp-strip-caption">{C.definition.stripCaption}</p>
-              <div className="lp-strip-grid">
-                {C.definition.stripItems.map((item) => (
-                  <span key={item} className="lp-strip-item lp-mono">{item}</span>
+              <div className="lp-stepper" data-lp-reveal="stepper">
+                {C.steps.items.map((step, idx) => (
+                  <div
+                    key={step.num}
+                    className="lp-step-node"
+                    data-lp-reveal="up"
+                    style={{ '--lp-delay': `${90 + idx * 95}ms` }}
+                  >
+                    <div className="lp-step-num">{step.num}</div>
+                    <h3>{step.title}</h3>
+                    <p>{step.desc}</p>
+                  </div>
+                ))}
+                <div
+                  className="lp-step-end"
+                  data-lp-reveal="pop"
+                  style={{ '--lp-delay': '380ms' }}
+                >
+                  {C.steps.endBadge}
+                </div>
+              </div>
+
+              <hr className="lp-divider" data-lp-reveal="fade" />
+
+              <h3 className="lp-roles-head" data-lp-reveal="up">
+                {C.steps.rolesHeading}
+              </h3>
+              <div className="lp-roles-grid">
+                {C.steps.roles.map((role, idx) => (
+                  <div
+                    key={role.title}
+                    className="lp-role-col"
+                    data-lp-reveal="up"
+                    style={{ '--lp-delay': `${70 + idx * 75}ms` }}
+                  >
+                    <h4>{role.title}</h4>
+                    <p>{role.desc}</p>
+                    <div className="lp-role-meta">
+                      <strong>{role.focus}</strong>
+                      <span>{role.sub}</span>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* 5. Complete System Features (6 Non-Redundant Pillars) */}
-        <section id="features" className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-center-head">
-              <h2 className="lp-h2">
-                {C.features.headingLead}{' '}
-                <span className="lp-h2-accent">{C.features.headingHighlight}</span>
-              </h2>
-              <p className="lp-center-sub">{C.features.sub}</p>
-            </div>
-
-            <div className="lp-bento-grid lp-features-grid">
-              {C.features.cards.map((card) => (
-                <article key={card.title} className="lp-bento-card">
-                  <div>
-                    <span className="lp-feature-tag lp-mono">{card.tag}</span>
-                    <h3>{card.title}</h3>
-                    <p>{card.desc}</p>
-                  </div>
-
-                  <ul className="lp-feature-list">
-                    {card.highlights.map((item) => (
-                      <li key={item}>
-                        <Check size={14} weight="bold" aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Interactive Live System Preview */}
-        <section id="preview" className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card-alt lp-cap-card">
-              <div className="lp-showcase">
-                <div className="lp-showcase-tabs" role="tablist">
-                  {C.capabilities.screens.map((scr) => (
-                    <button
-                      key={scr.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeScreen === scr.id}
-                      className={`lp-showcase-tab ${activeScreen === scr.id ? 'is-active' : ''}`}
-                      onClick={() => setActiveScreen(scr.id)}
-                    >
-                      {scr.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="lp-showcase-window">
-                  <div className="lp-showcase-chrome" aria-hidden="true">
-                    <span className="lp-chrome-dot" />
-                    <span className="lp-chrome-dot" />
-                    <span className="lp-chrome-dot" />
-                  </div>
-                  <div className="lp-showcase-stage">
-                    {C.capabilities.screens.map((scr) => {
-                      const isActive = scr.id === activeScreen;
-                      return (
-                        <img
-                          key={scr.id}
-                          src={scr.src}
-                          alt={scr.alt}
-                          aria-hidden={!isActive}
-                          decoding="async"
-                          className={`lp-showcase-img ${isActive ? 'is-active' : ''}`}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="lp-h2">
-                  {C.capabilities.headingLead}{' '}
-                  <span className="lp-h2-accent">{C.capabilities.headingAccent}</span>
-                </h2>
-                <p className="lp-cap-sub">{C.capabilities.sub}</p>
-                <div className="lp-cap-pills">
-                  {C.capabilities.pills.map((pill) => (
-                    <button
-                      key={pill.title}
-                      type="button"
-                      className={`lp-cap-pill ${activeScreen === pill.screenId ? 'is-active' : ''}`}
-                      onClick={() => setActiveScreen(pill.screenId)}
-                    >
-                      <span className="lp-cap-check" aria-hidden="true">
-                        <Check size={14} weight="bold" />
-                      </span>
-                      <div>
-                        <strong>{pill.title}</strong>
-                        <small>{pill.detail}</small>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. End-to-End Workflow & Academic Roles */}
-        <section id="workflow" className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-card lp-steps-card">
-              <div className="lp-steps-photo">
-                <img src="/landing/workflow-banner.jpg" alt={C.steps.bannerAlt} loading="lazy" />
-                <div className="lp-steps-photo-overlay">
-                  <strong>{C.steps.bannerTag}</strong>
-                  <span className="lp-mono">{C.steps.bannerMeta}</span>
-                </div>
-              </div>
-              <div className="lp-steps-body">
-                <h2 className="lp-h2">{C.steps.heading}</h2>
-                <div className="lp-stepper">
-                  {C.steps.items.map((step) => (
-                    <div key={step.num} className="lp-step-node">
-                      <div className="lp-step-num lp-mono">{step.num}</div>
-                      <h3>{step.title}</h3>
-                      <p>{step.desc}</p>
-                    </div>
-                  ))}
-                  <div className="lp-step-end">{C.steps.endBadge}</div>
-                </div>
-
-                <hr className="lp-divider" />
-
-                <h3 className="lp-roles-head">{C.steps.rolesHeading}</h3>
-                <div className="lp-roles-grid">
-                  {C.steps.roles.map((role) => (
-                    <div key={role.title} className="lp-role-col">
-                      <h3>{role.title}</h3>
-                      <p>{role.desc}</p>
-                      <div className="lp-role-meta">
-                        <div className="lp-role-primary">{role.primaryTags}</div>
-                        <div className="lp-role-secondary">{role.secondaryTags}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 8. Verified Approval Record Showcase */}
-        <section id="approval-record" className="lp-section-lg lp-reveal-item">
+        {/* 5. Open Cream-Canvas FAQ */}
+        <section id="faq" className="lp-section lp-faq-section">
           <div className="lp-container-narrow">
-            <div className="lp-center-head">
-              <h2 className="lp-h2">{C.certificate.heading}</h2>
-            </div>
-
-            <div className="lp-cert-wrap">
-              <div className="lp-cert-paper">
-                <div className="lp-cert-top">
-                  <span className="lp-cert-eyebrow">{C.certificate.eyebrow}</span>
-                  <span className="lp-cert-seal">
-                    <SealCheck size={15} weight="fill" aria-hidden="true" />
-                    {C.certificate.sealText}
-                  </span>
-                </div>
-                <p className="lp-cert-title">{C.certificate.title}</p>
-                <h3 className="lp-cert-subject">{C.certificate.subject}</h3>
-                <p className="lp-cert-body">{C.certificate.body}</p>
-                <div className="lp-cert-signoffs">
-                  {C.certificate.signoffs.map((s) => (
-                    <span key={s} className="lp-chip-blue">{s}</span>
-                  ))}
-                </div>
-                <div className="lp-cert-meta lp-mono">
-                  <div>
-                    <small>{C.certificate.idLabel}</small>
-                    <strong>{C.certificate.idValue}</strong>
-                  </div>
-                  <div>
-                    <small>{C.certificate.metaLabel}</small>
-                    <strong>{C.certificate.metaValue}</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. FAQ Accordion */}
-        <section id="faq" className="lp-section-lg lp-reveal-item">
-          <div className="lp-container-narrow">
-            <div className="lp-faq-head">
-              <h2 className="lp-h2">{C.faq.heading}</h2>
-            </div>
+            <h2 className="lp-h2 lp-faq-heading" data-lp-reveal="up">
+              {C.faq.heading}
+            </h2>
 
             <div className="lp-faq-list">
               {C.faq.items.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div key={item.q} className={`lp-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <div
+                    key={item.q}
+                    data-lp-reveal="up"
+                    style={{ '--lp-delay': `${50 + idx * 55}ms` }}
+                    className={`lp-faq-item ${isOpen ? 'is-open' : ''}`}
+                  >
                     <button
                       type="button"
                       className="lp-faq-trigger"
@@ -528,50 +636,24 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
                       onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     >
                       <span>{item.q}</span>
-                      <Plus size={18} weight="bold" className="lp-faq-icon" aria-hidden="true" />
+                      <Plus size={20} weight="regular" className="lp-faq-icon" aria-hidden="true" />
                     </button>
-                    {isOpen && <p className="lp-faq-answer">{item.a}</p>}
+                    <div className="lp-faq-panel" aria-hidden={!isOpen}>
+                      <div className="lp-faq-panel-inner">
+                        <p className="lp-faq-answer">{item.a}</p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
         </section>
-
-        {/* 10. Pre-Footer Portal Summary */}
-        <section className="lp-section-lg lp-reveal-item">
-          <div className="lp-container">
-            <div className="lp-final-cta">
-              <div className="lp-final-inner">
-                <span className="lp-final-pill">{C.finalCta.pill}</span>
-                <h2 className="lp-h2">{C.finalCta.heading}</h2>
-
-                <div className="lp-stat-tiles">
-                  {C.finalCta.stats.map((st) => (
-                    <div key={st.label} className="lp-stat-tile">
-                      <strong className="lp-mono">{st.value}</strong>
-                      <span>{st.label}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <ul className="lp-trust-list">
-                  {C.finalCta.trust.map((line) => (
-                    <li key={line}>
-                      <CheckCircle size={18} weight="fill" aria-hidden="true" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* 11. Dark Footer */}
+      {/* 6. Clean Near-Black Larpr-Style Footer */}
       <footer className="lp-footer">
-        <div className="lp-footer-inner">
+        <div className="lp-container" data-lp-reveal="up">
           <div className="lp-footer-grid">
             <div>
               <div className="lp-footer-brand">
@@ -595,31 +677,65 @@ export default function LandingPage({ onSignIn, onStudentRegister }) {
             <div className="lp-footer-col">
               <h4>{C.footer.col2Title}</h4>
               <ul>
-                {C.footer.col2Items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="lp-footer-col">
-              <h4>{C.footer.col3Title}</h4>
-              <ul>
                 <li>
-                  <button type="button" onClick={onSignIn}>{C.footer.signInLink}</button>
+                  <a href={`mailto:${C.footer.contactEmail}`}>{C.footer.contactEmail}</a>
                 </li>
-                <li>
-                  <button type="button" onClick={onStudentRegister}>{C.footer.registerLink}</button>
-                </li>
+                <li>{C.footer.contactNote}</li>
               </ul>
             </div>
           </div>
 
           <div className="lp-footer-bottom">
-            <span>{C.footer.legalNote}</span>
+            <div className="lp-footer-legal">
+              <button type="button" onClick={() => setLegalDoc('privacy')}>{C.footer.privacyLabel}</button>
+              <button type="button" onClick={() => setLegalDoc('terms')}>{C.footer.termsLabel}</button>
+            </div>
             <span>{C.footer.copyright}</span>
           </div>
         </div>
       </footer>
+
+      {legalDoc && createPortal(
+        <div
+          className="lp-modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLegalDoc(null);
+          }}
+        >
+          <div className="lp-modal" role="dialog" aria-modal="true" aria-labelledby="lp-legal-title">
+            <div className="lp-modal-head">
+              <div>
+                <h3 id="lp-legal-title">{C.legal[legalDoc].title}</h3>
+                <p>{C.legal[legalDoc].meta}</p>
+              </div>
+              <button
+                type="button"
+                className="lp-icon-btn"
+                aria-label={C.legal.closeLabel}
+                onClick={() => setLegalDoc(null)}
+              >
+                <X size={18} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="lp-modal-body">
+              <p className="lp-modal-intro">{C.legal[legalDoc].intro}</p>
+              {C.legal[legalDoc].sections.map((sec) => (
+                <section key={sec.heading} className="lp-modal-sec">
+                  <h4>{sec.heading}</h4>
+                  <p>{sec.body}</p>
+                </section>
+              ))}
+            </div>
+            <div className="lp-modal-foot">
+              <button type="button" className="lp-btn lp-btn-primary lp-modal-close" onClick={() => setLegalDoc(null)}>
+                {C.legal.doneLabel}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import ChatModal from './components/ChatModal';
 import ConfirmModal from './components/ConfirmModal';
 import ChangePassword from './components/ChangePassword';
 import Login from './components/Login';
-import LandingPage from './views/LandingPage';
+import LandingPage, { LandingSkeleton } from './views/LandingPage';
 import Sidebar from './components/Sidebar';
 import SyllabusCommentsModal from './components/SyllabusCommentsModal';
 import SyllabusViewModal from './components/SyllabusViewModal';
@@ -590,7 +590,12 @@ export default function App() {
   const nav = navItems.filter(([, , , r]) => (isStudent ? r === 'student' : roleAllows(r, user?.role)));
 
   if (loggingOut) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.logging_out_3df779")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span><p>{translateUI("ui.logging_out_3df779")}</p></div>;
-  if (loading) return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
+  if (loading) {
+    if (publicView === 'landing' && !window.location.hash) {
+      return <LandingSkeleton ariaLabel={translateUI("ui.loading_b04ba4")} />;
+    }
+    return <div className="loading-screen" role="status" aria-live="polite" aria-busy="true" aria-label={translateUI("ui.loading_b04ba4")}><span className="loading-wordmark" aria-hidden="true">{translateUI("ui.cite_brand_5b2e91")}</span></div>;
+  }
   if (!user) {
     return (
       <div key={publicView} className={`public-stage ${publicLeaving ? 'is-leaving' : 'is-entering'}`}>
@@ -599,7 +604,6 @@ export default function App() {
         ) : (
           <Login
             initialMode={publicView === 'register' ? 'register' : 'login'}
-            onBackToLanding={() => openPublicView('landing')}
             onLogin={handleLogin}
             onVerify2fa={handleVerify2fa}
             onGoogleLogin={handleGoogleLogin}

@@ -8,7 +8,6 @@ import ForgotPassword from './ForgotPassword';
 import TwoFactorModal from './TwoFactorModal';
 import LoginConstellation from './LoginConstellation';
 import { Icon } from './ui';
-import { LANDING_COPY } from '../data/landingContent';
 
 const RECENT_KEY = 'sms_recent_logins';
 const MAX_RECENT = 5;
@@ -36,7 +35,7 @@ function removeRecentEmail(email) {
   return next;
 }
 
-export default function Login({ onLogin, onVerify2fa, onGoogleLogin, initialMode = 'login', onBackToLanding }) {
+export default function Login({ onLogin, onVerify2fa, onGoogleLogin, initialMode = 'login' }) {
   const [mode, setMode] = useState(initialMode);
   useEffect(() => { setMode(initialMode); }, [initialMode]);
   const [form, setForm] = useState({ user: '', pass: '' });
@@ -147,12 +146,6 @@ export default function Login({ onLogin, onVerify2fa, onGoogleLogin, initialMode
         </div>
       </section>
       <section className="login-panel">
-        {onBackToLanding && (
-          <button type="button" className="login-back-home" onClick={onBackToLanding}>
-            <span aria-hidden="true">←</span>
-            <span>{LANDING_COPY.brandTitle}</span>
-          </button>
-        )}
         <div className="login-mobile-brand">
           <img className="login-logo" src="/cite-logo.png" alt={translateUI("ui.college_logo_1df91f")} />
         </div>
