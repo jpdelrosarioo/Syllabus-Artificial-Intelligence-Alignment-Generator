@@ -15,33 +15,35 @@
 	--blue2: #1e40af;
 	--tint-cobalt: #eff6ff;
 
-	/* Geist 10-step achromatic neutrals & Background Scales (Light) */
-	--ds-background-100: #ffffff;
-	--ds-background-200: #fafafa;
-	--ds-bg-100: #ffffff;
-	--ds-bg-200: #fafafa;
-	--ds-gray-100: #f2f2f2;
-	--ds-gray-200: #ebebeb;
-	--ds-gray-300: #e6e6e6;
-	--ds-gray-400: #eaeaea;
-	--ds-gray-500: #c9c9c9;
-	--ds-gray-600: #a8a8a8;
-	--ds-gray-700: #8f8f8f;
+	/* Neutral Flat Bento Palette matched to Claude Console screenshot (#FFFFFF canvas, #FCFCFC sidebar, #F7F7F7 bento cards, #E2E2E2 active pill) */
+	--ds-background-100: #f7f7f7;
+	--ds-background-200: #ffffff;
+	--ds-bg-100: #f7f7f7;
+	--ds-bg-200: #ffffff;
+	--surface-inner: #ffffff;
+	--sidebar-bg: #fcfcfc;
+	--ds-gray-100: #f7f7f7;
+	--ds-gray-200: #efefef;
+	--ds-gray-300: #e2e2e2;
+	--ds-gray-400: #e8e8e8;
+	--ds-gray-500: #cccccc;
+	--ds-gray-600: #a6a6a6;
+	--ds-gray-700: #8a8a8a;
 	--ds-gray-900: #666666;
-	--ds-gray-1000: #171717;
-	--ds-gray-alpha-100: rgba(0, 0, 0, 0.05);
+	--ds-gray-1000: #0a0a0a;
+	--ds-gray-alpha-100: rgba(0, 0, 0, 0.045);
 	--ds-gray-alpha-200: rgba(0, 0, 0, 0.08);
 	--ds-gray-alpha-400: rgba(0, 0, 0, 0.14);
 
-	/* App surface & text hierarchy mapped to Geist Background Scales (all 4.5:1+ AA) */
-	--navy: #171717;
-	--bg: #fafafa;
-	--card: #ffffff;
-	--ink: #171717;
-	--text: #262626;
+	/* App surface & text hierarchy mapped to crisp neutral bento system (all 4.5:1+ AA) */
+	--navy: #0a0a0a;
+	--bg: #ffffff;
+	--card: #f7f7f7;
+	--ink: #0a0a0a;
+	--text: #1c1c1c;
 	--muted: #666666;
-	--line: #ebebeb;
-	--line-strong: #8f8f8f;
+	--line: #e8e8e8;
+	--line-strong: #8a8a8a;
 
 	/* Geist 10-step Semantic Color Scales (Light: 100-300 bg, 400-600 border, 700-800 solid, 900-1000 text/icon) */
 	--ds-blue-100: #f0f7ff; --ds-blue-200: #ebf5ff; --ds-blue-300: #e0f0ff; --ds-blue-400: #cce6ff; --ds-blue-500: #99ceff; --ds-blue-600: #52aeff; --ds-blue-700: #0072f5; --ds-blue-800: #0062d1; --ds-blue-900: #0068d6; --ds-blue-1000: #00254d;
@@ -59,44 +61,44 @@
 	--red: #cb2a2f;
 	--purple: #6b21a8;
 
-	/* Type scale: Vercel Geist Typography steps (12px floor, xl/base = 1.71 <= 1.8). */
+	/* Type scale: larpr.app/app editorial Geist hierarchy (12px floor, xl/base = 1.73 <= 1.8). */
 	--text-xs: 12px;
-	--text-sm: 13px;
-	--text-base: 14px;
-	--text-md: 16px;
-	--text-lg: 20px;
-	--text-xl: 24px;
+	--text-sm: 14px;
+	--text-base: 15px;
+	--text-md: 17px;
+	--text-lg: 22px;
+	--text-xl: 26px;
 
-	/* Density & Geist architectural radii */
+	/* Density & larpr.app/app Bento radii */
 	--title-size: var(--text-sm);
-	--radius-card: 10px;
-	--card-pad: 16px;
-	--topbar-h: 64px;
-	--nav-item-h: 42px;
+	--radius-card: 20px;
+	--card-pad: 20px;
+	--topbar-h: 68px;
+	--nav-item-h: 44px;
 
-	/* Sidebar gradient tokens (preserved for seal/contrast compatibility) + Geist neutral sidebar states */
+	/* Sidebar gradient tokens (preserved for seal/contrast compatibility) + neutral hover/active pills (#EFEFEF / #E2E2E2) */
 	--side-top: #2830b0;
 	--side-mid: #1a2196;
 	--side-bottom: #0f1658;
-	--side-hover: #f2f2f2;
-	--side-active: #ebebeb;
-	--side-active-hover: #e6e6e6;
+	--side-hover: #efefef;
+	--side-active: #e2e2e2;
+	--side-active-hover: #dadada;
 
-	/* Geist Materials: 8-tier elevation system (Surface: base/small/medium/large; Floating: tooltip/menu/modal/fullscreen) */
-	--mat-base: 0 0 0 1px rgba(0, 0, 0, 0.08);
-	--mat-small: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-	--mat-medium: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
-	--mat-large: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04), 0 16px 32px -4px rgba(0, 0, 0, 0.08);
-	--mat-tooltip: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.06);
-	--mat-menu: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 24px -4px rgba(0, 0, 0, 0.10);
-	--mat-modal: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.06), 0 20px 40px -8px rgba(0, 0, 0, 0.14);
-	--mat-fullscreen: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.08), 0 32px 64px -12px rgba(0, 0, 0, 0.18);
+	/* Geist Materials: 8-tier elevation system softened for warm stone canvas */
+	--mat-base: 0 0 0 1px rgba(17, 17, 17, 0.06);
+	--mat-small: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 1px 3px rgba(17, 17, 17, 0.04);
+	--mat-medium: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 2px 6px rgba(17, 17, 17, 0.04), 0 10px 20px -6px rgba(17, 17, 17, 0.06);
+	--mat-large: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 4px 10px rgba(17, 17, 17, 0.05), 0 16px 32px -6px rgba(17, 17, 17, 0.08);
+	--mat-tooltip: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 2px 4px rgba(17, 17, 17, 0.04), 0 6px 12px rgba(17, 17, 17, 0.06);
+	--mat-menu: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 2px 6px rgba(17, 17, 17, 0.05), 0 12px 24px -4px rgba(17, 17, 17, 0.10);
+	--mat-modal: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 4px 10px rgba(17, 17, 17, 0.06), 0 20px 40px -8px rgba(17, 17, 17, 0.14);
+	--mat-fullscreen: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 8px 16px rgba(17, 17, 17, 0.08), 0 32px 64px -12px rgba(17, 17, 17, 0.18);
 	--shadow: var(--mat-small);
 
 	/* Darker semantic inks & subtle tints (all >= 4.5:1 on white or their tint) */
-	--gold-ink: #8a4b00;
+	--gold-ink: #c2410c;
 	--copper-ink: #067a6e;
-	--tint-gold: #fff4d6;
+	--tint-gold: #fff3eb;
 	--tint-copper: #e6f7f5;
 	--tint-green: #ebfbee;
 	--tint-crimson: #fff0f0;
@@ -117,72 +119,79 @@ a:focus-visible { outline-color: var(--blue2); }
 .card { padding: var(--card-pad); }
 .bar i { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
 
-/* ---- 2. Shell: Geist minimalist sidebar and frosted sticky topbar with 1px hairline dividers ---- */
-.app-shell { --sidebar-width-expanded: min(clamp(265px, 21vw, 285px), calc(100vw - 32px)); }
-.sidebar { padding-top: 16px; padding-bottom: 16px; background: var(--card); color: var(--ink); border-right: 1px solid var(--line); }
+/* ---- 2. Shell: larpr.app/app seamless sidebar with full-pill nav & soft topbar pills ---- */
+.app-shell { --sidebar-width-expanded: min(clamp(248px, 20vw, 272px), calc(100vw - 32px)); }
+.sidebar { padding: 20px 14px; background: var(--sidebar-bg, var(--bg)); color: var(--ink); border-right: 0; }
 .side-brand { height: 44px; padding-bottom: 16px; border-bottom: 0; }
-.side-title, .side-toggle { color: var(--ink); }
-.side-title { letter-spacing: 0.02em; font-weight: var(--fw-bold); text-transform: uppercase; }
-.side-toggle:hover { background: var(--side-hover); color: var(--ink); }
-.sidebar-nav-scroll { margin-top: 12px; scrollbar-color: rgba(23, 23, 23, 0.22) transparent; }
-/* Sidebar items: Geist clean neutral hover, preserved primary-blue active tint & blue icon (no scale jitter). */
-:root { --side-icon: #666666; --side-active-blue: rgba(37, 99, 235, 0.10); --side-active-blue-hover: rgba(37, 99, 235, 0.13); }
-.sidebar nav { gap: 2px; }
-.sidebar nav button { flex-basis: auto; min-height: var(--nav-item-h); height: auto; padding-top: 6px; padding-bottom: 6px; border-radius: 6px; color: var(--text); font-weight: var(--fw-medium); transition: background-color 0.15s ease, color 0.15s ease; }
+.side-title { color: var(--ink); letter-spacing: 0.03em; font-weight: var(--fw-heavy); text-transform: uppercase; }
+.side-toggle { width: 36px; height: 36px; border-radius: 10px; color: var(--muted); }
+.side-toggle:hover { background: var(--side-active); color: var(--ink); }
+.sidebar[data-collapsed="true"] .side-toggle svg { transform: none; }
+.sidebar-nav-scroll { margin-top: 10px; scrollbar-color: rgba(10, 10, 10, 0.18) transparent; }
+/* Sidebar items: larpr.app/app full-pill navigation (muted at rest, #f2f1ee pill + #0a0a0a ink when active). */
+:root { --side-icon: #666666; }
+.sidebar nav { gap: 4px; }
+.sidebar nav button { flex-basis: auto; min-height: var(--nav-item-h); height: auto; padding: 9px 14px; column-gap: 12px; border-radius: 999px; color: var(--muted); font-weight: var(--fw-medium); transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease; }
 .sidebar nav button .nav-icon { color: var(--side-icon); transition: color 0.15s ease; }
 .sidebar nav button:hover { background: var(--side-hover); color: var(--ink); }
 .sidebar nav button:hover .nav-icon { color: var(--ink); }
-.sidebar nav button.active, .sidebar nav button:active { background: var(--side-active-blue); color: var(--ink); font-weight: var(--fw-semibold); box-shadow: none; }
-.sidebar nav button.active:hover, .sidebar nav button:hover:active { background: var(--side-active-blue-hover); color: var(--ink); }
-.sidebar nav button.active .nav-icon, .sidebar nav button:active .nav-icon { color: var(--btn-primary); }
-.sidebar nav button.active:hover .nav-icon, .sidebar nav button:hover:active .nav-icon { color: var(--btn-primary); }
+.sidebar nav button.active, .sidebar nav button:active { background: var(--side-active); color: var(--ink); font-weight: var(--fw-semibold); box-shadow: none; }
+.sidebar nav button.active:hover, .sidebar nav button:hover:active { background: var(--side-active-hover); color: var(--ink); }
+.sidebar nav button.active .nav-icon, .sidebar nav button:active .nav-icon { color: var(--ink); }
+.sidebar nav button.active:hover .nav-icon, .sidebar nav button:hover:active .nav-icon { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .sidebar nav button, .sidebar nav button .nav-icon { transition: none; }
 }
-.topbar { height: var(--topbar-h); padding: 10px 28px; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: saturate(180%) blur(8px); -webkit-backdrop-filter: saturate(180%) blur(8px); border-bottom-color: var(--line); }
-.top-actions { margin-left: auto; }
-.search, .icon-btn { border-color: var(--line); }
+.topbar { height: var(--topbar-h); padding: 12px 28px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); border-bottom: 0; }
+.top-actions { margin-left: auto; gap: 10px; }
+.top-actions .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); }
+.top-actions .icon-btn:hover:not(:disabled) { background: var(--ds-gray-200); color: var(--ink); }
+.top-actions .search { border-radius: 999px; border: 0; background: var(--card); }
+.top-actions .search:focus-within { background: var(--surface-inner); box-shadow: 0 0 0 2px var(--ds-gray-200); }
+.topbar .profile-btn { border-radius: 999px; border: 0; background: var(--card); padding: 4px 14px 4px 5px; transition: background-color 0.15s ease; }
+.topbar .profile-btn:hover { background: var(--ds-gray-200); }
+.topbar .logout { border-radius: 999px; border: 0; background: var(--card); color: var(--ink); }
 
-/* ---- 3. Dashboard: Geist material cards with crisp hierarchy ---- */
-.card, .table-card, .chart-card, .editor-card, .comments-card, .workflow-card, .settings-card { border-radius: var(--radius-card); border-color: var(--line); box-shadow: var(--mat-base); }
+/* ---- 3. Dashboard: larpr.app/app flat borderless bento box cards ---- */
+.card, .table-card, .chart-card, .editor-card, .comments-card, .workflow-card, .settings-card { border-radius: var(--radius-card); border: 0; box-shadow: none; }
 
-/* Summary cards: a large tabular number; the icon stays white on the preserved primary blue. */
+/* Summary bento cards: large tabular number + crisp unboxed/clean icon badge inside #f2f1ee bento tile. */
 .stat-grid .stat-card {
 	position: relative;
 	overflow: hidden;
-	padding: 15px 16px;
-	border-radius: var(--radius-card);
-	border-color: var(--line);
-	box-shadow: var(--mat-base);
+	padding: 18px 20px;
+	border-radius: 18px;
+	border: 0;
+	box-shadow: none;
 	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-rows: minmax(28px, auto) 32px minmax(16px, auto);
+	grid-template-rows: minmax(28px, auto) 34px minmax(16px, auto);
 	grid-template-areas: "label icon" "value value" "note note";
 	column-gap: 10px;
-	row-gap: 2px;
-	min-height: 94px;
-	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+	row-gap: 4px;
+	min-height: 104px;
+	transition: transform 0.16s ease, background-color 0.16s ease;
 }
-.stat-grid .stat-card:hover { box-shadow: var(--mat-small); }
-.stat-grid .stat-card .stat-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--btn-primary); color: #ffffff; justify-self: end; align-self: center; } /* preserved primary button blue */
-.stat-grid .stat-card span { align-self: center; color: var(--ink); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: -0.01em; font-size: var(--title-size); line-height: 1.3; }
-.stat-grid .stat-card strong { font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--fw-semibold); color: var(--ink); font-variant-numeric: tabular-nums; align-self: center; }
+.stat-grid .stat-card:hover { transform: translateY(-2px); box-shadow: none; }
+.stat-grid .stat-card .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-inner); color: var(--btn-primary); justify-self: end; align-self: center; }
+.stat-grid .stat-card span { align-self: center; color: var(--ink); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: -0.02em; font-size: var(--title-size); line-height: 1.3; }
+.stat-grid .stat-card strong { font-size: var(--text-xl); line-height: 1.08; letter-spacing: -0.04em; font-weight: var(--fw-bold); color: var(--ink); font-variant-numeric: tabular-nums; align-self: center; }
 
 /* The dashboard rows are fixed height and the card bodies scroll, so a shorter row loses no content. */
-.dashboard-grid { grid-auto-rows: 280px; gap: 14px; }
-.dashboard-grid.lower { grid-auto-rows: 220px; }
-.stat-grid { gap: 12px; margin-bottom: 14px; }
-.stat-grid .stat-card small { font-size: var(--text-xs); }
+.dashboard-grid { grid-auto-rows: 292px; gap: 16px; }
+.dashboard-grid.lower { grid-auto-rows: 236px; }
+.stat-grid { gap: 14px; margin-bottom: 16px; }
+.stat-grid .stat-card small { font-size: var(--text-xs); color: var(--muted); }
 
-/* Content cards: a crisp 1px hairline under the header. */
-.dashboard-grid .card-head { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+/* Content cards: airy bento header with subtle divider. */
+.dashboard-grid .card-head { border-bottom: 1px solid var(--ds-gray-alpha-200); padding-bottom: 10px; margin-bottom: 12px; }
 .dashboard-grid .card-head { min-height: 36px; }
 .dashboard-grid .card-head h3 { color: var(--ink); font-size: var(--title-size); line-height: 1.3; }
 
-/* Quick actions: Geist neutral chip with crisp hairline border and subtle hover. */
-.quick-actions { gap: 6px; }
-.quick-actions button { padding: 8px 10px; border-radius: 8px; background: var(--card); border-color: var(--line); transition: border-color 0.15s ease, background-color 0.15s ease; }
-.quick-actions button:hover { border-color: var(--blue); background: var(--tint-cobalt); }
-.quick-actions button b { width: 28px; height: 28px; background: #f5f5f5; color: #171717; border-radius: 7px; }
+/* Quick actions: crisp white nested sheets inside #f2f1ee bento cards (larpr.app/app .card .card pattern). */
+.quick-actions { gap: 8px; }
+.quick-actions button { padding: 10px 12px; border-radius: 14px; background: var(--surface-inner); border: 0; transition: transform 0.14s ease, background-color 0.14s ease; }
+.quick-actions button:hover { background: var(--surface-inner); transform: translateY(-1px); }
+.quick-actions button b { width: 32px; height: 32px; background: var(--card); color: var(--ink); border-radius: 10px; }
 .quick-actions button > svg { color: var(--muted); }
 
 /* Quick actions customization modal & Geist modal material */
@@ -204,11 +213,11 @@ a:focus-visible { outline-color: var(--blue2); }
 .qa-foot-actions { display: flex; gap: 8px; }
 
 /* ---- 4. Controls shared by every screen: Geist buttons, inputs, tables, tabs and status badges ---- */
-:root { --green-ink: #1e602c; --copper-text: #056359; --tint-warm: #f5f5f5; }
+:root { --green-ink: #1e602c; --copper-text: #056359; --tint-warm: #f2f2f2; }
 /* Primary buttons: preserved system blue #2563eb (white label 4.8:1); hover #1d4ed8. */
 :root { --btn-primary: #2563eb; --btn-primary-hover: #1d4ed8; }
-/* Secondary (outline) buttons: Geist crisp white surface with hairline neutral border; hover steps to #f2f2f2. */
-:root { --btn-secondary: #ffffff; --btn-secondary-hover: #f2f2f2; --btn-secondary-border: #d4d4d4; }
+/* Secondary (outline) buttons: Geist crisp white surface with hairline neutral border; hover steps to #efefef. */
+:root { --btn-secondary: #ffffff; --btn-secondary-hover: #efefef; --btn-secondary-border: #dcdcdc; }
 
 .btn { padding: 8px 14px; min-height: 36px; border: 1px solid transparent; box-sizing: border-box; border-radius: 6px; font-size: var(--text-sm); font-weight: var(--fw-medium); transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -282,8 +291,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 
 
 /* ---- Status tags: Geist subtle pills with inline SVG mask icons. Approved/Active/Rejected end-states stay high-signal. ---- */
-.status, .badge { height: 22px; padding: 0 8px 0 6px; gap: 5px; border: 1px solid transparent; border-radius: 9999px; text-transform: none; letter-spacing: 0; font-size: var(--text-xs); font-weight: var(--fw-medium); line-height: 1; }
-.badge { padding: 0 8px; }
+.status, .badge { height: 24px; padding: 0 9px 0 7px; gap: 5px; border: 1px solid transparent; border-radius: 9999px; text-transform: none; letter-spacing: -0.01em; font-size: var(--text-xs); font-weight: var(--fw-semibold); line-height: 1; }
+.badge { padding: 0 9px; }
 .status::before { content: none; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: var(--tag-icon) center / contain no-repeat; mask: var(--tag-icon) center / contain no-repeat; }
 .status.approved, .status.active { --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .status.submitted { --tag-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V6M6 11l6-6 6 6'/%3E%3C/svg%3E"); }
@@ -297,7 +306,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .status.approved { background: var(--tint-green); color: var(--green-ink); border-color: #bce5c4; }
 .badge.blue, .status.submitted { background: var(--tint-cobalt); color: var(--blue2); border-color: #c4d4fb; }
 .badge.purple { background: var(--tint-cobalt); color: var(--purple); border-color: #d8c8f7; }
-.badge.gold, .status.under-review, .status.under_review { background: var(--tint-gold); color: var(--gold-ink); border-color: #f4d898; }
+.badge.gold, .status.under-review, .status.under_review { background: var(--tint-gold); color: var(--gold-ink); border-color: #fed7aa; }
 .badge.teal { background: var(--tint-copper); color: var(--copper-text); border-color: #b2e5df; }
 .status.for-revision, .status.for_revision { background: var(--tint-crimson); color: var(--red); border-color: var(--warn-border); }
 .status.rejected { background: #cb2a2f; color: #ffffff; border-color: #cb2a2f; }
@@ -358,7 +367,7 @@ html { scrollbar-gutter: auto; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* ---- Dashboard: Time Usage card. Today's headline, a bar per day, three small figures. Responds to the card's own width. ---- */
-:root { --usage-today: #a35200; }
+:root { --usage-today: #ea6d2f; }
 .usage-host { container-type: inline-size; }
 .usage { display: grid; gap: 6px; }
 .usage-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
@@ -4640,8 +4649,78 @@ textarea:not(.cell):disabled {
 }
 
 /* ---- Minimalist Login Screen (primary button blue brand canvas, crisp typography, interactive constellation) ---- */
-.login-page {
-  background: var(--card);
+.login-page,
+.pw-page {
+  --login-canvas: #f4f3ef;
+  --login-ink: #141413;
+  --login-muted: #6b6a66;
+  --login-input-bg: #e7e5de;
+  --login-input-hover: #e1dfd7;
+  --login-input-focus-bg: #ffffff;
+  --login-input-focus-border: rgba(20, 20, 19, 0.22);
+  --login-input-focus-ring: rgba(20, 20, 19, 0.06);
+  --login-placeholder: #787772;
+  --login-btn-primary-bg: #191919;
+  --login-btn-primary-hover: #2c2c2c;
+  --login-btn-primary-fg: #ffffff;
+  --login-btn-secondary-bg: #dcdad3;
+  --login-btn-secondary-hover: #d0cec6;
+  --login-btn-secondary-fg: #191919;
+  --login-hairline: #dad7cd;
+  --login-accent: #2563eb;
+  --login-pill-bg: rgba(255, 255, 255, 0.78);
+  --login-brand-glow:
+    radial-gradient(620px 460px at 14% 12%, rgba(147, 197, 253, 0.42) 0%, rgba(191, 219, 254, 0.16) 44%, transparent 72%),
+    radial-gradient(480px 380px at 64% 88%, rgba(191, 219, 254, 0.22) 0%, transparent 66%);
+  background: var(--login-canvas);
+}
+:root[data-theme="dark"] .login-page,
+:root[data-theme="dark"] .pw-page {
+  --login-canvas: #111112;
+  --login-ink: #f5f5f4;
+  --login-muted: #989893;
+  --login-input-bg: #1e1e21;
+  --login-input-hover: #252529;
+  --login-input-focus-bg: #17171a;
+  --login-input-focus-border: rgba(255, 255, 255, 0.24);
+  --login-input-focus-ring: rgba(255, 255, 255, 0.07);
+  --login-placeholder: #858580;
+  --login-btn-primary-bg: #f5f5f4;
+  --login-btn-primary-hover: #e4e4e2;
+  --login-btn-primary-fg: #111111;
+  --login-btn-secondary-bg: #27272b;
+  --login-btn-secondary-hover: #323237;
+  --login-btn-secondary-fg: #f5f5f4;
+  --login-hairline: #2a2a2e;
+  --login-accent: #6096ff;
+  --login-pill-bg: rgba(28, 28, 32, 0.82);
+  --login-brand-glow:
+    radial-gradient(640px 480px at 14% 12%, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0.06) 46%, transparent 74%),
+    radial-gradient(540px 420px at 88% 88%, rgba(59, 130, 246, 0.09) 0%, transparent 72%);
+}
+:root[data-theme="amoled"] .login-page,
+:root[data-theme="amoled"] .pw-page {
+  --login-canvas: #000000;
+  --login-ink: #ffffff;
+  --login-muted: #969690;
+  --login-input-bg: #161619;
+  --login-input-hover: #1e1e22;
+  --login-input-focus-bg: #0f0f12;
+  --login-input-focus-border: rgba(255, 255, 255, 0.28);
+  --login-input-focus-ring: rgba(255, 255, 255, 0.08);
+  --login-placeholder: #80807b;
+  --login-btn-primary-bg: #ffffff;
+  --login-btn-primary-hover: #e5e5e5;
+  --login-btn-primary-fg: #000000;
+  --login-btn-secondary-bg: #1f1f23;
+  --login-btn-secondary-hover: #2a2a30;
+  --login-btn-secondary-fg: #ffffff;
+  --login-hairline: #222226;
+  --login-accent: #6096ff;
+  --login-pill-bg: rgba(18, 18, 21, 0.88);
+  --login-brand-glow:
+    radial-gradient(640px 480px at 14% 12%, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0.05) 46%, transparent 74%),
+    radial-gradient(540px 420px at 88% 88%, rgba(59, 130, 246, 0.08) 0%, transparent 72%);
 }
 .login-brand {
   position: relative;
@@ -4652,15 +4731,13 @@ textarea:not(.cell):disabled {
   align-items: center;
   text-align: center;
   padding: 48px clamp(32px, 5vw, 72px);
-  color: #ffffff;
-  background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #2b6cf0 100%);
+  color: var(--login-ink);
+  background: var(--login-brand-glow), var(--login-canvas);
   border-right: 0;
 }
 .login-brand:before,
 .login-brand:after {
-  display: block;
-  pointer-events: none;
-  border-color: rgba(255, 255, 255, 0.14);
+  display: none;
 }
 .login-constellation {
   position: absolute;
@@ -4676,19 +4753,20 @@ textarea:not(.cell):disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 680px;
+  max-width: 580px;
   width: 100%;
 }
 .brand-orb {
-  width: 300px;
-  height: 300px;
-  min-width: 300px;
+  width: 210px;
+  height: 210px;
+  min-width: 210px;
   padding: 0;
-  margin-bottom: -10px;
+  margin-bottom: 24px;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   background: transparent;
   box-shadow: none;
+  filter: drop-shadow(0 12px 24px rgba(17, 17, 17, 0.10));
 }
 .brand-orb img {
   width: 100%;
@@ -4697,136 +4775,230 @@ textarea:not(.cell):disabled {
   border-radius: 50%;
 }
 .login-brand h1 {
-  margin: 0 0 22px;
-  font-size: clamp(2rem, 1.3rem + 1.8vw, 3.1rem);
-  font-weight: var(--fw-heavy);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: #ffffff;
+  margin: 0 0 18px;
+  font-size: clamp(2.65rem, 1.9rem + 2.1vw, 3.85rem);
+  font-weight: var(--fw-bold);
+  line-height: 1.04;
+  letter-spacing: -0.044em;
+  color: var(--login-ink);
   white-space: normal;
   text-wrap: balance;
 }
 .login-brand-accent {
-  color: #ffffff;
+  color: var(--login-accent);
 }
 .login-brand p {
   margin: 0 auto;
-  max-width: 650px;
-  font-size: var(--text-lg);
+  max-width: 46ch;
+  font-size: clamp(16px, 1.15vw, 18.5px);
   font-weight: var(--fw-regular);
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.58;
+  color: var(--login-muted);
   text-wrap: pretty;
 }
 .feature-pills {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
   margin-top: 26px;
 }
 .feature-pills span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: 1px solid var(--login-hairline);
+  background: var(--login-pill-bg);
+  backdrop-filter: saturate(160%) blur(8px);
+  -webkit-backdrop-filter: saturate(160%) blur(8px);
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.04);
+  color: var(--login-ink);
   font-size: var(--text-sm);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.005em;
   line-height: 1.2;
 }
 .feature-pills span svg {
-  color: #ffffff;
+  color: var(--login-accent);
   flex: none;
 }
 .login-panel {
-  background: var(--bg);
+  background: var(--login-canvas);
   padding: 48px clamp(24px, 4vw, 56px);
 }
 .login-card {
   width: min(420px, 100%);
-  gap: 16px;
+  gap: 14px;
 }
 .login-card h2 {
   font-size: 26px;
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-bold);
   letter-spacing: -0.03em;
   line-height: 1.2;
-  color: var(--ink);
+  color: var(--login-ink);
 }
 .login-card p.muted {
-  color: var(--muted);
-  font-size: var(--text-base);
+  color: var(--login-muted);
+  font-size: 15px;
   font-weight: var(--fw-regular);
   line-height: 1.5;
-  margin: -6px 0 10px;
+  margin: -4px 0 8px;
 }
 .login-card label:not(.check) {
-  gap: 6px;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-medium);
-  color: var(--ink);
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+  color: var(--login-ink);
 }
-.login-card input {
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--line-strong);
-  background: var(--card);
-  color: var(--ink);
-  font-size: var(--text-base);
+.login-card input:not([type="checkbox"]) {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--login-input-bg);
+  color: var(--login-ink);
+  font-size: 15px;
   font-weight: var(--fw-regular);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.login-card input:not([type="checkbox"])::placeholder {
+  color: var(--login-placeholder);
+}
+.login-card input:not([type="checkbox"]):hover:not(:focus):not(:disabled) {
+  background: var(--login-input-hover);
+}
+.login-card input:not([type="checkbox"]):focus {
+  background: var(--login-input-focus-bg);
+  border-color: var(--login-input-focus-border);
+  box-shadow: 0 0 0 3px var(--login-input-focus-ring);
+  outline: none;
+}
+.login-card .pass-input input {
+  padding-right: 44px;
+}
+.login-card .eye-btn {
+  right: 10px;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--login-muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.login-card .eye-btn:hover {
+  color: var(--login-ink);
+  background: color-mix(in srgb, var(--login-ink) 6%, transparent);
 }
 .login-card .btn {
-  min-height: 44px;
-  border-radius: 8px;
-  font-size: var(--text-base);
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+.login-card .btn:hover:not(:disabled) {
+  transform: none;
+}
+.login-card .btn:active:not(:disabled) {
+  transform: scale(0.994);
+}
+.login-card .btn.primary {
+  background: var(--login-btn-primary-bg);
+  color: var(--login-btn-primary-fg);
+  box-shadow: none;
+}
+.login-card .btn.primary:hover:not(:disabled) {
+  background: var(--login-btn-primary-hover);
+  box-shadow: none;
+}
+.login-card .btn.outline,
+.login-card .google-btn-face {
+  background: var(--login-btn-secondary-bg);
+  color: var(--login-btn-secondary-fg);
+  border-color: transparent;
   font-weight: var(--fw-medium);
+  box-shadow: none;
+}
+.login-card .btn.outline:hover:not(:disabled),
+.login-card .google-btn-wrap:hover .google-btn-face,
+.login-card .register-cta .btn:hover:not(:disabled) {
+  background: var(--login-btn-secondary-hover);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 .login-card .check {
-  font-size: var(--text-sm);
+  font-size: 13.5px;
   font-weight: var(--fw-medium);
-  color: var(--text);
+  color: var(--login-ink);
 }
 .login-card .check input {
   min-height: 0;
   width: 16px;
   height: 16px;
   padding: 0;
-  accent-color: var(--btn-primary);
+  accent-color: var(--login-btn-primary-bg);
+}
+.login-card .link-btn,
+:root[data-theme="dark"] .login-card .link-btn,
+:root[data-theme="amoled"] .login-card .link-btn {
+  color: var(--login-muted);
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+  transition: color 0.15s ease;
+}
+.login-card .link-btn:hover,
+:root[data-theme="dark"] .login-card .link-btn:hover,
+:root[data-theme="amoled"] .login-card .link-btn:hover {
+  color: var(--login-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .login-card .or {
-  margin: 4px 0;
-  font-size: var(--text-xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
+  justify-content: center;
+  margin: 2px 0;
+  font-size: 12px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text);
+  color: var(--login-muted);
 }
 .login-card .or span {
-  height: 1px;
-  background: var(--ds-gray-600);
+  display: none;
+}
+
+.login-card .dropzone {
+  background: var(--login-input-bg);
+  border: 1.5px dashed var(--login-hairline);
+  border-radius: 12px;
+}
+.login-card .dropzone:hover,
+.login-card .dropzone.dragging {
+  background: var(--login-input-hover);
+  border-color: var(--login-input-focus-border);
 }
 
 .login-card .consent-box {
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--login-input-bg);
   text-align: left;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 .login-card .consent-box:hover {
-  border-color: color-mix(in oklab, var(--btn-primary) 32%, var(--line));
+  background: var(--login-input-hover);
+  border-color: transparent;
 }
 .login-card .consent-box input {
-  accent-color: var(--btn-primary);
+  accent-color: var(--login-btn-primary-bg);
   margin-top: 2px;
 }
 .login-card .consent-box > span {
@@ -5831,8 +6003,19 @@ textarea:not(.cell):disabled {
 
 :root[data-theme="light"] { color-scheme: light; }
 .login-card input:-webkit-autofill,
-.login-card input:-webkit-autofill:hover,
-.login-card input:-webkit-autofill:focus,
+.login-card input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--login-ink);
+  caret-color: var(--login-ink);
+  box-shadow: 0 0 0 1000px var(--login-input-bg) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+.login-card input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--login-ink);
+  caret-color: var(--login-ink);
+  border-color: var(--login-input-focus-border);
+  box-shadow: 0 0 0 1000px var(--login-input-focus-bg) inset, 0 0 0 3px var(--login-input-focus-ring);
+  transition: background-color 9999s ease-out 0s;
+}
 .field input:-webkit-autofill,
 .field input:-webkit-autofill:hover,
 .field input:-webkit-autofill:focus {
@@ -5841,7 +6024,6 @@ textarea:not(.cell):disabled {
   box-shadow: 0 0 0 1000px var(--card) inset;
   transition: background-color 9999s ease-out 0s;
 }
-.login-card input:-webkit-autofill:focus,
 .field input:-webkit-autofill:focus {
   border-color: var(--blue2);
   box-shadow: 0 0 0 1000px var(--card) inset, 0 0 0 3px var(--tint-cobalt);
@@ -5877,70 +6059,124 @@ textarea:not(.cell):disabled {
 .text-button-14 { font-size: 14px; line-height: 20px; letter-spacing: -0.005em; font-weight: 500; }
 .text-button-12 { font-size: 12px; line-height: 16px; letter-spacing: 0; font-weight: 500; }
 
-/* Headings mapped to Geist Heading scale (Semibold 600 + tight negative tracking) */
+/* Headings mapped to larpr.app/app editorial typography hierarchy (Display H1 -> Section H2 -> Bento Card H3 -> Overlines -> Body -> Muted) */
+.page-head {
+  margin-bottom: 26px;
+}
 .page-head h1 {
-  font-size: var(--text-xl);
-  line-height: 32px;
-  letter-spacing: -0.029em;
+  font-size: clamp(26px, 2.2vw, 34px);
+  line-height: 1.06;
+  letter-spacing: -0.048em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.modal h2 {
+  font-size: var(--text-lg);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
   font-weight: 600;
   color: var(--ink);
 }
-.modal h2,
-.login-card h2 {
-  font-size: var(--text-lg);
-  line-height: 26px;
-  letter-spacing: -0.02em;
+.workspace h2 {
+  font-size: clamp(20px, 1.5vw, 24px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
   font-weight: 600;
   color: var(--ink);
 }
 .chart-card-head h3,
 .card-head h3,
 .subcard h4,
-.gen-head h4 {
-  letter-spacing: -0.012em;
-  font-weight: 600;
-  line-height: 20px;
-}
-.stat-grid .stat-card strong {
-  font-size: var(--text-xl);
-  line-height: 1.15;
+.gen-head h4,
+.settings-card h3,
+.editor-card h3,
+.workflow-card h3,
+.cmp-head h3,
+.aic-head h3,
+.syl-info h4 {
   letter-spacing: -0.03em;
   font-weight: 600;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.stat-grid .stat-card strong,
+.chart-kpi strong,
+.report-stats strong,
+.big-ring strong {
+  font-size: clamp(24px, 1.8vw, 28px);
+  line-height: 1.05;
+  letter-spacing: -0.042em;
+  font-weight: 700;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+.side-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.eyebrow,
+.asg-eyebrow {
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
-/* Labels mapped to Geist Label scale (single-line UI + tabular numerals) */
+/* Labels mapped to larpr.app/app crisp UI label scale */
 .sidebar nav button {
   font-size: var(--text-base);
-  line-height: 20px;
+  line-height: 1.25;
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
 }
 .topbar .profile-btn strong {
-  font-size: var(--text-base);
-  line-height: 18px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .topbar .profile-btn small {
   font-size: var(--text-xs);
-  line-height: 16px;
+  line-height: 1.25;
   font-weight: 400;
+  color: var(--muted);
 }
-.table-card thead th {
-  font-size: var(--text-xs);
+.table-card thead th,
+.table-wrap thead th {
+  font-size: 11.5px;
   line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .table-card tbody td {
   font-size: var(--text-base);
-  line-height: 20px;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+.table-card tbody td strong,
+.table-card tbody td b {
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
 .table-card tbody td small {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.field > label,
+.user-label {
   font-size: var(--text-sm);
-  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 .progress-row > div:first-child > b,
 .legend-row strong,
@@ -5951,12 +6187,14 @@ textarea:not(.cell):disabled {
   font-variant-numeric: tabular-nums;
 }
 
-/* Copy mapped to Geist Copy scale (multi-line prose, generous line-height, Strong = 600) */
+/* Copy mapped to larpr.app/app body & secondary copy scale */
 .page-head p {
   font-size: var(--text-base);
-  line-height: 20px;
+  line-height: 1.48;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  margin-top: 6px;
 }
 .chart-card-head p,
 .insight p,
@@ -5966,9 +6204,9 @@ textarea:not(.cell):disabled {
 .form-error,
 .ai-note {
   font-size: var(--text-sm);
-  line-height: 1.55;
+  line-height: 1.5;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 .insight strong,
 .recommend strong,
@@ -5976,15 +6214,16 @@ textarea:not(.cell):disabled {
 .progress-row > div:first-child > span,
 .student-id-head strong {
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
-/* Buttons mapped to Geist Button scale (Medium 500; :where keeps specialized compact button sizes intact) */
+/* Buttons mapped to larpr.app/app medium-weight button scale */
 :where(.btn, .logout) {
   font-size: var(--text-base);
-  line-height: 20px;
+  line-height: 1.25;
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
 }
 .trend-seg button,
 .btn.sm,
@@ -5992,7 +6231,7 @@ textarea:not(.cell):disabled {
   font-size: var(--text-xs);
   line-height: 16px;
   font-weight: 500;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
 /* ---- Vercel Geist Multi Select ---- */
@@ -6278,9 +6517,9 @@ textarea:not(.cell):disabled {
 .geist-modal-title {
   margin: 0;
   font-size: var(--text-lg);
-  line-height: 26px;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.026em;
+  font-weight: 700;
   color: var(--ink);
 }
 .geist-modal-subtitle {
@@ -6381,35 +6620,45 @@ textarea:not(.cell):disabled {
 .material-modal { background: var(--ds-background-100); border: 0; border-radius: 12px; box-shadow: var(--mat-modal); }
 .material-fullscreen { background: var(--ds-background-100); border: 0; border-radius: 16px; box-shadow: var(--mat-fullscreen); }
 
-/* Surface: Base (6px, resting hairline) */
+/* Surface: Base (14px nested white sheets inside #f2f1ee bento cards) */
 .filter-card,
 .pick-card,
 .subcard {
   border: 0;
-  border-radius: 6px;
-  box-shadow: var(--mat-base);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
-/* Surface: Small (6px, crisp subtle lift) */
+/* Surface: Bento Box Cards (20px borderless, shadowless #F7F7F7 sheets on #FFFFFF canvas) */
 .card,
 .stat-card,
 .chart-card,
 .table-card,
 .comments-card,
-.workflow-card {
+.workflow-card,
+.settings-card,
+.syl-card,
+.comp-card {
   border: 0;
-  border-radius: 6px;
-  box-shadow: var(--mat-small);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.stat-grid .stat-card {
+  border-radius: 18px;
 }
 .stat-grid .stat-card:hover {
-  box-shadow: var(--mat-medium);
+  box-shadow: none;
 }
 
-/* Surface: Medium (12px, prominent containers & toasts) */
-.editor-card,
+/* Surface: Medium (20px editor bento sheet & floating toast) */
+.editor-card {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+}
 .geist-toast {
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--mat-medium);
 }
 
@@ -6468,36 +6717,73 @@ textarea:not(.cell):disabled {
   }
 }
 
-/* ---- Vercel Geist Background Color Scales (surface hierarchy) ---- */
+/* ---- larpr.app/app Flat Bento Surface Hierarchy (#ffffff canvas -> #f2f1ee bento cards -> #ffffff nested elements) ---- */
 body,
 .app-shell,
 .workspace {
   background: var(--ds-background-200);
 }
-.sidebar,
-.topbar,
+.sidebar {
+  background: var(--sidebar-bg, var(--ds-background-200));
+  border-right: 0;
+}
+.topbar {
+  background: color-mix(in srgb, var(--ds-background-200) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 0;
+}
 .card,
 .stat-card,
 .chart-card,
 .table-card,
 .filter-card,
 .editor-card,
-.modal,
-.select-panel {
+.comments-card,
+.workflow-card,
+.settings-card,
+.syl-card,
+.comp-card {
   background: var(--ds-background-100);
 }
-.table-card thead th,
+.modal,
+.select-panel,
+.msg-drop,
+.profile-menu,
+.dl-dialog,
+.outcomes-dialog,
+.qa-modal,
 .subcard,
+.card .card,
+.pick-card,
 .student-facts > div,
 .student-subjects li,
 .gen-writes li {
-  background: var(--ds-background-200);
+  background: var(--surface-inner);
+}
+.card .field input,
+.card .field select,
+.card .field textarea,
+.filter-card input,
+.filter-card select,
+.editor-card input,
+.editor-card select,
+.editor-card textarea,
+.settings-card input,
+.settings-card select {
+  background: var(--surface-inner);
+}
+.table-card thead th {
+  background: var(--ds-background-100);
+}
+.table-card tbody td {
+  background: var(--surface-inner);
 }
 .table-card tbody tr:hover td {
-  background: var(--ds-gray-100);
+  background: var(--side-hover);
 }
 .sidebar nav button:hover {
-  background: var(--ds-gray-100);
+  background: var(--side-hover);
 }
 
 /* Forced Colors Mode (Windows High Contrast): keep focus indicators and surface boundaries visible when box-shadows are stripped. */

@@ -19,11 +19,10 @@ export default function Sidebar({ page, setPage, nav, collapsed, onToggle }) {
           aria-label={collapsed ? translateUI("ui.expand_sidebar_f462e8") : translateUI("ui.collapse_sidebar_9e6876")}
           title={collapsed ? translateUI("ui.expand_sidebar_f462e8") : translateUI("ui.collapse_sidebar_9e6876")}
         >
-          {/* Hamburger menu icon (same shape as Lucide's "Menu") */}
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="18" x2="20" y2="18" />
+          {/* Minimalist sidebar panel toggle icon */}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <line x1="9" y1="4" x2="9" y2="20" />
           </svg>
         </button>
         <img className="side-logo" src="/cite-logo.png" alt={translateUI("ui.cict_logo_dee290")} />
@@ -40,7 +39,7 @@ export default function Sidebar({ page, setPage, nav, collapsed, onToggle }) {
             aria-current={page === key ? 'page' : undefined}
             title={tr(label)}
           >
-            <span className="nav-icon" aria-hidden="true"><Icon name={icon} size={18} /></span>
+            <span className="nav-icon" aria-hidden="true"><Icon name={icon} size={19} /></span>
             <span className="nav-label" aria-hidden={collapsed}>{tr(label)}</span>
           </button>
         ))}

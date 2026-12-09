@@ -127,7 +127,7 @@ test('the time-usage chart keeps its bars and the range buttons readable', () =>
   assert.ok(theme.includes('.usage-bar { fill: var(--btn-primary); }'), 'the bars use the primary button blue, like New syllabus');
   assert.ok(contrast('#ffffff', token('btn-primary')) >= 4.5, 'selected range label on the primary button blue');
   assert.ok(theme.includes('.usage-range button.on { background: var(--btn-primary); color: #ffffff; }'), 'the selected range button uses the primary button blue, like New syllabus');
-  assert.ok(theme.includes('--usage-today: #a35200'), 'the today colour is the Geist amber tested above');
+  assert.ok(theme.includes('--usage-today: #ea6d2f'), 'the today colour is the light orange tested above');
 });
 
 test('the AI Quality Snapshot rings are the primary button blue at 90 and above, amber from 75, red below 75', () => {
@@ -275,17 +275,17 @@ test('primary buttons are the softer blue #2563eb, with a readable white label (
   assert.ok(theme.includes('.user-save-btn {') && theme.includes('background: var(--btn-primary);'), 'admin user-save button uses the primary button blue');
 });
 
-// Sidebar hover is Geist neutral grey; selected (.active) or pressed (:active) uses preserved light blue with the primary blue icon (no scale jitter).
-test('the sidebar hover is Geist neutral, selected/pressed is light blue with blue icon, and labels stay readable', () => {
+// Sidebar uses larpr.app/app full-pill navigation: muted at rest, #f2f1ee warm-stone pill with #0a0a0a ink & icon when active.
+test('the sidebar uses full-pill navigation with warm-stone active pill and readable ink icons', () => {
   assert.notStrictEqual(token('side-active'), token('side-hover'), 'selected and hover can be told apart');
   assert.ok(theme.includes('.sidebar nav button:hover { background: var(--side-hover); color: var(--ink); }'));
   assert.ok(theme.includes('.sidebar nav button:hover .nav-icon { color: var(--ink); }'), 'hover highlights the icon cleanly');
-  assert.ok(theme.includes('.sidebar nav button.active, .sidebar nav button:active { background: var(--side-active-blue); color: var(--ink); font-weight: var(--fw-semibold); box-shadow: none; }'), 'selected/pressed uses light blue with no side strip');
-  assert.ok(theme.includes('.sidebar nav button.active:hover, .sidebar nav button:hover:active { background: var(--side-active-blue-hover); color: var(--ink); }'));
-  assert.ok(theme.includes('.sidebar nav button.active .nav-icon, .sidebar nav button:active .nav-icon { color: var(--btn-primary); }'), 'icon turns blue on active/pressed');
-  assert.ok(theme.includes('padding-bottom: 6px; border-radius: 6px; color: var(--text);'), 'the label is dark');
-  assert.ok(contrast(token('text'), token('bg')) >= 4.5, 'and readable on the sidebar');
-  assert.ok(theme.includes('.sidebar nav button .nav-icon { color: var(--side-icon);'), 'the icon at rest: Geist neutral grey');
+  assert.ok(theme.includes('.sidebar nav button.active, .sidebar nav button:active { background: var(--side-active); color: var(--ink); font-weight: var(--fw-semibold); box-shadow: none; }'), 'selected/pressed uses warm-stone pill');
+  assert.ok(theme.includes('.sidebar nav button.active:hover, .sidebar nav button:hover:active { background: var(--side-active-hover); color: var(--ink); }'));
+  assert.ok(theme.includes('.sidebar nav button.active .nav-icon, .sidebar nav button:active .nav-icon { color: var(--ink); }'), 'icon turns crisp ink on active/pressed');
+  assert.ok(theme.includes('border-radius: 999px; color: var(--muted);'), 'full-pill shape with muted resting label');
+  assert.ok(contrast(token('ink'), token('side-active')) >= 4.5, 'active ink label readable on the warm-stone pill');
+  assert.ok(theme.includes('.sidebar nav button .nav-icon { color: var(--side-icon);'), 'the icon at rest: muted neutral');
   assert.ok(contrast(token('side-icon'), token('bg')) >= 3, 'still visible on the sidebar (a graphic: 3:1; the collapsed sidebar shows only icons): ' + contrast(token('side-icon'), token('bg')).toFixed(2));
 });
 
@@ -298,10 +298,10 @@ test('outline buttons use Geist crisp white surface with dark ink text and neutr
   assert.ok(!/\.btn\.outline[^{]*\{[^}]*color: var\(--blue\)/.test(theme), 'no outline button keeps the blue text');
 });
 
-// The dashboard's stat card icons use the primary button blue (#2563eb, like New syllabus), with a white icon.
-test('the dashboard stat icons are the primary button blue with a white icon', () => {
-  assert.ok(theme.includes('.stat-grid .stat-card .stat-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--btn-primary); color: #ffffff;'));
-  assert.ok(contrast('#ffffff', token('btn-primary')) >= 3, 'the white icon on the blue (a graphic: 3:1)');
+// The dashboard's bento stat icons sit on a crisp white inner tile with the primary blue icon.
+test('the dashboard stat icons sit on a crisp white tile with readable blue icon', () => {
+  assert.ok(theme.includes('.stat-grid .stat-card .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-inner); color: var(--btn-primary);'));
+  assert.ok(contrast(token('btn-primary'), token('surface-inner')) >= 4.5, 'the blue icon on the white tile');
 });
 
 // The syllabus builder's selected step (1-7) uses the primary button blue, not the navy: a blue badge with a white number, and its darker shade for the label.

@@ -39,13 +39,13 @@ export default function LoginConstellation() {
             triAlpha: 0.07,
           }
         : {
-            dot: '255, 255, 255',
-            line: '219, 234, 254',
-            accent: '255, 255, 255',
-            dotAlpha: 0.52,
-            lineAlpha: 0.2,
-            cursorLineAlpha: 0.5,
-            triAlpha: 0.08,
+            dot: '37, 99, 235',
+            line: '100, 116, 139',
+            accent: '37, 99, 235',
+            dotAlpha: 0.24,
+            lineAlpha: 0.12,
+            cursorLineAlpha: 0.28,
+            triAlpha: 0.045,
           };
     };
 

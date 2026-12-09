@@ -4,7 +4,7 @@
    - Frosted slightly-rounded square floating navbar (14px radius)
    - Solid near-black (#111111) primary actions and crisp readable typography
    - Zero heavy card outlines, zero decorative AI clutter
-   - Automatically adapts to Light, Dark, and AMOLED themes. */
+   - Always renders in warm-stone Light mode */
 
 html {
   scroll-behavior: smooth;
@@ -12,6 +12,7 @@ html {
 
 .lp-root,
 .lp-modal-backdrop {
+  color-scheme: light;
   --lp-bg: #f4f3ef;
   --lp-sheet: #ffffff;
   --lp-soft: #f4f3ef;
@@ -68,66 +69,6 @@ html {
 .lp-footer {
   position: relative;
   z-index: 1;
-}
-
-:root[data-theme="dark"] .lp-root,
-:root[data-theme="dark"] .lp-modal-backdrop {
-  --lp-bg: #111112;
-  --lp-sheet: #19191b;
-  --lp-soft: #222225;
-  --lp-soft-active: #2c2c30;
-  --lp-ink: #f5f5f4;
-  --lp-body: #cfcfcc;
-  --lp-muted: #989893;
-  --lp-hairline: #2a2a2e;
-  --lp-heading: #f5f5f4;
-  --lp-accent: #6096ff;
-  --lp-accent-soft: rgba(96, 150, 255, 0.14);
-  --lp-btn-bg: #f5f5f4;
-  --lp-btn-hover: #e4e4e2;
-  --lp-btn-fg: #111111;
-  --lp-nav-bg: rgba(28, 28, 31, 0.86);
-  --lp-nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --lp-nav-shadow-scrolled: 0 12px 34px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.09);
-  --lp-media-shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.65);
-  --lp-skel-base: #26262a;
-  --lp-skel-shine: #34343a;
-  --lp-skel-surface: #1b1b1e;
-  --lp-skel-card: #222226;
-  --lp-skel-border: rgba(255, 255, 255, 0.06);
-  --lp-hero-glow:
-    radial-gradient(740px 520px at 94% 6%, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.06) 45%, transparent 74%),
-    radial-gradient(520px 380px at 8% 12%, rgba(59, 130, 246, 0.09) 0%, transparent 70%);
-}
-
-:root[data-theme="amoled"] .lp-root,
-:root[data-theme="amoled"] .lp-modal-backdrop {
-  --lp-bg: #000000;
-  --lp-sheet: #0e0e10;
-  --lp-soft: #17171a;
-  --lp-soft-active: #222226;
-  --lp-ink: #ffffff;
-  --lp-body: #d4d4d1;
-  --lp-muted: #969690;
-  --lp-hairline: #222226;
-  --lp-heading: #ffffff;
-  --lp-accent: #6096ff;
-  --lp-accent-soft: rgba(96, 150, 255, 0.16);
-  --lp-btn-bg: #ffffff;
-  --lp-btn-hover: #e5e5e5;
-  --lp-btn-fg: #000000;
-  --lp-nav-bg: rgba(16, 16, 18, 0.88);
-  --lp-nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --lp-nav-shadow-scrolled: 0 12px 36px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(255, 255, 255, 0.12);
-  --lp-media-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-  --lp-skel-base: #1a1a1e;
-  --lp-skel-shine: #292930;
-  --lp-skel-surface: #0f0f12;
-  --lp-skel-card: #16161a;
-  --lp-skel-border: rgba(255, 255, 255, 0.08);
-  --lp-hero-glow:
-    radial-gradient(740px 520px at 94% 6%, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0.05) 45%, transparent 74%),
-    radial-gradient(520px 380px at 8% 12%, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
 }
 
 .lp-root *,

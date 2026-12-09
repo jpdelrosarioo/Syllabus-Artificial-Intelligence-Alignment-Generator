@@ -157,11 +157,11 @@
 /* ---- Sign-in, register and forgot-password (they share .login-page) ---- */
 /* Laptops: the two columns are equal, so the half-width brand side gets compact padding and fluid heading sizing. */
 @media (max-width: 1599.98px) {
-	.login-brand { padding: 28px 4vw 68px; gap: 0; }
+	.login-brand { padding: 36px 4vw 48px; gap: 0; }
 	.login-brand > div:last-child { min-width: 0; }
-	.brand-orb { width: 230px; height: 230px; min-width: 230px; padding: 0; margin-bottom: -8px; }
-	.login-brand h1 { font-size: clamp(1.85rem, 1.2rem + 1.6vw, 2.75rem); white-space: normal; }
-	.login-brand p { font-size: var(--text-base); overflow-wrap: anywhere; }
+	.brand-orb { width: 188px; height: 188px; min-width: 188px; padding: 0; margin-bottom: 22px; }
+	.login-brand h1 { font-size: clamp(2.35rem, 1.6rem + 1.85vw, 3.35rem); white-space: normal; }
+	.login-brand p { font-size: clamp(15.5px, 1.08vw, 17.5px); overflow-wrap: anywhere; }
 }
 @media (max-width: 1279.98px) {
 	.login-panel { padding: 40px 28px; }

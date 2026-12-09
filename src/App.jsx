@@ -5,7 +5,8 @@ import { getLanguage, setLanguage, subscribeLanguage } from './i18n';
 import { canAuthor, canManageTemplate, isReviewer, roleAllows } from './lib/roles';
 import { createLanguagePreference } from './i18n/preference';
 import { useLanguageTransition } from './i18n/useLanguageTransition';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { setAppearanceSurface } from './lib/appearance';
 import ChatModal from './components/ChatModal';
 import ConfirmModal from './components/ConfirmModal';
 import ChangePassword from './components/ChangePassword';
@@ -137,6 +138,19 @@ export default function App() {
     return 'landing';
   };
   const [publicView, setPublicView] = useState(() => publicViewOf(window.location));
+  useLayoutEffect(() => {
+    if (user && !user.mustChangePassword) {
+      setAppearanceSurface('app');
+    } else if (user?.mustChangePassword) {
+      setAppearanceSurface('login');
+    } else if (loading && window.location.hash) {
+      setAppearanceSurface('app');
+    } else if (publicView === 'landing') {
+      setAppearanceSurface('landing');
+    } else {
+      setAppearanceSurface('login');
+    }
+  }, [user, loading, publicView]);
   const [publicLeaving, setPublicLeaving] = useState(false);
   const publicTimer = useRef(null);
   useEffect(() => () => { if (publicTimer.current) clearTimeout(publicTimer.current); }, []);
